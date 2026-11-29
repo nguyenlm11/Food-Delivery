@@ -27,19 +27,6 @@ interface CreateVoucherBody {
 }
 
 type UpdateVoucherBody = {
-    name?: string
-    description?: string
-    code?: string
-    typeVoucher?: VoucherTypeVoucher
-    type?: VoucherType
-    typeDiscount?: VoucherTypeDiscount
-    discountValue?: number
-    maxDiscount?: number | null
-    minPrice?: number
-    startDate?: string
-    endDate?: string
-    startTime?: string
-    endTime?: string
     maxQuantity?: number | null
 }
 

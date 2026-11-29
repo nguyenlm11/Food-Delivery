@@ -70,20 +70,6 @@ const driverSchema = new mongoose.Schema(
             ref: "Order",
             default: null
         },
-        // % phí giao hàng Driver được nhận
-        commissionRate: {
-            type: Number,
-            required: true,
-            min: 0,
-            max: 100,
-            default: 30
-        },
-        rating: {
-            type: Number,
-            default: 0,
-            min: 0,
-            max: 5
-        },
         totalDeliveries: {
             type: Number,
             default: 0,
@@ -157,26 +143,10 @@ const driverEarningSchema = new mongoose.Schema(
             min: 0
         },
 
-        // Snapshot commissionRate của Driver
-        // tại thời điểm Order được hoàn thành
-        commissionRate: {
-            type: Number,
-            required: true,
-            min: 0,
-            max: 100
-        },
-
-        // Tiền Driver nhận từ delivery fee
+        // Tiền Driver nhận từ delivery fee (Driver nhận 100% phí giao hàng)
         baseEarning: {
             type: Number,
             required: true,
-            min: 0
-        },
-
-        // Tiền thưởng thêm
-        bonusAmount: {
-            type: Number,
-            default: 0,
             min: 0
         },
 
@@ -192,25 +162,6 @@ const driverEarningSchema = new mongoose.Schema(
             type: Number,
             required: true,
             min: 0
-        },
-
-        // Phần Platform giữ lại từ delivery fee
-        platformAmount: {
-            type: Number,
-            required: true,
-            min: 0
-        },
-
-        // Trạng thái thu nhập
-        earningStatus: {
-            type: String,
-            enum: [
-                "PENDING",
-                "COMPLETED",
-                "CANCELLED",
-                "REFUNDED"
-            ],
-            default: "PENDING"
         },
     },
     {

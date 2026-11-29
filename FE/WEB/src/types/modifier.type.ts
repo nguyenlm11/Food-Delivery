@@ -7,6 +7,7 @@ export interface ModifierOption {
     modifierGroupId: string
     name: string
     priceAdjustment: number
+    platformPrice: number
     status: ModifierStatus
 }
 

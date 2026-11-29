@@ -4,9 +4,10 @@ import { AppError } from "../errors/AppError"
 import { FoodModifierGroup, ModifierGroup, ModifierOption } from "../models/modifier.model"
 import { Food } from "../models/food.model"
 import { Menu } from "../models/menu.model"
+import { Restaurant } from "../models/restaurant.model"
 import { ensureRestaurantAccess } from "./restaurant.service"
 import { resolveSortField, resolveSortOrder } from "../utils/sort.util"
-import { roundAmount } from "../utils/helper"
+import { roundAmount, calculatePlatformPrice, getOptionPlatformPrice } from "../utils/helper"
 
 const handleCreateModifierGroup = async (userId: string, role: string, params: CreateModifierGroupBody) => {
     const { restaurantId } = params
@@ -67,6 +68,7 @@ const handleCreateModifierGroup = async (userId: string, role: string, params: C
                     modifierGroupId: group._id,
                     name: option.name.trim(),
                     priceAdjustment: roundAmount(option.priceAdjustment),
+                    platformPrice: calculatePlatformPrice(roundAmount(option.priceAdjustment), restaurant.commissionRate),
                     sortOrder: index
                 })),
                 { session, ordered: true }
@@ -115,8 +117,9 @@ const ensureOptionOwnership = async (optionId: string, userId: string, role: str
     }
 
     const group = await ensureGroupOwnership(option.modifierGroupId.toString(), userId, role)
+    const restaurant = await Restaurant.findById(group.restaurantId).select("commissionRate").lean()
 
-    return { option, restaurantId: group.restaurantId }
+    return { option, restaurantId: group.restaurantId, commissionRate: restaurant?.commissionRate ?? 0 }
 }
 
 const handleGetModifierGroups = async (userId: string, role: string, query: GetModifierGroupsQuery) => {
@@ -171,6 +174,10 @@ const handleGetModifierGroups = async (userId: string, role: string, query: GetM
         ModifierGroup.countDocuments(mongoQuery)
     ])
 
+    const commissionRate = mongoQuery.restaurantId
+        ? (await Restaurant.findById(mongoQuery.restaurantId).select("commissionRate").lean())?.commissionRate ?? 0
+        : 0
+
     const optionsByGroupId = new Map<string, any[]>()
 
     if (groups.length > 0) {
@@ -183,6 +190,8 @@ const handleGetModifierGroups = async (userId: string, role: string, query: GetM
             .lean()
 
         for (const option of options) {
+            option.platformPrice = getOptionPlatformPrice(option, commissionRate)
+
             const key = option.modifierGroupId.toString()
             const group = optionsByGroupId.get(key)
 
@@ -219,9 +228,11 @@ const handleGetModifierGroupById = async (groupId: string, userId: string, role:
         .sort({ sortOrder: 1 })
         .lean()
 
+    const restaurant = await Restaurant.findById(group.restaurantId).select("commissionRate").lean()
+
     return {
         ...group.toObject(),
-        options
+        options: options.map(option => ({ ...option, platformPrice: getOptionPlatformPrice(option, restaurant?.commissionRate ?? 0) }))
     }
 }
 
@@ -233,7 +244,9 @@ const handleGetModifierGroupOptions = async (groupId: string, userId: string, ro
         .sort({ sortOrder: 1 })
         .lean()
 
-    return options
+    const restaurant = await Restaurant.findById(group.restaurantId).select("commissionRate").lean()
+
+    return options.map(option => ({ ...option, platformPrice: getOptionPlatformPrice(option, restaurant?.commissionRate ?? 0) }))
 }
 
 const handleUpdateModifierGroup = async (groupId: string, userId: string, role: string, params: UpdateModifierGroupBody) => {
@@ -296,6 +309,7 @@ const handleCreateModifierOption = async (userId: string, role: string, params: 
     }
 
     const group = await ensureGroupOwnership(modifierGroupId, userId, role)
+    const restaurant = await Restaurant.findById(group.restaurantId).select("commissionRate").lean()
 
     const trimmedName = name.trim()
     const existOption = await ModifierOption.findOne({
@@ -314,10 +328,13 @@ const handleCreateModifierOption = async (userId: string, role: string, params: 
         .select("sortOrder")
         .lean()
 
+    const finalPriceAdjustment = roundAmount(priceAdjustment)
+
     const option = await ModifierOption.create({
         modifierGroupId: group._id,
         name: trimmedName,
-        priceAdjustment: roundAmount(priceAdjustment),
+        priceAdjustment: finalPriceAdjustment,
+        platformPrice: calculatePlatformPrice(finalPriceAdjustment, restaurant?.commissionRate ?? 0),
         sortOrder: (maxSortOrder[0]?.sortOrder ?? -1) + 1
     })
 
@@ -338,7 +355,7 @@ const handleUpdateModifierOption = async (optionId: string, userId: string, role
         throw new AppError("At least one field is required to update!", 400, "MODIFIER_UPDATE_FIELDS_REQUIRED")
     }
 
-    const { option, restaurantId } = await ensureOptionOwnership(optionId, userId, role)
+    const { option, restaurantId, commissionRate } = await ensureOptionOwnership(optionId, userId, role)
 
     if (name !== undefined) {
         const trimmedName = name.trim()
@@ -366,6 +383,7 @@ const handleUpdateModifierOption = async (optionId: string, userId: string, role
         }
 
         option.priceAdjustment = roundAmount(priceAdjustment)
+        option.platformPrice = calculatePlatformPrice(option.priceAdjustment, commissionRate)
     }
 
     await option.save()

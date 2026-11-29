@@ -117,7 +117,12 @@ function ModifierGroupPage() {
                 <span className="text-center font-extrabold">{modifier.options?.length ?? 0}</span>,
                 <div className="flex flex-wrap gap-1.5">
                     {modifier.options?.map((option: any) => (
-                        <span key={option._id} className="rounded-md border bg-muted px-2 py-1 text-xs">{option.name}</span>
+                        <span key={option._id} className="flex items-center gap-1.5 rounded-md border bg-muted px-2 py-1 text-xs">
+                            {option.name}
+                            <span className="tabular-nums text-muted-foreground">
+                                +{(option.platformPrice ?? 0).toLocaleString("vi-VN")}đ
+                            </span>
+                        </span>
                     ))}
                 </div>,
                 <Badge tone={modifierStatusConfig[modifier.status].tone}>{modifierStatusConfig[modifier.status].label}</Badge>,

@@ -34,6 +34,10 @@ const handleTopUpWallet = async (userId: string, amount: number, clientIp: strin
         throw new AppError("Amount must be greater than 0!", 400, "WALLET_INVALID_AMOUNT")
     }
 
+    if (amount % 100 !== 0) {
+        throw new AppError("Amount must be a multiple of 100 VND!", 400, "WALLET_INVALID_AMOUNT")
+    }
+
     const topUpAmount = roundAmount(amount)
 
     const tmnCode = process.env.VNPAY_TMN_CODE

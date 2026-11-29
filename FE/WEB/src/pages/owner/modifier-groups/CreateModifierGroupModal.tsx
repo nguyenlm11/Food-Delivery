@@ -189,6 +189,7 @@ function CreateModifierGroupModal({ open, onOpenChange }: Props) {
                                     <div className="space-y-2">
                                         <div className="flex items-center justify-between gap-3">
                                             <p className="text-sm font-medium text-foreground">Lựa chọn</p>
+                                            <span className="text-xs text-muted-foreground">Nhập giá gốc quán thu, giá sàn sẽ tự tính</span>
                                             <Button type="button" disabled={form.options.length >= 10} variant="default" size="sm" onClick={handleAddOption}>
                                                 <Plus className="size-3.5" />
                                                 Thêm lựa chọn
@@ -218,13 +219,14 @@ function CreateModifierGroupModal({ open, onOpenChange }: Props) {
 
                                                         <Input
                                                             type="number"
+                                                            step={100}
                                                             value={option.priceAdjustment}
                                                             onChange={(event) => {
                                                                 const options = [...form.options]
                                                                 options[index] = { ...option, priceAdjustment: Number(event.target.value) }
                                                                 setForm({ ...form, options })
                                                             }}
-                                                            placeholder="Giá"
+                                                            placeholder="Giá gốc"
                                                             className="h-10 w-24 shrink-0 px-3"
                                                         />
 

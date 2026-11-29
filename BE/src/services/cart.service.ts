@@ -6,11 +6,14 @@ import { Food } from "../models/food.model"
 import { Cart, CartItem, CartItemOption } from "../models/cart.model"
 import { Menu } from "../models/menu.model"
 import { FoodModifierGroup, ModifierGroup, ModifierOption } from "../models/modifier.model"
-import { roundAmount } from "../utils/helper"
+import { roundAmount, getOptionPlatformPrice } from "../utils/helper"
 
 const recalculateCart = async (cart: any, session: mongoose.ClientSession) => {
     const items = await CartItem.find({ cartId: cart._id }).populate("foodId").session(session)
     const options = await CartItemOption.find({ cartItemId: { $in: items.map(item => item._id) } }).session(session).lean()
+
+    const restaurant = await Restaurant.findById(cart.restaurantId).select("commissionRate").session(session).lean()
+    const commissionRate = restaurant?.commissionRate ?? 0
 
     let totalItemCount = 0
     let totalPrice = 0
@@ -24,7 +27,7 @@ const recalculateCart = async (cart: any, session: mongoose.ClientSession) => {
         }
 
         const itemOptions = options.filter(option => option.cartItemId.equals(item._id))
-        const unitPrice = roundAmount(itemOptions.reduce((sum, option) => sum + option.priceAdjustment, 0))
+        const unitPrice = roundAmount(itemOptions.reduce((sum, option) => sum + getOptionPlatformPrice(option, commissionRate), 0))
         totalItemCount += item.quantity
         totalPrice += roundAmount((item.price + unitPrice) * item.quantity)
     }
@@ -60,7 +63,7 @@ const handleAddCartItem = async (userId: string, resId: string, params: CreateCa
     const session = await mongoose.startSession()
     try {
         const response = await session.withTransaction(async () => {
-            const restaurant = await Restaurant.exists({ _id: resId }).session(session)
+            const restaurant = await Restaurant.findById(resId).select("commissionRate").session(session)
 
             if (!restaurant) {
                 throw new AppError("Restaurant not found!", 404, "CART_RESTAURANT_NOT_FOUND")
@@ -136,6 +139,7 @@ const handleAddCartItem = async (userId: string, resId: string, params: CreateCa
                     groupName: string
                     optionName: string
                     priceAdjustment: number
+                    platformPrice: number
                 }[] = []
 
                 for (const optionId of selectedOptionIds) {
@@ -157,7 +161,8 @@ const handleAddCartItem = async (userId: string, resId: string, params: CreateCa
                         groupId,
                         groupName: group.name,
                         optionName: option.name,
-                        priceAdjustment: option.priceAdjustment
+                        priceAdjustment: option.priceAdjustment,
+                        platformPrice: getOptionPlatformPrice(option, restaurant.commissionRate)
                     })
                 }
 
@@ -196,12 +201,13 @@ const handleAddCartItem = async (userId: string, resId: string, params: CreateCa
 
                 if (selectedOptions.length > 0) {
                     await CartItemOption.create(
-                        selectedOptions.map(({ modifierOptionId, groupName, optionName, priceAdjustment }) => ({
+                        selectedOptions.map(({ modifierOptionId, groupName, optionName, priceAdjustment, platformPrice }) => ({
                             cartItemId: newCartItem._id,
                             modifierOptionId,
                             groupName,
                             optionName,
-                            priceAdjustment
+                            priceAdjustment,
+                            platformPrice
                         })),
                         { session, ordered: true }
                     )
@@ -214,7 +220,7 @@ const handleAddCartItem = async (userId: string, resId: string, params: CreateCa
                 .filter(item => affectedCartItemIds.some(affectedId => affectedId.equals(item._id)))
                 .map(item => {
                     const itemOptions = cartItemOptions.filter(option => option.cartItemId.equals(item._id))
-                    const unitPrice = roundAmount(itemOptions.reduce((sum, option) => sum + option.priceAdjustment, 0))
+                    const unitPrice = roundAmount(itemOptions.reduce((sum, option) => sum + getOptionPlatformPrice(option, restaurant.commissionRate), 0))
                     return {
                         ...item.toObject(),
                         unitPrice,
@@ -247,6 +253,9 @@ const handleGetCart = async (userId: string, resId: string) => {
 
             const { options } = await recalculateCart(cart, session)
 
+            const restaurant = await Restaurant.findById(resId).select("commissionRate").session(session).lean()
+            const commissionRate = restaurant?.commissionRate ?? 0
+
             const cartItems = await CartItem.find({ cartId: cart._id })
                 .populate("foodId")
                 .select("-optionsKey")
@@ -255,7 +264,7 @@ const handleGetCart = async (userId: string, resId: string) => {
 
             const responseItems = cartItems.map(item => {
                 const itemOptions = options.filter(option => option.cartItemId.equals(item._id))
-                const unitPrice = roundAmount(itemOptions.reduce((sum, option) => sum + option.priceAdjustment, 0))
+                const unitPrice = roundAmount(itemOptions.reduce((sum, option) => sum + getOptionPlatformPrice(option, commissionRate), 0))
                 return {
                     ...item,
                     unitPrice,
@@ -295,7 +304,10 @@ const handleGetCartItemById = async (userId: string, itemId: string) => {
 
     const options = await CartItemOption.find({ cartItemId: item._id }).lean()
 
-    const unitPrice = roundAmount(options.reduce((sum, option) => sum + option.priceAdjustment, 0))
+    const restaurant = await Restaurant.findById((item?.foodId as any)?.restaurantId).select("commissionRate").lean()
+    const commissionRate = restaurant?.commissionRate ?? 0
+
+    const unitPrice = roundAmount(options.reduce((sum, option) => sum + getOptionPlatformPrice(option, commissionRate), 0))
     const currentPrice = (item?.foodId as any)?.platformPrice
 
     return {

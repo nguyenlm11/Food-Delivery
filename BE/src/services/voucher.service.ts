@@ -52,6 +52,10 @@ const handleCreateVoucher = async (id: string, role: string, params: CreateVouch
         throw new AppError("Invalid discount type!", 400, "VOUCHER_INVALID_DISCOUNT_TYPE")
     }
 
+    if (typeVoucher === "RESTAURANT" && type === "SHIP") {
+        throw new AppError("Restaurants cannot create shipping discount vouchers!", 400, "VOUCHER_RESTAURANT_SHIP_NOT_ALLOWED")
+    }
+
     if (!Number.isFinite(discountValue) || discountValue <= 0) {
         throw new AppError("Discount value must be greater than 0!", 400, "VOUCHER_INVALID_DISCOUNT_VALUE")
     }
@@ -442,141 +446,8 @@ const handleUpdateVoucher = async (voucherId: string, userId: string, role: stri
         throw new AppError("Expired voucher cannot be updated!", 400, "VOUCHER_EXPIRED")
     }
 
-    if (params.name !== undefined) {
-        const name = params.name.trim()
-
-        if (!name) {
-            throw new AppError("Voucher name is required!", 400, "VOUCHER_NAME_REQUIRED")
-        }
-
-        voucher.name = name
-    }
-
-    if (params.description !== undefined) {
-        voucher.description = params.description.trim()
-    }
-
-    if (params.code !== undefined) {
-        const code = params.code.trim().toUpperCase()
-
-        if (!code) {
-            throw new AppError("Voucher code is required!", 400, "VOUCHER_CODE_REQUIRED")
-        }
-
-        const existingVoucher = await Voucher.findOne({
-            code,
-            _id: { $ne: voucher._id }
-        }).lean()
-
-        if (existingVoucher) {
-            throw new AppError("Voucher code already exists!", 409, "VOUCHER_CODE_ALREADY_EXISTS")
-        }
-
-        voucher.code = code
-    }
-
-    if (params.typeVoucher !== undefined) {
-        if (!["SYSTEM", "RESTAURANT"].includes(params.typeVoucher)) {
-            throw new AppError("Invalid voucher type!", 400, "VOUCHER_INVALID_TYPE")
-        }
-
-        if (role === "OWNER" && params.typeVoucher !== "RESTAURANT") {
-            throw new AppError("Owners can only manage restaurant vouchers!", 403, "VOUCHER_ACCESS_FORBIDDEN")
-        }
-
-        voucher.typeVoucher = params.typeVoucher
-
-        if (params.typeVoucher === "SYSTEM") {
-            voucher.restaurantId = null
-        }
-    }
-
-    if (params.type !== undefined) {
-        if (!["FOOD", "SHIP"].includes(params.type)) {
-            throw new AppError("Invalid voucher category!", 400, "VOUCHER_INVALID_CATEGORY")
-        }
-
-        voucher.type = params.type
-    }
-
-    if (params.typeDiscount !== undefined) {
-        if (!["AMOUNT", "PERCENT"].includes(params.typeDiscount)) {
-            throw new AppError("Invalid discount type!", 400, "VOUCHER_INVALID_DISCOUNT_TYPE")
-        }
-
-        voucher.typeDiscount = params.typeDiscount
-    }
-
-    if (params.discountValue !== undefined) {
-        if (!Number.isFinite(params.discountValue) || params.discountValue <= 0) {
-            throw new AppError("Discount value must be greater than 0!", 400, "VOUCHER_INVALID_DISCOUNT_VALUE")
-        }
-
-        voucher.discountValue = params.discountValue
-    }
-
-    const finalTypeDiscount = voucher.typeDiscount
-    let finalDiscountValue = voucher.discountValue
-
-    if (finalTypeDiscount === "PERCENT" && finalDiscountValue > 100) {
-        throw new AppError("Percentage discount cannot exceed 100!", 400, "VOUCHER_INVALID_DISCOUNT_PERCENT")
-    }
-
-    if (finalTypeDiscount === "AMOUNT") {
-        finalDiscountValue = roundAmount(finalDiscountValue)
-        voucher.discountValue = finalDiscountValue
-    }
-
-    if (params.maxDiscount !== undefined && params.maxDiscount !== null) {
-        if (!Number.isFinite(params.maxDiscount) || params.maxDiscount < 0) {
-            throw new AppError("Max discount must be 0 or greater!", 400, "VOUCHER_INVALID_MAX_DISCOUNT")
-        }
-
-        voucher.maxDiscount = roundAmount(params.maxDiscount)
-    }
-
-    if (params.minPrice !== undefined) {
-        if (!Number.isFinite(params.minPrice) || params.minPrice < 0) {
-            throw new AppError("Minimum price must be 0 or greater!", 400, "VOUCHER_INVALID_MIN_PRICE")
-        }
-
-        voucher.minPrice = roundAmount(params.minPrice)
-    }
-
-    if (params.startDate !== undefined) {
-        if (!isValidDateOnly(params.startDate)) {
-            throw new AppError("Invalid voucher date!", 400, "VOUCHER_INVALID_DATE")
-        }
-
-        voucher.startDate = params.startDate
-    }
-
-    if (params.endDate !== undefined) {
-        if (!isValidDateOnly(params.endDate)) {
-            throw new AppError("Invalid voucher date!", 400, "VOUCHER_INVALID_DATE")
-        }
-
-        voucher.endDate = params.endDate
-    }
-
-    if (isValidDateOnly(voucher.startDate) && isValidDateOnly(voucher.endDate) && voucher.endDate < voucher.startDate) {
-        throw new AppError("End date cannot be before start date!", 400, "VOUCHER_INVALID_DATE_RANGE")
-    }
-
-    if (params.startTime !== undefined) {
-        if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(params.startTime)) {
-            throw new AppError("Invalid start time format! Use HH:mm.", 400, "VOUCHER_INVALID_START_TIME")
-        }
-
-        voucher.startTime = params.startTime
-    }
-
-    if (params.endTime !== undefined) {
-        if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(params.endTime)) {
-            throw new AppError("Invalid end time format! Use HH:mm.", 400, "VOUCHER_INVALID_END_TIME")
-        }
-
-        voucher.endTime = params.endTime
+    if (voucher.status === "DELETED") {
+        throw new AppError("Voucher has been deleted, restore the voucher first!", 400, "VOUCHER_DELETED")
     }
 
     if (params.maxQuantity !== undefined && params.maxQuantity !== null) {

@@ -53,11 +53,29 @@ export const generateRestaurantEmail = (restaurantName: string): string => {
     return `${shortName}${randomNumber}@fooddelivery.com`
 }
 
-//Làm tròn tiền về số nguyên (VND không dùng phần thập phân)
+//Làm tròn tiền VND về bội số 100 đồng
 export const roundAmount = (value: number) => {
     if (!Number.isFinite(value)) {
         return 0
     }
 
-    return Math.round(value)
+    return Math.round(value / 100) * 100
+}
+
+//Gross-up giá sàn: giá khách trả để quán nhận đúng originalPrice sau hoa hồng
+export const calculatePlatformPrice = (originalPrice: number, commissionRate: number): number => {
+    const rate = Math.min(99, Math.max(0, commissionRate ?? 0))
+    return roundAmount(originalPrice / (1 - rate / 100))
+}
+
+//Giá sàn của option. Option tạo trước khi có field platformPrice thì tính lại từ priceAdjustment.
+export const getOptionPlatformPrice = (option: any, commissionRate: number): number => {
+    const platformPrice = option?.platformPrice
+    const priceAdjustment = roundAmount(option?.priceAdjustment ?? 0)
+
+    if (typeof platformPrice === "number" && Number.isFinite(platformPrice) && (platformPrice > 0 || priceAdjustment === 0)) {
+        return platformPrice
+    }
+
+    return calculatePlatformPrice(priceAdjustment, commissionRate)
 }
