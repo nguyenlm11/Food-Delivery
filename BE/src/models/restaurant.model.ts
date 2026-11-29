@@ -54,17 +54,6 @@ const restaurantSchema = new mongoose.Schema(
             default: "22:00",
             trim: true
         },
-        rating: {
-            type: Number,
-            default: 0,
-            min: 0,
-            max: 5
-        },
-        totalReviews: {
-            type: Number,
-            default: 0,
-            min: 0
-        },
         status: {
             type: String,
             enum: ["ACTIVE", "INACTIVE", "CLOSED", "DELETED"],
@@ -155,13 +144,6 @@ const restaurantSettlementSchema = new mongoose.Schema(
             required: true
         },
 
-        // Tổng tiền món ăn trước khi trừ discount/commission
-        grossAmount: {
-            type: Number,
-            required: true,
-            min: 0
-        },
-
         // Discount do Restaurant chịu
         restaurantDiscountAmount: {
             type: Number,
@@ -199,16 +181,12 @@ const restaurantSettlementSchema = new mongoose.Schema(
             min: 0
         },
 
-        // Trạng thái đối soát
-        settlementStatus: {
-            type: String,
-            enum: [
-                "PENDING",
-                "COMPLETED",
-                "CANCELLED",
-                "REFUNDED"
-            ],
-            default: "PENDING"
+        // Tổng tiền voucher do hệ thống chịu (món ăn + phí giao hàng).
+        // Platform nhận thực tế = commissionAmount - systemDiscountAmount (có thể âm).
+        systemDiscountAmount: {
+            type: Number,
+            default: 0,
+            min: 0
         },
     },
     {

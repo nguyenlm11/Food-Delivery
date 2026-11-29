@@ -7,12 +7,7 @@ import { Menu } from "../models/menu.model"
 import { handleAttachModifierGroupToFood } from "./modifier.service"
 import { ensureRestaurantAccess } from "./restaurant.service"
 import { resolveSortField, resolveSortOrder } from "../utils/sort.util"
-import { roundAmount } from "../utils/helper"
-
-const calculatePlatformPrice = (originalPrice: number, commissionRate: number): number => {
-    const rate = Math.min(99, Math.max(0, commissionRate ?? 0))
-    return roundAmount(originalPrice / (1 - rate / 100))
-}
+import { roundAmount, calculatePlatformPrice } from "../utils/helper"
 
 const handleCreateFood = async (userId: string, role: string, params: CreateFoodBody) => {
     const { restaurantId, name, description, originalPrice, image, menuId, modifierGroupIds = [] } = params

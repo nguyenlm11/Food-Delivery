@@ -48,18 +48,5 @@ export interface CreateVoucherBody {
 }
 
 export interface UpdateVoucherBody {
-    name?: string
-    description?: string
-    code?: string
-    typeVoucher?: VoucherTypeVoucher
-    type?: VoucherType
-    typeDiscount?: VoucherTypeDiscount
-    discountValue?: number
-    maxDiscount?: number | null
-    minPrice?: number
     maxQuantity?: number | null
-    startDate?: string
-    endDate?: string
-    startTime?: string
-    endTime?: string
 }

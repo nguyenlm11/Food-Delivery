@@ -13,7 +13,7 @@ import type { RestaurantStatus } from "@/types/restaurant.type"
 import { formatDateTime } from "@/utils/dateFormat"
 import { getErrorData, getLocalizedErrorMessage } from "@/utils/errorDictionary"
 import { approvalStatusConfig, restaurantStatusConfig, userStatusConfig } from "@/utils/statusConfig"
-import { Image as ImageIcon, Pencil, Save, Star, Store, Upload, MapPin, Clock3, Tags, Power, UserRound, Settings2 } from "lucide-react"
+import { Image as ImageIcon, Pencil, Save, Store, Upload, MapPin, Clock3, Tags, Power, UserRound, Settings2 } from "lucide-react"
 import EmptyState from "@/components/ui/empty-state"
 
 const INITIAL_FORM = {
@@ -410,30 +410,6 @@ function RestaurantDetailsPage() {
                                 ) : (
                                     <p className="mt-2 text-sm text-muted-foreground">Chưa gán danh mục nào.</p>
                                 )}
-                            </section>
-
-                            <section className="min-w-0 border-t border-border-default pt-3">
-                                <div className="flex items-center gap-2">
-                                    <Star className="size-5" />
-                                    <h3 className="text-base font-semibold text-foreground">Đánh giá</h3>
-                                </div>
-                                <p className="mt-1 text-sm text-muted-foreground border-b border-border-default pb-2">Phản hồi và mức độ hài lòng của khách hàng.</p>
-
-                                <div className="mt-3 flex items-center gap-4">
-                                    <div className="flex items-center gap-1.5">
-                                        <Star className="size-5 fill-current text-primary-hover" />
-                                        <span className="text-xl font-semibold text-foreground">
-                                            {(restaurant?.totalReviews ?? 0) > 0 ? restaurant.rating / 5 : "—"}
-                                        </span>
-                                    </div>
-
-                                    <div>
-                                        <p className="text-sm font-medium text-foreground">
-                                            {(restaurant?.totalReviews ?? 0) > 0 ? `${restaurant.totalReviews} đánh giá` : "Chưa có đánh giá"}
-                                        </p>
-                                        <p className="mt-0.5 text-sm text-muted-foreground">Phản hồi từ khách hàng</p>
-                                    </div>
-                                </div>
                             </section>
                         </div>
                     </main>

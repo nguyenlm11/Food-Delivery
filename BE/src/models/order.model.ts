@@ -155,6 +155,16 @@ const orderItemSchema = new mongoose.Schema(
             required: true,
             min: 0
         },
+        foodUnitPrice: {
+            type: Number,
+            default: 0,
+            min: 0
+        },
+        optionUnitPrice: {
+            type: Number,
+            default: 0,
+            min: 0
+        },
         quantity: {
             type: Number,
             required: true,
@@ -199,6 +209,11 @@ const orderItemOptionSchema = new mongoose.Schema(
         priceAdjustment: {
             type: Number,
             required: true
+        },
+        platformPrice: {
+            type: Number,
+            default: 0,
+            min: 0
         }
     },
     {

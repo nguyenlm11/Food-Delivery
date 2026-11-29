@@ -288,11 +288,15 @@ Chưa triển khai. Chuẩn ngành: 2–3% tiền khách trả (VNPay/Momo) + ph
 
 ### 8.3 Chu kỳ đối soát và payout
 
-Chưa có. Chuẩn ngành: T+7 hoặc ngay sau khi hoàn thành đơn, có bảng payout riêng cho owner. Hiện `RestaurantSettlement` chỉ có `settlementStatus` (PENDING/COMPLETED/CANCELLED/REFUNDED) và owner **chưa có ví** (`Owner` chỉ có `bankAccount`).
+**Không áp dụng — dự án dùng tiền ảo.** Không có bước chuyển tiền thật cho quán/tài xế: khách trả qua `Wallet` (số dư trong app), `RestaurantSettlement` và `DriverEarning` **chính là sổ cái (ledger)** ghi con số mỗi bên được bao nhiêu. Không cần bảng payout, không cần ví Owner/Driver, không cần job gom theo kỳ.
+
+Nếu sau này làm tiền thật thì mới cần: bảng `OwnerPayout` / `DriverPayout` (gom theo `ownerId` vì 1 Owner sở hữu nhiều nhà hàng), snapshot `bankAccount` tại thời điểm phát sinh, và Admin duyệt trước khi chuyển.
 
 ### 8.4 Hoàn/hủy đơn
 
 Chưa có. Cần: đảo ngược hoa hồng, hoàn voucher theo đúng nguồn chi (quán chịu → quay lại quán; hệ thống chịu → quay lại platform), xử lý `VoucherUsage.status` (hiện chỉ có `USED`).
+
+Lưu ý: hiện `handleCancelOrder` chỉ cho hủy ở trạng thái `PENDING` — tức là **trước khi** settlement được ghi. Nên chưa cần đảo ngược `RestaurantSettlement`/`DriverEarning`. Nếu sau này cho phép hủy đến `DELIVERING`, phải xoá dòng settlement tương ứng.
 
 ## 9. Khác biệt giữa nghiệp vụ này và code hiện tại
 
@@ -304,20 +308,19 @@ Bảng dưới liệt kê các điểm cần sửa để code khớp với tài 
 | 2 | `Order` không lưu ai chịu voucher | `BE/src/models/order.model.ts` (chỉ có `discountAmount`, `voucherId`, `voucherCode`) | Thêm snapshot `voucherType`, `voucherTarget`, `foodDiscount`, `shipDiscount` |
 | 3 | `RestaurantSettlement` thiếu khoản trợ giấy của platform | `BE/src/models/restaurant.model.ts:134` (thiếu `systemDiscountAmount`, `platformSubsidyAmount`) | Thêm 2 field |
 | 4 | Voucher SHIP bị trừ nhầm vào tiền món | `BE/src/services/order.service.ts:129-142` | Tách `foodDiscount` và `shipDiscount`, tính `totalAmount = foodAmount - foodDiscount + max(0, shipFee - shipDiscount)` |
-| 5 | Chưa có runtime settlement | `RestaurantSettlement` chỉ tạo trong `BE/scripts/seed-full.ts:798-809` | Tạo `settlement.service.ts`, chạy khi đơn → `DELIVERED` |
-| 6 | Chưa có endpoint đổi trạng thái đơn | `BE/src/routes/order.route.ts` (chỉ có `POST /orders`, `GET /orders/quote`) | Thêm luồng chuyển trạng thái (REST hoặc socket) để kích hoạt settlement |
+| 5 | ~~Chưa có runtime settlement~~ | ✅ Đã có `BE/src/services/settlement.service.ts` (`handleRecordSettlement`), gọi trong `handleDeliverOrder` **sau khi** đơn chuyển sang `DELIVERED` | Đã xong |
+| 6 | Chưa có endpoint đổi trạng thái đơn | `BE/src/routes/order.route.ts` (chỉ có `POST /orders`, `GET /orders/quote`) | ~~Thêm luồng chuyển trạng thái~~ → Đã có `confirm` / `cancel` / `pickup` / `deliver`. **Còn thiếu:** gán tài xế (dispatch) — `Order.driverId` chưa có đường set nên `pickup`/`deliver` luôn 403 |
 | 7 | Seed chia ship fee 70/30 | `BE/scripts/seed-full.ts:796-820` (`baseEarning = round(shipFee × 0.7)`) | Đổi thành 100% về tài xế |
 | 8 | Seed settlement luôn tính case 1 | `BE/scripts/seed-full.ts:798-806` (`restaurantDiscountAmount: 0`, `netSalesAmount = foodAmount`) | Tính theo voucher thật của từng đơn |
-| 9 | Owner chưa có ví | `BE/src/models/owner.model.ts` (chỉ có `bankAccount`) | Thêm ví owner để "nhận tiền" |
+| 9 | Owner chưa có ví | `BE/src/models/owner.model.ts` (chỉ có `bankAccount`) | ~~Thêm ví owner~~ → Không cần: dự án dùng tiền ảo, `RestaurantSettlement` là sổ cái (mục 8.3) |
 | 10 | Chưa cấm voucher RESTAURANT + type SHIP | `BE/src/services/voucher.service.ts:23` | Validate chặn |
 | 11 | `minPrice` của voucher SHIP so với `shipFee` | `BE/src/services/order.service.ts:129-133` | `minPrice` nên so với tổng đơn món ăn, không so với phí giao hàng |
 | 12 | Tip hardcode 0 | `BE/src/services/order.service.ts:224` | Cho phép khách chọn tip, 100% về tài xế |
-| 13 | `DriverEarning` không có trường subsidy | `BE/src/models/driver.model.ts:136-219` | Thêm `subsidySource`, `subsidyAmount` |
+| 13 | `DriverEarning` không có trường subsidy | `BE/src/models/driver.model.ts:136-219` | ~~Cần thêm~~ → Không cần: tài xế nhận 100% phí giao hàng, voucher freeship không bao giờ làm giảm thu nhập tài xế (mục 6) |
 | 14 | `platformPrice` không làm tròn | `BE/src/services/food.service.ts:11-14` | Làm tròn bội số 100 theo mục 5 |
 
 ## 10. Câu hỏi còn mở
 
 - [ ] Có giới hạn quỹ freeship cho voucher hệ thống không? (mục 8.2 — để làm sau)
-- [ ] Chu kỳ payout cho owner: T+7 hay trả ngay? (mục 8.3)
 - [ ] Phí dịch vụ tính thêm % trên đơn có không, hay chỉ gộp vào hoa hồng? (mục 8.1)
 - [ ] Có thu thuế VAT/PPN trên phần quán nhận không? (`Owner.taxCode` hiện có nhưng chưa dùng)

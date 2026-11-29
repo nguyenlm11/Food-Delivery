@@ -1,7 +1,7 @@
 import mongoose from "mongoose"
 import crypto from "crypto"
 import { AppError } from "../errors/AppError"
-import { QuoteOrderQuery, CreateOrderBody, PaymentStatus, GetOrdersQuery } from "../interfaces/order.interface"
+import { QuoteOrderQuery, CreateOrderBody, PaymentStatus, GetOrdersQuery, CancelOrderBody } from "../interfaces/order.interface"
 import { Cart, CartItem, CartItemOption } from "../models/cart.model"
 import { Address } from "../models/address.model"
 import { Restaurant } from "../models/restaurant.model"
@@ -9,10 +9,13 @@ import { Voucher, VoucherUsage } from "../models/voucher.model"
 import { Wallet, WalletTransaction } from "../models/wallet.model"
 import { Order, OrderItem, OrderItemOption } from "../models/order.model"
 import { Owner } from "../models/owner.model"
+import { Driver } from "../models/driver.model"
+import { handleRecordSettlement } from "./settlement.service"
 import { handleCalculateShipFee } from "./shipfee.service"
+import { ensureRestaurantAccess } from "./restaurant.service"
 import { dateToDateOnly, isValidDateOnly } from "../utils/date.util"
 import { resolveSortField, resolveSortOrder } from "../utils/sort.util"
-import { roundAmount } from "../utils/helper"
+import { roundAmount, getOptionPlatformPrice } from "../utils/helper"
 
 const generateOrderCode = () => {
     const now = new Date()
@@ -64,21 +67,26 @@ const handleCalculateOrder = async (customerId: string, query: QuoteOrderQuery) 
         }
 
         const options = await CartItemOption.find({ cartItemId: cartItem._id }).lean()
-        const optionTotal = options.reduce((sum, option) => sum + option.priceAdjustment, 0)
-        const unitPrice = roundAmount(food.platformPrice + optionTotal)
+        const optionTotal = options.reduce((sum, option) => sum + getOptionPlatformPrice(option, restaurant.commissionRate), 0)
+        const foodUnitPrice = roundAmount(food.platformPrice)
+        const optionUnitPrice = roundAmount(optionTotal)
+        const unitPrice = roundAmount(foodUnitPrice + optionUnitPrice)
 
         itemSnapshots.push({
             foodId: food._id,
             foodName: food.name,
             foodImage: food.image ?? "",
             unitPrice,
+            foodUnitPrice,
+            optionUnitPrice,
             quantity: cartItem.quantity,
             totalPrice: roundAmount(unitPrice * cartItem.quantity),
             options: options.map(option => ({
                 modifierOptionId: option.modifierOptionId,
                 groupName: option.groupName,
                 optionName: option.optionName,
-                priceAdjustment: option.priceAdjustment
+                priceAdjustment: option.priceAdjustment,
+                platformPrice: getOptionPlatformPrice(option, restaurant.commissionRate)
             }))
         })
 
@@ -251,6 +259,8 @@ const handleCreateOrder = async (customerId: string, body: CreateOrderBody) => {
                     foodName: snapshot.foodName,
                     foodImage: snapshot.foodImage,
                     unitPrice: snapshot.unitPrice,
+                    foodUnitPrice: snapshot.foodUnitPrice,
+                    optionUnitPrice: snapshot.optionUnitPrice,
                     quantity: snapshot.quantity,
                     totalPrice: snapshot.totalPrice
                 }], { session })
@@ -317,7 +327,11 @@ const handleGetOrderById = async (orderId: string) => {
 
     const order = await Order.findById(orderId)
         .populate("restaurantId", "name logoImage")
-        .populate("driverId", "fullname phone")
+        .populate({
+            path: "driverId",
+            select: "userId",
+            populate: { path: "userId", select: "fullname phone" }
+        })
         .lean()
 
     if (!order) {
@@ -343,10 +357,10 @@ const handleGetOrderById = async (orderId: string) => {
         restaurantId: restaurant?._id ?? order.restaurantId,
         restaurantName: restaurant?.name,
         restaurantLogo: restaurant?.logoImage,
-        driverId: driver?._id,
-        driverName: driver?.fullname,
-        driverPhone: driver?.phone,
-        items: responseItems
+                driverId: driver?._id,
+                driverName: driver?.userId?.fullname,
+                driverPhone: driver?.userId?.phone,
+                items: responseItems
     }
 }
 
@@ -407,7 +421,11 @@ const handleGetAllOrders = async (query: GetOrdersQuery, userId: string, role: s
             .find(mongoQuery)
             .select("-__v")
             .populate("restaurantId", "name logoImage")
-            .populate("driverId", "fullname phone")
+            .populate({
+                path: "driverId",
+                select: "userId",
+                populate: { path: "userId", select: "fullname phone" }
+            })
             .sort(sort)
             .skip(skip)
             .limit(limit)
@@ -425,8 +443,8 @@ const handleGetAllOrders = async (query: GetOrdersQuery, userId: string, role: s
                 restaurantName: restaurant?.name,
                 restaurantLogo: restaurant?.logoImage,
                 driverId: driver?._id ?? null,
-                driverName: driver?.fullname,
-                driverPhone: driver?.phone
+                driverName: driver?.userId?.fullname,
+                driverPhone: driver?.userId?.phone
             }
         }),
         pagination: {
@@ -472,7 +490,11 @@ const handleGetMyOrders = async (customerId: string, query: GetOrdersQuery) => {
             .find(mongoQuery)
             .select("-__v")
             .populate("restaurantId", "name logoImage")
-            .populate("driverId", "fullname phone")
+            .populate({
+                path: "driverId",
+                select: "userId",
+                populate: { path: "userId", select: "fullname phone" }
+            })
             .sort(sort)
             .skip(skip)
             .limit(limit)
@@ -490,8 +512,8 @@ const handleGetMyOrders = async (customerId: string, query: GetOrdersQuery) => {
                 restaurantName: restaurant?.name,
                 restaurantLogo: restaurant?.logoImage,
                 driverId: driver?._id ?? null,
-                driverName: driver?.fullname,
-                driverPhone: driver?.phone
+                driverName: driver?.userId?.fullname,
+                driverPhone: driver?.userId?.phone
             }
         }),
         pagination: {
@@ -503,4 +525,354 @@ const handleGetMyOrders = async (customerId: string, query: GetOrdersQuery) => {
     }
 }
 
-export { handleCalculateOrder, handleCreateOrder, handleGetOrderById, handleGetAllOrders, handleGetMyOrders }
+const handleGetDriverOrders = async (userId: string, query: GetOrdersQuery) => {
+    const driverProfile = await Driver.findOne({ userId }).select("_id").lean()
+
+    if (!driverProfile) {
+        throw new AppError("Driver profile not found!", 404, "ORDER_DRIVER_PROFILE_NOT_FOUND")
+    }
+
+    const search = query.search?.trim()
+    const status = query.status
+    const paymentStatus = query.paymentStatus
+    const page = Math.max(1, Number(query.page) || 1)
+    const limit = Math.max(1, Number(query.limit) || 10)
+    const sortBy = resolveSortField(query.sortBy, ["createdAt", "updatedAt", "totalAmount", "status"], "createdAt")
+    const sortOrder = resolveSortOrder(query.sortOrder)
+    const skip = (page - 1) * limit
+    const mongoQuery: Record<string, any> = { driverId: driverProfile._id }
+
+    if (search) {
+        mongoQuery.$or = [
+            { orderCode: { $regex: search, $options: "i" } },
+            { recipientName: { $regex: search, $options: "i" } },
+            { recipientPhone: { $regex: search, $options: "i" } },
+        ]
+    }
+
+    if (status !== undefined) {
+        mongoQuery.status = status
+    }
+
+    if (paymentStatus !== undefined) {
+        mongoQuery.paymentStatus = paymentStatus
+    }
+
+    const sort: Record<string, 1 | -1> = { [sortBy]: sortOrder }
+
+    const [orders, total] = await Promise.all([
+        Order
+            .find(mongoQuery)
+            .select("-__v")
+            .populate("restaurantId", "name logoImage")
+            .populate({
+                path: "driverId",
+                select: "userId",
+                populate: { path: "userId", select: "fullname phone" }
+            })
+            .sort(sort)
+            .skip(skip)
+            .limit(limit)
+            .lean(),
+        Order.countDocuments(mongoQuery)
+    ])
+
+    return {
+        orders: orders.map(order => {
+            const restaurant = order.restaurantId as any
+            const driver = order.driverId as any
+            return {
+                ...order,
+                restaurantId: restaurant?._id ?? order.restaurantId,
+                restaurantName: restaurant?.name,
+                restaurantLogo: restaurant?.logoImage,
+                driverId: driver?._id ?? null,
+                driverName: driver?.userId?.fullname,
+                driverPhone: driver?.userId?.phone
+            }
+        }),
+        pagination: {
+            page,
+            limit,
+            total,
+            totalPages: Math.ceil(total / limit)
+        }
+    }
+}
+
+const handleConfirmOrder = async (orderId: string, userId: string, role: string) => {
+    if (!mongoose.isValidObjectId(orderId)) {
+        throw new AppError("Invalid ID format!", 400, "ORDER_INVALID_ID")
+    }
+
+    const order = await Order.findById(orderId)
+
+    if (!order) {
+        throw new AppError("Order not found!", 404, "ORDER_NOT_FOUND")
+    }
+
+    await ensureRestaurantAccess(String(order.restaurantId), userId, role, "ORDER_ACCESS_FORBIDDEN")
+
+    if (order.status !== "PENDING") {
+        throw new AppError("This order cannot be confirmed!", 400, "ORDER_STATUS_NOT_CONFIRMABLE")
+    }
+
+    const confirmedOrder = await Order.findOneAndUpdate(
+        { _id: order._id, status: "PENDING" },
+        { $set: { status: "CONFIRMED" } },
+        { returnDocument: "after" }
+    )
+
+    if (!confirmedOrder) {
+        throw new AppError("This order cannot be confirmed!", 400, "ORDER_STATUS_NOT_CONFIRMABLE")
+    }
+
+    // TODO: Tim tai xe phu hop va gui thong bao offer (Hinh C - dispatch tu dong)
+
+    return {
+        orderId: confirmedOrder._id,
+        orderCode: confirmedOrder.orderCode,
+        status: confirmedOrder.status,
+        paymentStatus: confirmedOrder.paymentStatus,
+        totalAmount: confirmedOrder.totalAmount
+    }
+}
+
+const handleCancelOrder = async (orderId: string, customerId: string, body: CancelOrderBody) => {
+    if (!mongoose.isValidObjectId(orderId)) {
+        throw new AppError("Invalid ID format!", 400, "ORDER_INVALID_ID")
+    }
+
+    const order = await Order.findById(orderId)
+
+    if (!order) {
+        throw new AppError("Order not found!", 404, "ORDER_NOT_FOUND")
+    }
+
+    if (!order.customerId.equals(customerId)) {
+        throw new AppError("You don't have permission to cancel this order!", 403, "ORDER_ACCESS_FORBIDDEN")
+    }
+
+    if (order.status !== "PENDING") {
+        throw new AppError("This order cannot be cancelled. Please contact customer support!", 400, "ORDER_CANNOT_CANCEL")
+    }
+
+    const cancelledReason = body.reason?.trim() ?? ""
+    const session = await mongoose.startSession()
+
+    try {
+        const result = await session.withTransaction(async () => {
+            const cancelledOrder = await Order.findOneAndUpdate(
+                { _id: order._id, status: "PENDING" },
+                { $set: { status: "CANCELLED", cancelledReason } },
+                { returnDocument: "after", session }
+            )
+
+            if (!cancelledOrder) {
+                throw new AppError("This order cannot be cancelled. Please contact customer support!", 400, "ORDER_CANNOT_CANCEL")
+            }
+
+            const shouldRefund = cancelledOrder.paymentMethod === "WALLET" && cancelledOrder.paymentStatus === "PAID"
+
+            if (shouldRefund) {
+                const wallet = await Wallet.findOne({ userId: customerId }).session(session)
+
+                if (!wallet) {
+                    throw new AppError("Wallet not found!", 404, "ORDER_WALLET_NOT_FOUND")
+                }
+
+                const balanceBefore = wallet.balance
+                const balanceAfter = roundAmount(balanceBefore + cancelledOrder.totalAmount)
+
+                wallet.balance = balanceAfter
+                await wallet.save({ session })
+
+                await WalletTransaction.create([{
+                    walletId: wallet._id,
+                    type: "REFUND",
+                    amount: cancelledOrder.totalAmount,
+                    balanceBefore,
+                    balanceAfter,
+                    status: "SUCCESS",
+                    transactionRef: crypto.randomUUID().replace(/-/g, ""),
+                    description: `Hoan tien don hang ${cancelledOrder.orderCode}`
+                }], { session })
+
+                await Order.updateOne(
+                    { _id: cancelledOrder._id },
+                    { $set: { paymentStatus: "REFUNDED" } },
+                    { session }
+                )
+            }
+
+            if (cancelledOrder.voucherId) {
+                const voucher = await Voucher.findById(cancelledOrder.voucherId).session(session)
+
+                if (voucher && voucher.usedQuantity > 0) {
+                    voucher.usedQuantity -= 1
+                    await voucher.save({ session })
+                }
+
+                await VoucherUsage.updateMany(
+                    { orderId: cancelledOrder._id },
+                    { $set: { status: "CANCELLED" } },
+                    { session }
+                )
+            }
+
+            return {
+                orderId: cancelledOrder._id,
+                orderCode: cancelledOrder.orderCode,
+                status: cancelledOrder.status
+            }
+        })
+
+        return result
+    }
+    finally {
+        await session.endSession()
+    }
+}
+
+const handlePickupOrder = async (orderId: string, userId: string) => {
+    if (!mongoose.isValidObjectId(orderId)) {
+        throw new AppError("Invalid ID format!", 400, "ORDER_INVALID_ID")
+    }
+
+    const driver = await Driver.findOne({ userId }).select("_id workStatus currentOrderId").lean()
+
+    if (!driver) {
+        throw new AppError("Driver profile not found!", 404, "ORDER_DRIVER_PROFILE_NOT_FOUND")
+    }
+
+    const order = await Order.findById(orderId)
+
+    if (!order) {
+        throw new AppError("Order not found!", 404, "ORDER_NOT_FOUND")
+    }
+
+    if (!order.driverId || !order.driverId.equals(driver._id)) {
+        throw new AppError("This order is not assigned to you!", 403, "ORDER_ACCESS_FORBIDDEN")
+    }
+
+    if (order.status !== "CONFIRMED") {
+        throw new AppError("This order cannot be picked up!", 400, "ORDER_STATUS_NOT_PICKUPABLE")
+    }
+
+    if (driver.workStatus !== "IDLE" && !driver.currentOrderId?.equals(order._id)) {
+        throw new AppError("You are already delivering another order!", 409, "DRIVER_NOT_AVAILABLE")
+    }
+
+    const session = await mongoose.startSession()
+
+    try {
+        const result = await session.withTransaction(async () => {
+            const pickedUpOrder = await Order.findOneAndUpdate(
+                { _id: order._id, status: "CONFIRMED", driverId: driver._id },
+                { $set: { status: "DELIVERING" } },
+                { returnDocument: "after", session }
+            )
+
+            if (!pickedUpOrder) {
+                throw new AppError("This order cannot be picked up!", 400, "ORDER_STATUS_NOT_PICKUPABLE")
+            }
+
+            await Driver.updateOne(
+                { _id: driver._id },
+                { $set: { workStatus: "BUSY", currentOrderId: pickedUpOrder._id } },
+                { session }
+            )
+
+            return {
+                orderId: pickedUpOrder._id,
+                orderCode: pickedUpOrder.orderCode,
+                status: pickedUpOrder.status
+            }
+        })
+
+        return result
+    }
+    finally {
+        await session.endSession()
+    }
+}
+
+const handleDeliverOrder = async (orderId: string, userId: string) => {
+    if (!mongoose.isValidObjectId(orderId)) {
+        throw new AppError("Invalid ID format!", 400, "ORDER_INVALID_ID")
+    }
+
+    const driver = await Driver.findOne({ userId }).select("_id workStatus currentOrderId").lean()
+
+    if (!driver) {
+        throw new AppError("Driver profile not found!", 404, "ORDER_DRIVER_PROFILE_NOT_FOUND")
+    }
+
+    const order = await Order.findById(orderId)
+
+    if (!order) {
+        throw new AppError("Order not found!", 404, "ORDER_NOT_FOUND")
+    }
+
+    if (!order.driverId || !order.driverId.equals(driver._id)) {
+        throw new AppError("This order is not assigned to you!", 403, "ORDER_ACCESS_FORBIDDEN")
+    }
+
+    if (order.status !== "DELIVERING") {
+        throw new AppError("This order cannot be delivered!", 400, "ORDER_STATUS_NOT_DELIVERABLE")
+    }
+
+    if (driver.workStatus !== "BUSY" || !driver.currentOrderId?.equals(order._id)) {
+        throw new AppError("You are not delivering this order!", 409, "DRIVER_NOT_DELIVERING")
+    }
+
+    const session = await mongoose.startSession()
+
+    try {
+        const result = await session.withTransaction(async () => {
+            const paymentStatusUpdate = order.paymentMethod === "CASH"
+                ? { paymentStatus: "PAID" as const }
+                : {}
+
+            const deliveredOrder = await Order.findOneAndUpdate(
+                { _id: order._id, status: "DELIVERING", driverId: driver._id },
+                {
+                    $set: {
+                        status: "DELIVERED",
+                        deliveredAt: new Date(),
+                        ...paymentStatusUpdate
+                    }
+                },
+                { returnDocument: "after", session }
+            )
+
+            if (!deliveredOrder) {
+                throw new AppError("This order cannot be delivered!", 400, "ORDER_STATUS_NOT_DELIVERABLE")
+            }
+
+            await Driver.updateOne(
+                { _id: driver._id },
+                {
+                    $set: { workStatus: "IDLE", currentOrderId: null },
+                    $inc: { totalDeliveries: 1 }
+                },
+                { session }
+            )
+
+            await handleRecordSettlement(deliveredOrder, driver._id, session)
+
+            return {
+                orderId: deliveredOrder._id,
+                orderCode: deliveredOrder.orderCode,
+                status: deliveredOrder.status
+            }
+        })
+
+        return result
+    }
+    finally {
+        await session.endSession()
+    }
+}
+
+export { handleCalculateOrder, handleCreateOrder, handleGetOrderById, handleGetAllOrders, handleGetMyOrders, handleGetDriverOrders, handleConfirmOrder, handleCancelOrder, handlePickupOrder, handleDeliverOrder }

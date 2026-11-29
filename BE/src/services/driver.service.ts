@@ -180,7 +180,7 @@ const handleGetAllDrivers = async (query: GetDriversQuery) => {
     const workStatus = query.workStatus
     const page = Math.max(1, Number(query.page) || 1)
     const limit = Math.max(1, Number(query.limit) || 10)
-    const sortBy = resolveSortField(query.sortBy, ["fullname", "createdAt", "updatedAt", "presenceStatus", "workStatus", "rating"], "createdAt")
+    const sortBy = resolveSortField(query.sortBy, ["fullname", "createdAt", "updatedAt", "presenceStatus", "workStatus"], "createdAt")
     const sortOrder = resolveSortOrder(query.sortOrder)
     const skip = (page - 1) * limit
 

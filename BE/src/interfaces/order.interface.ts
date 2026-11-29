@@ -31,5 +31,9 @@ interface GetOrdersQuery {
     sortOrder?: SortOrder
 }
 
-export { OrderStatus, PaymentMethod, PaymentStatus, QuoteOrderQuery, CreateOrderBody, GetOrdersQuery }
+interface CancelOrderBody {
+    reason?: string
+}
+
+export { OrderStatus, PaymentMethod, PaymentStatus, QuoteOrderQuery, CreateOrderBody, GetOrdersQuery, CancelOrderBody }
  

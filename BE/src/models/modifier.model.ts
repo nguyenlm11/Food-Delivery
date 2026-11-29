@@ -53,6 +53,11 @@ const modifierOptionSchema = new mongoose.Schema(
             type: Number,
             default: 0
         },
+        platformPrice: {
+            type: Number,
+            default: 0,
+            min: 0
+        },
         status: {
             type: String,
             enum: ["ACTIVE", "INACTIVE", "DELETED"],
