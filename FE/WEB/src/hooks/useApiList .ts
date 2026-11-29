@@ -19,7 +19,6 @@ function useApiList({ fetcher, getItems, socketEvents, initialQuery, onError }: 
 
     useEffect(() => {
         const loadData = async () => {
-            setIsLoading(true)
             try {
                 const response = await fetcher(query)
                 setItems(getItems(response) ?? [])
