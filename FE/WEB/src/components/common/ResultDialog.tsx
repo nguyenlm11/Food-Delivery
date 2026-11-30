@@ -7,9 +7,12 @@ interface ResultDialogProps {
     onOpenChange: (open: boolean) => void
     isSuccess: boolean
     message: string
+    title?: string
+    actionLabel?: string
+    onAction?: () => void
 }
 
-function ResultDialog({ open, onOpenChange, isSuccess, message }: ResultDialogProps) {
+function ResultDialog({ open, onOpenChange, isSuccess, message, title, actionLabel, onAction }: ResultDialogProps) {
     const ResultIcon = isSuccess ? CircleCheck : CircleX
 
     return (
@@ -25,12 +28,14 @@ function ResultDialog({ open, onOpenChange, isSuccess, message }: ResultDialogPr
                         <ResultIcon className={isSuccess ? "size-12 text-status-success" : "size-12 text-destructive"} />
                     </motion.div>
                     <AlertDialogTitle>
-                        {isSuccess ? "Thành công" : "Thao tác thất bại"}
+                        {title ?? (isSuccess ? "Thành công" : "Thao tác thất bại")}
                     </AlertDialogTitle>
                     <AlertDialogDescription>{message}</AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter className="-mx-6 -mb-6 mt-5 border-t bg-muted/40 p-2 sm:flex-row sm:justify-between">
-                    <AlertDialogAction className="h-10 w-full rounded-xl">Đóng</AlertDialogAction>
+                    <AlertDialogAction className="h-10 w-full rounded-xl" onClick={onAction}>
+                        {actionLabel ?? "Đóng"}
+                    </AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>
         </AlertDialog>

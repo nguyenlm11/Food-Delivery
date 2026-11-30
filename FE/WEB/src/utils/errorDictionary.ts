@@ -46,6 +46,7 @@ const errorCodeMap: Record<string, string | ErrorMessageTranslator> = {
     AUTH_PHONE_ALREADY_EXISTS: "Số điện thoại đã được sử dụng.",
     AUTH_REFRESH_TOKEN_INVALID: "Phiên làm mới không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.",
     AUTH_REFRESH_TOKEN_MISSING: "Thiếu phiên làm mới.",
+    AUTH_REFRESH_TOKEN_REUSED: "Vì lý do bảo mật, phiên đăng nhập của bạn không còn hợp lệ. Vui lòng đăng nhập lại để tiếp tục.",
     AUTH_REQUIRED_FIELDS: "Vui lòng điền đầy đủ thông tin bắt buộc.",
     AUTH_ROLE_NOT_ALLOWED: "Tài khoản không có quyền truy cập cổng quản lý.",
     AUTH_USER_ALREADY_DELETED: "Tài khoản đã bị xóa trước đó.",
