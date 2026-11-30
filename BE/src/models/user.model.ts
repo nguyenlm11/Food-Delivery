@@ -104,6 +104,15 @@ const refreshTokenSchema = new mongoose.Schema(
             required: true,
             unique: true
         },
+        familyId: {
+            type: String,
+            required: true,
+            index: true
+        },
+        replacedBy: {
+            type: String,
+            default: null
+        },
         expiresAt: {
             type: Date,
             required: true

@@ -13,14 +13,22 @@ import { dateOnlyToDate, isValidDateOnly } from "../utils/date.util"
 import { CreateCustomerBody } from "../interfaces/user.interface"
 import crypto from "crypto"
 
-const storeRefreshToken = async (userId: mongoose.Types.ObjectId, refreshToken: string) => {
+const storeRefreshToken = async (userId: mongoose.Types.ObjectId, refreshToken: string, familyId: string) => {
     const decoded = jwt.decode(refreshToken) as { exp: number }
 
     await RefreshToken.create({
         userId,
         tokenHash: hashRefreshToken(refreshToken),
+        familyId,
         expiresAt: new Date(decoded.exp * 1000)
     })
+}
+
+const revokeTokenFamily = async (familyId: string) => {
+    await RefreshToken.updateMany(
+        { familyId, revokedAt: null },
+        { $set: { revokedAt: new Date() } }
+    )
 }
 
 const handleLogin = async (email: string, password: string, allowedRoles: string[]) => {
@@ -59,7 +67,7 @@ const handleLogin = async (email: string, password: string, allowedRoles: string
     const accessToken = jwt.sign(payload, accessSecret, { expiresIn: process.env.JWT_ACCESS_EXPIRES_IN as any })
     const refreshToken = jwt.sign({ id: user._id, jti: crypto.randomUUID() }, refreshSecret, { expiresIn: process.env.JWT_REFRESH_EXPIRES_IN as any })
 
-    await storeRefreshToken(user._id, refreshToken)
+    await storeRefreshToken(user._id, refreshToken, crypto.randomUUID())
 
     return { accessToken, refreshToken }
 }
@@ -72,10 +80,16 @@ const handleRefreshToken = async (refreshToken: string) => {
         throw new AppError("Refresh token is invalid or expired. Please login again!", 401, "AUTH_REFRESH_TOKEN_INVALID")
     }
 
-    const storedToken = await RefreshToken.findOne({ tokenHash: hashRefreshToken(refreshToken) })
+    const tokenHash = hashRefreshToken(refreshToken)
+    const storedToken = await RefreshToken.findOne({ tokenHash })
 
-    if (!storedToken || storedToken.revokedAt) {
+    if (!storedToken) {
         throw new AppError("Refresh token is invalid or expired. Please login again!", 401, "AUTH_REFRESH_TOKEN_INVALID")
+    }
+
+    if (storedToken.revokedAt) {
+        await revokeTokenFamily(storedToken.familyId)
+        throw new AppError("Refresh token has been reused. All sessions in this family have been revoked!", 401, "AUTH_REFRESH_TOKEN_REUSED")
     }
 
     const user = await User
@@ -98,9 +112,54 @@ const handleRefreshToken = async (refreshToken: string) => {
     }
 
     const accessSecret = process.env.JWT_ACCESS_SECRET!
-    const accessToken = jwt.sign(payload, accessSecret, { expiresIn: process.env.JWT_ACCESS_EXPIRES_IN as any })
+    const refreshSecret = process.env.JWT_REFRESH_SECRET!
 
-    return accessToken;
+    const accessToken = jwt.sign(payload, accessSecret, { expiresIn: process.env.JWT_ACCESS_EXPIRES_IN as any })
+    const newRefreshToken = jwt.sign({ id: user._id, jti: crypto.randomUUID() }, refreshSecret, { expiresIn: process.env.JWT_REFRESH_EXPIRES_IN as any })
+    const newTokenHash = hashRefreshToken(newRefreshToken)
+
+    const session = await mongoose.startSession()
+
+    try {
+        const consumedToken = await session.withTransaction(async () => {
+            const token = await RefreshToken.findOneAndUpdate(
+                { _id: storedToken._id, revokedAt: null },
+                { $set: { revokedAt: new Date(), replacedBy: newTokenHash } },
+                { returnDocument: "after", session }
+            )
+
+            if (!token) {
+                throw new AppError("Refresh token has been reused. All sessions in this family have been revoked!", 401, "AUTH_REFRESH_TOKEN_REUSED")
+            }
+
+            const decodedNew = jwt.decode(newRefreshToken) as { exp: number }
+
+            await RefreshToken.create([{
+                userId: user._id,
+                tokenHash: newTokenHash,
+                familyId: token.familyId,
+                expiresAt: new Date(decodedNew.exp * 1000)
+            }], { session })
+
+            return token
+        })
+
+        if (!consumedToken) {
+            throw new AppError("Refresh token has been reused. All sessions in this family have been revoked!", 401, "AUTH_REFRESH_TOKEN_REUSED")
+        }
+    }
+    catch (error) {
+        if (error instanceof AppError && error.code === "AUTH_REFRESH_TOKEN_REUSED") {
+            await revokeTokenFamily(storedToken.familyId)
+        }
+
+        throw error
+    }
+    finally {
+        await session.endSession()
+    }
+
+    return { accessToken, refreshToken: newRefreshToken }
 }
 
 const handleCustomerRegister = async (params: CreateCustomerBody) => {
@@ -513,10 +572,13 @@ const handleLogout = async (refreshToken?: string) => {
         return true
     }
 
-    await RefreshToken.updateOne(
-        { tokenHash: hashRefreshToken(refreshToken), revokedAt: null },
-        { $set: { revokedAt: new Date() } }
-    )
+    const storedToken = await RefreshToken.findOne({ tokenHash: hashRefreshToken(refreshToken) }).select("familyId").lean()
+
+    if (!storedToken) {
+        return true
+    }
+
+    await revokeTokenFamily(storedToken.familyId)
 
     return true
 }

@@ -1,5 +1,5 @@
 import { io } from "socket.io-client"
-import { requestNewAccessToken } from "./api"
+import { isRefreshTokenReusedError, requestNewAccessTokenResult } from "./api"
 import { getAccessToken, setAccessToken } from "./token"
 
 const socketUrl = import.meta.env.VITE_API_URL?.replace("/api", "") ?? window.location.origin
@@ -38,11 +38,18 @@ socket.on("connect_error", async (error) => {
         return
     }
 
-    const newToken = await requestNewAccessToken()
+    const { accessToken: newToken, error: refreshError } = await requestNewAccessTokenResult()
 
     if (!newToken) {
         socket.disconnect()
-        window.dispatchEvent(new Event("auth:session-expired"))
+
+        if (isRefreshTokenReusedError(refreshError)) {
+            window.dispatchEvent(new Event("auth:session-invalidated"))
+        }
+        else {
+            window.dispatchEvent(new Event("auth:session-expired"))
+        }
+
         return
     }
 

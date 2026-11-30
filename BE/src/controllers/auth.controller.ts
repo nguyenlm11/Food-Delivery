@@ -8,6 +8,8 @@ import { getIO } from "../configs/socket"
 const WEB_ROLES = ["ADMIN", "OWNER", "RESTAURANT"]
 const MOBILE_ROLES = ["CUSTOMER", "DRIVER"]
 
+const REFRESH_TOKEN_COOKIE = "__Host-refreshToken"
+
 const refreshCookieOptions = {
     httpOnly: true,
     secure: true,
@@ -28,24 +30,27 @@ const loginAPI = async (req: Request, res: Response) => {
     const allowedRoles = isStaffLogin ? WEB_ROLES : MOBILE_ROLES
 
     const { accessToken, refreshToken } = await handleLogin(email, password, allowedRoles)
-    res.cookie("refreshToken", refreshToken, refreshCookieOptions)
+    res.cookie(REFRESH_TOKEN_COOKIE, refreshToken, refreshCookieOptions)
 
     return res.status(200).json({
         message: "Logged in successfully",
-        data: { accessToken, refreshToken }
+        data: { accessToken }
     })
 }
 
 const refreshTokenAPI = async (req: Request, res: Response) => {
-    const refreshToken = req.cookies?.refreshToken
+    const refreshToken = req.cookies?.[REFRESH_TOKEN_COOKIE]
     if (!refreshToken) {
         throw new AppError("Refresh token is missing!", 401, "AUTH_REFRESH_TOKEN_MISSING")
     }
 
-    const newAccessToken = await handleRefreshToken(refreshToken)
+    const { accessToken, refreshToken: newRefreshToken } = await handleRefreshToken(refreshToken)
+
+    res.cookie(REFRESH_TOKEN_COOKIE, newRefreshToken, refreshCookieOptions)
+
     return res.status(200).json({
         message: "Token refreshed successfully!",
-        data: { accessToken: newAccessToken }
+        data: { accessToken }
     })
 }
 
@@ -166,10 +171,11 @@ const changePasswordAPI = async (req: Request, res: Response) => {
 
 const logoutAPI = async (req: Request, res: Response) => {
     const body = req.body ?? {}
-    const refreshToken = req.cookies?.refreshToken || body.refreshToken
+    const refreshToken = req.cookies?.[REFRESH_TOKEN_COOKIE] || body.refreshToken
 
     await handleLogout(refreshToken)
     res.clearCookie("accessToken")
+    res.clearCookie(REFRESH_TOKEN_COOKIE, refreshCookieOptions)
     res.clearCookie("refreshToken", refreshCookieOptions)
 
     return res.status(200).json({

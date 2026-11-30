@@ -1,7 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode, } from "react"
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode, } from "react"
 import { login, logout as logoutRequest, refreshAccessToken, getMe } from "@/services/auth.service"
 import { setAccessToken } from "@/services/core/token"
 import { connectSocket, disconnectSocket } from "@/services/core/socket"
+import { getErrorData } from "@/utils/errorDictionary"
 import type { LoginBody } from "../types/auth.type"
 
 interface AuthUser {
@@ -15,8 +16,10 @@ interface AuthContextType {
     user: any
     isAuthenticated: boolean
     isLoading: boolean
+    isSessionInvalidated: boolean
     login: (body: LoginBody) => Promise<AuthUser>
     logout: () => Promise<void>
+    confirmSessionInvalidated: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -24,6 +27,9 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined)
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [user, setUser] = useState<any>(null)
     const [isLoading, setIsLoading] = useState(true)
+    const [isSessionInvalidated, setIsSessionInvalidated] = useState(false)
+    //Chặn gọi logout 2 lần khi user bấm nút đồng thời AlertDialog tự đóng.
+    const isCleaningRef = useRef(false)
 
     const isAuthenticated = user !== null
 
@@ -52,12 +58,39 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         clearSession()
     }
 
+    const confirmSessionInvalidated = useCallback(async () => {
+        //BE đã revoke family khi phát hiện reuse, nhưng vẫn gọi logout để xoá cookie
+        //(cookie HttpOnly chỉ BE mới clear được) tránh modal hiện lại lần sau.
+        if (isCleaningRef.current) {
+            return
+        }
+
+        isCleaningRef.current = true
+
+        try {
+            await logoutRequest()
+        }
+        catch {
+            //Bỏ qua lỗi mạng, state FE vẫn phải được dọn.
+        }
+
+        clearSession()
+        setIsSessionInvalidated(false)
+    }, [clearSession])
+
     useEffect(() => {
         const handleSessionExpired = () => {
             clearSession()
         }
 
+        const handleSessionInvalidated = () => {
+            isCleaningRef.current = false
+            clearSession()
+            setIsSessionInvalidated(true)
+        }
+
         window.addEventListener("auth:session-expired", handleSessionExpired)
+        window.addEventListener("auth:session-invalidated", handleSessionInvalidated)
 
         const restoreSession = async () => {
             try {
@@ -71,8 +104,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
                 await loadUser(accessToken)
             }
-            catch {
-                clearSession()
+            catch (error) {
+                if (getErrorData(error)?.code === "AUTH_REFRESH_TOKEN_REUSED") {
+                    isCleaningRef.current = false
+                    clearSession()
+                    setIsSessionInvalidated(true)
+                }
+                else {
+                    clearSession()
+                }
             }
             finally {
                 setIsLoading(false)
@@ -83,6 +123,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
         return () => {
             window.removeEventListener("auth:session-expired", handleSessionExpired)
+            window.removeEventListener("auth:session-invalidated", handleSessionInvalidated)
             disconnectSocket()
         }
     }, [loadUser, clearSession])
@@ -93,8 +134,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 user,
                 isAuthenticated,
                 isLoading,
+                isSessionInvalidated,
                 login: handleLogin,
                 logout,
+                confirmSessionInvalidated,
             }}
         >
             {children}

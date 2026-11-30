@@ -1,5 +1,6 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios"
 import { getAccessToken, setAccessToken } from "./token"
+import type { BackendErrorResponse } from "@/types/api"
 
 const api = axios.create({
     baseURL: '/api',
@@ -9,16 +10,16 @@ const api = axios.create({
     },
 })
 
-// Instance riêng cho refresh-token: không gắn interceptor response để tránh loop vô hạn.
 const refreshApi = axios.create(api.defaults)
 
 const authPathsWithoutRefresh = [
     "/auth/login",
     "/auth/staff-login",
     "/auth/refresh-token",
+    "/auth/logout",
 ]
 
-let refreshPromise: Promise<string | undefined> | null = null
+let refreshPromise: Promise<{ accessToken?: string; error?: unknown }> | null = null
 
 const isSessionInvalid = (error: unknown) => {
     const status = (error as AxiosError)?.response?.status
@@ -38,17 +39,29 @@ const endSession = () => {
     window.dispatchEvent(new Event("auth:session-expired"))
 }
 
-export const requestNewAccessToken = async (): Promise<string | undefined> => {
+const notifySessionInvalidated = () => {
+    setAccessToken(null)
+    window.dispatchEvent(new Event("auth:session-invalidated"))
+}
+
+const getErrorCode = (error: unknown) => {
+    const response = (error as AxiosError)?.response
+    return (response?.data as BackendErrorResponse | undefined)?.code
+}
+
+export const isRefreshTokenReusedError = (error: unknown) => {
+    return getErrorCode(error) === "AUTH_REFRESH_TOKEN_REUSED"
+}
+
+export const requestNewAccessTokenResult = async (): Promise<{ accessToken?: string; error?: unknown }> => {
     if (!refreshPromise) {
-        const pending = refreshApi
+        refreshPromise = refreshApi
             .post("/auth/refresh-token")
-            .then((response) => response.data.data.accessToken as string | undefined)
-            .catch(() => undefined)
+            .then((response) => ({ accessToken: response.data.data.accessToken as string | undefined }))
+            .catch((error) => ({ error }))
             .finally(() => {
                 refreshPromise = null
             })
-
-        refreshPromise = pending
     }
 
     return refreshPromise
@@ -86,11 +99,14 @@ api.interceptors.response.use(
 
         originalRequest._retry = true
 
-        let newAccessToken: string | undefined
-        try {
-            newAccessToken = await requestNewAccessToken()
+        const { accessToken: newAccessToken, error: refreshError } = await requestNewAccessTokenResult()
+
+        if (isRefreshTokenReusedError(refreshError)) {
+            notifySessionInvalidated()
+            return Promise.reject(error)
         }
-        catch (refreshError) {
+
+        if (refreshError) {
             if (isSessionInvalid(refreshError)) {
                 endSession()
             }
