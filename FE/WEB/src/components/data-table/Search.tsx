@@ -1,5 +1,4 @@
-import { Search as SearchIcon, X } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Search as SearchIcon } from "lucide-react"
 import { Input } from "@/components/ui/input"
 
 interface SearchProps {
@@ -27,27 +26,18 @@ function Search({ value, onChange, onSearch, placeholder }: SearchProps) {
                 className="h-10 w-full rounded-xl border-border-default bg-background-surface pr-24 pl-9 transition-colors hover:border-border-strong focus-visible:border-ring"
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
+                onFocus={(event) => event.currentTarget.select()}
                 placeholder={placeholder}
                 aria-label={placeholder}
             />
 
-            {value && (
-                <button
-                    type="button"
-                    onClick={() => {
-                        onChange("")
-                        onSearch()
-                    }}
-                    className="absolute top-1/2 right-17 grid size-6 -translate-y-1/2 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-background-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                    <X className="size-3.5" />
-                </button>
-            )}
-
-            <Button type="submit" size="lg" className="absolute top-1/2 right-1 h-8 -translate-y-1/2 rounded-lg px-3">
+            <button
+                type="submit"
+                className="absolute top-1/2 right-1 inline-flex h-8 -translate-y-1/2 items-center gap-1.5 rounded-lg bg-primary-hover px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
                 <SearchIcon className="size-4" />
                 Tìm
-            </Button>
+            </button>
         </form>
     )
 }

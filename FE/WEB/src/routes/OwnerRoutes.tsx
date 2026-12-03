@@ -9,6 +9,7 @@ import RestaurantDetailsPage from "@/pages/owner/details/RestaurantDetailsPage"
 import MenuPage from "@/pages/owner/menus/MenuPage"
 import FoodPage from "@/pages/owner/foods/FoodPage"
 import ModifierGroupPage from "@/pages/owner/modifier-groups/ModifierGroupPage"
+import OrderPage from "@/pages/owner/orders/OrderPage"
 
 const ownerRoutes = (
     <Route element={<DashboardLayout />}>
@@ -18,7 +19,7 @@ const ownerRoutes = (
         <Route element={<OwnerRestaurantRoute />}>
             <Route path="/owner/restaurants/:restaurantId/overview" element={<RestaurantOverviewPage />} />
             <Route path="/owner/restaurants/:restaurantId/details" element={<RestaurantDetailsPage />} />
-            <Route path="/owner/restaurants/:restaurantId/orders" element={<h1 className="text-title font-semibold">Quản lý đơn hàng</h1>} />
+            <Route path="/owner/restaurants/:restaurantId/orders" element={<OrderPage />} />
             <Route path="/owner/restaurants/:restaurantId/reviews" element={<h1 className="text-title font-semibold">Quản lý đánh giá</h1>} />
             <Route path="/owner/restaurants/:restaurantId/menus" element={<MenuPage />} />
             <Route path="/owner/restaurants/:restaurantId/foods" element={<FoodPage />} />

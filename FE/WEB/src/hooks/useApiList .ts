@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import socket from "@/services/core/socket"
 
 interface UseTableQueryParams {
@@ -16,9 +16,17 @@ function useApiList({ fetcher, getItems, socketEvents, initialQuery, onError }: 
     const [isLoading, setIsLoading] = useState(true)
     const [searchInput, setSearchInput] = useState("")
     const [reloadKey, setReloadKey] = useState(0)
+    const isSocketReloadRef = useRef(false)
 
     useEffect(() => {
         const loadData = async () => {
+            if (isSocketReloadRef.current) {
+                isSocketReloadRef.current = false
+            }
+            else {
+                setIsLoading(true)
+            }
+
             try {
                 const response = await fetcher(query)
                 setItems(getItems(response) ?? [])
@@ -37,7 +45,10 @@ function useApiList({ fetcher, getItems, socketEvents, initialQuery, onError }: 
     }, [query, reloadKey])
 
     useEffect(() => {
-        const handleReload = () => setReloadKey((current) => current + 1)
+        const handleReload = () => {
+            isSocketReloadRef.current = true
+            setReloadKey((current) => current + 1)
+        }
 
         socketEvents.forEach((event) => socket.on(event, handleReload))
 
