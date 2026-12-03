@@ -9,6 +9,7 @@
   "scripts": {
     "start": "tsx ./src/server.ts",
     "dev": "tsx watch ./src/server.ts",
+    "seed:full": "tsx ./src/seeders/seed.full.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
