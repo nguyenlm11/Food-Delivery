@@ -28,7 +28,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [user, setUser] = useState<any>(null)
     const [isLoading, setIsLoading] = useState(true)
     const [isSessionInvalidated, setIsSessionInvalidated] = useState(false)
-    //Chặn gọi logout 2 lần khi user bấm nút đồng thời AlertDialog tự đóng.
     const isCleaningRef = useRef(false)
 
     const isAuthenticated = user !== null
@@ -59,8 +58,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
 
     const confirmSessionInvalidated = useCallback(async () => {
-        //BE đã revoke family khi phát hiện reuse, nhưng vẫn gọi logout để xoá cookie
-        //(cookie HttpOnly chỉ BE mới clear được) tránh modal hiện lại lần sau.
         if (isCleaningRef.current) {
             return
         }

@@ -4,16 +4,16 @@ import ActiveFilters from "@/components/data-table/ActiveFilters"
 import DataTable from "@/components/data-table/DataTable"
 import Filter from "@/components/data-table/Filter"
 import Pagination from "@/components/data-table/Pagination"
+import RowActions from "@/components/data-table/RowActions"
 import Search from "@/components/data-table/Search"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import useApiList from "@/hooks/useApiList "
-import { getAllOrders } from "@/services/order.service"
+import { confirmOrder, getAllOrders } from "@/services/order.service"
 import type { OrderFilterValues } from "@/types/order.type"
 import { formatDateTime } from "@/utils/dateFormat"
 import { getErrorData, getLocalizedErrorMessage } from "@/utils/errorDictionary"
 import { orderStatusConfig, paymentStatusConfig } from "@/utils/statusConfig"
-import { Eye, ShoppingBag } from "lucide-react"
+import { Check, Eye, ShoppingBag } from "lucide-react"
 import { useState } from "react"
 import { useParams } from "react-router-dom"
 
@@ -56,6 +56,24 @@ function OrderPage() {
         }))
     }
 
+    const handleConfirmOrder = async (orderId: string) => {
+        try {
+            await confirmOrder(orderId)
+            setResult({
+                isOpen: true,
+                isSuccess: true,
+                message: "Đã xác nhận đơn hàng."
+            })
+        }
+        catch (error) {
+            setResult({
+                isOpen: true,
+                isSuccess: false,
+                message: getLocalizedErrorMessage(getErrorData(error))
+            })
+        }
+    }
+
     const rows = orders.map((order: any) => {
         const status = orderStatusConfig[order.status]
         const payment = paymentStatusConfig[order.paymentStatus]
@@ -87,9 +105,19 @@ function OrderPage() {
                     <Badge tone={status?.tone ?? "neutral"}>{status?.label ?? order.status}</Badge>
                 </div>,
                 <div>
-                    <Button variant="ghost" onClick={() => { }}>
-                        <Eye className="size-4" />
-                    </Button>
+                    <RowActions
+                        actions={[
+                            order.status === "PENDING" && {
+                                label: "Xác nhận đơn",
+                                icon: <Check className="size-4" />,
+                                onClick: () => handleConfirmOrder(order._id)
+                            },
+                            {
+                                label: "Xem chi tiết",
+                                icon: <Eye className="size-4" />
+                            }
+                        ]}
+                    />
                 </div>
             ]
         }

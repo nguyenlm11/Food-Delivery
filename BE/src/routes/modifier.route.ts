@@ -12,9 +12,9 @@ router.post("/modifier-groups", checkValidJWT, checkRole("OWNER"), createModifie
 router.post("/modifier-options", checkValidJWT, checkRole("OWNER"), createModifierOptionAPI)
 
 router.patch("/modifier-groups/:modifierGroupId", checkValidJWT, checkRole("OWNER"), updateModifierGroupAPI)
-router.patch("/modifier-groups/:modifierGroupId/status", checkValidJWT, checkRole("OWNER"), updateModifierGroupStatusAPI)
+router.patch("/modifier-groups/:modifierGroupId/status", checkValidJWT, checkRole("OWNER", "RESTAURANT"), updateModifierGroupStatusAPI)
 router.patch("/modifier-options/:modifierOptionId", checkValidJWT, checkRole("OWNER"), updateModifierOptionAPI)
-router.patch("/modifier-options/:modifierOptionId/status", checkValidJWT, checkRole("OWNER"), updateModifierOptionStatusAPI)
+router.patch("/modifier-options/:modifierOptionId/status", checkValidJWT, checkRole("OWNER", "RESTAURANT"), updateModifierOptionStatusAPI)
 
 router.post("/modifier-groups/:modifierGroupId/restore", checkValidJWT, checkRole("OWNER"), restoreModifierGroupAPI)
 router.post("/modifier-options/:modifierOptionId/restore", checkValidJWT, checkRole("OWNER"), restoreModifierOptionAPI)

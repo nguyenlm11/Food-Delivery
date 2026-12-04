@@ -14,7 +14,7 @@ const ensureVoucherAccess = async (voucher: any, userId: string, role: string) =
         throw new AppError("Unauthorized!", 401, "VOUCHER_AUTHENTICATION_REQUIRED")
     }
     if (role === "ADMIN") return
-    if (role !== "OWNER" || voucher.typeVoucher !== "RESTAURANT" || !voucher.restaurantId) {
+    if ((role !== "OWNER" && role !== "RESTAURANT") || voucher.typeVoucher !== "RESTAURANT" || !voucher.restaurantId) {
         throw new AppError("You don't have permission to modify this voucher!", 403, "VOUCHER_ACCESS_FORBIDDEN")
     }
 
@@ -266,6 +266,21 @@ const handleGetAllVouchers = async (query: GetVouchersQuery, userId: string, rol
         else {
             filter.restaurantId = { $in: ownedRestaurantIds }
         }
+    }
+
+    if (role === "RESTAURANT") {
+        const ownRestaurant = await Restaurant.findOne({ userId }).select("_id").lean()
+
+        if (!ownRestaurant) {
+            throw new AppError("Restaurant account not found!", 403, "VOUCHER_ACCESS_FORBIDDEN")
+        }
+
+        if (filter.restaurantId && !filter.restaurantId.equals(ownRestaurant._id)) {
+            throw new AppError("You don't have permission to view this restaurant's vouchers!", 403, "VOUCHER_ACCESS_FORBIDDEN")
+        }
+
+        filter.restaurantId = ownRestaurant._id
+        filter.typeVoucher = "RESTAURANT"
     }
 
     if (query.date !== undefined) {

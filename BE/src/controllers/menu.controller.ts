@@ -34,8 +34,10 @@ const createMenusAPI = async (req: Request, res: Response) => {
 
 const getMenuByIdAPI = async (req: Request, res: Response) => {
     const menuId = String(req.params.menuId)
+    const userId = (req as any).user?.id
+    const role = (req as any).user?.role
 
-    const data = await handleGetMenuById(menuId)
+    const data = await handleGetMenuById(menuId, userId, role)
     return res.status(200).json({
         message: "Get menu successfully",
         data: data
@@ -44,13 +46,14 @@ const getMenuByIdAPI = async (req: Request, res: Response) => {
 
 const getMenusAPI = async (req: Request, res: Response) => {
     const query: GetMenusQuery = req.query
+    const userId = (req as any).user?.id
     const role = (req as any).user?.role
 
     if (!query.restaurantId && role !== "ADMIN") {
         throw new AppError("restaurantId is required!", 400, "MENU_RESTAURANT_ID_REQUIRED")
     }
 
-    const data = await handleGetMenus(query)
+    const data = await handleGetMenus(userId, role, query)
     return res.status(200).json({
         message: "Get menus successfully",
         data

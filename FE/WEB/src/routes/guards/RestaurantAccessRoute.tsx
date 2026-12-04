@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react"
 import { Outlet, useLocation, useNavigate } from "react-router-dom"
 import ResultDialog from "@/components/common/ResultDialog"
+import { useAuth } from "@/contexts/AuthContext"
 import { getMyRestaurants } from "@/services/restaurant.service"
 import { extractRestaurantId } from "@/utils/restaurantPath"
 
-const OwnerRestaurantRoute = () => {
+const RestaurantAccessRoute = () => {
     const location = useLocation()
     const navigate = useNavigate()
+    const { user } = useAuth()
+    const role = user?.roleId?.name
     const restaurantId = extractRestaurantId(location.pathname)
     const [result, setResult] = useState({ restaurantId: "", isOpen: false, isSuccess: false, message: "" })
 
@@ -19,7 +22,7 @@ const OwnerRestaurantRoute = () => {
             try {
                 const response = await getMyRestaurants()
                 const restaurants = response?.data ?? []
-                const isOwned = restaurants.some((item: any) => item._id === restaurantId)
+                const isOwned = restaurants.some((item: { _id: string }) => item._id === restaurantId)
 
                 if (!isOwned) {
                     update = {
@@ -56,7 +59,7 @@ const OwnerRestaurantRoute = () => {
         return (
             <ResultDialog
                 open={result.isOpen}
-                onOpenChange={() => navigate("/owner/restaurants", { replace: true })}
+                onOpenChange={() => navigate(role === "RESTAURANT" ? "/restaurant" : "/owner/restaurants", { replace: true })}
                 isSuccess={result.isSuccess}
                 message={result.message}
             />
@@ -66,4 +69,4 @@ const OwnerRestaurantRoute = () => {
     return <Outlet />
 }
 
-export default OwnerRestaurantRoute
+export default RestaurantAccessRoute

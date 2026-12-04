@@ -59,7 +59,7 @@ const handleCreateMenu = async (userId: string, role: string, params: CreateMenu
     return newMenus
 }
 
-const handleGetMenuById = async (menuId: string) => {
+const handleGetMenuById = async (menuId: string, userId?: string, role?: string) => {
     if (!mongoose.isValidObjectId(menuId)) {
         throw new AppError("Invalid ID format!", 400, "MENU_INVALID_ID")
     }
@@ -74,10 +74,14 @@ const handleGetMenuById = async (menuId: string) => {
         throw new AppError("Menu not found!", 404, "MENU_NOT_FOUND")
     }
 
+    if (role === "RESTAURANT" && userId) {
+        await ensureRestaurantAccess(String(menu.restaurantId._id ?? menu.restaurantId), userId, role, "MENU_ACCESS_FORBIDDEN")
+    }
+
     return menu
 }
 
-const handleGetMenus = async (query: GetMenusQuery = {}) => {
+const handleGetMenus = async (userId: string, role: string, query: GetMenusQuery = {}) => {
     const search = query.search?.trim()
     const page = Math.max(1, Number(query.page) || 1)
     const limit = Math.max(1, Number(query.limit) || 10)
@@ -89,6 +93,10 @@ const handleGetMenus = async (query: GetMenusQuery = {}) => {
     if (query.restaurantId) {
         if (!mongoose.isValidObjectId(query.restaurantId)) {
             throw new AppError("Invalid restaurant ID format!", 400, "MENU_INVALID_RESTAURANT_ID")
+        }
+
+        if (role === "RESTAURANT") {
+            await ensureRestaurantAccess(query.restaurantId, userId, role, "MENU_ACCESS_FORBIDDEN")
         }
 
         const isRestaurantExist = await Restaurant.exists({ _id: query.restaurantId })

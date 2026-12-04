@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Outlet, useLocation, useNavigate } from "react-router-dom"
-import { Menu } from "lucide-react"
+import { Menu, Store } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
 import { buildOwnerMenus, buildRestaurantMenus, sidebarMenus, type SidebarItem } from "@/utils/sidebarConfig"
 import { extractRestaurantId } from "@/utils/restaurantPath"
+import { getMyRestaurants } from "@/services/restaurant.service"
 import SidebarNav, { getSidebarGroupKey } from "./SidebarNav"
 import UserMenu from "./UserMenu"
 import ResultDialog from "@/components/common/ResultDialog"
@@ -18,13 +19,42 @@ const DashboardLayout = () => {
     const location = useLocation()
     const role = user?.roleId?.name
     const restaurantId = extractRestaurantId(location.pathname)
+    const [ownRestaurant, setOwnRestaurant] = useState<any>(null)
+    const [isLoadingOwnRestaurant, setIsLoadingOwnRestaurant] = useState(role === "RESTAURANT")
     const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({})
     const [result, setResult] = useState({ isOpen: false, isSuccess: false, message: "" })
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
     const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false)
     const [isLoggingOut, setIsLoggingOut] = useState(false)
 
+    useEffect(() => {
+        if (role !== "RESTAURANT") { return }
+
+        let isActive = true
+
+        getMyRestaurants()
+            .then((response) => {
+                if (isActive) { setOwnRestaurant(response?.data?.[0] ?? null) }
+            })
+            .catch(() => {
+                if (isActive) { setOwnRestaurant(null) }
+            })
+            .finally(() => {
+                if (isActive) { setIsLoadingOwnRestaurant(false) }
+            })
+
+        return () => {
+            isActive = false
+        }
+    }, [role])
+
+    const ownRestaurantId = ownRestaurant?._id ?? ""
+
     const menus = useMemo(() => {
+        if (role === "RESTAURANT") {
+            return ownRestaurantId ? buildRestaurantMenus(ownRestaurantId, `/restaurant/${ownRestaurantId}`) : []
+        }
+
         if (role !== "OWNER") {
             return sidebarMenus[role] ?? []
         }
@@ -34,7 +64,13 @@ const DashboardLayout = () => {
         }
 
         return buildOwnerMenus()
-    }, [role, restaurantId])
+    }, [role, restaurantId, ownRestaurantId])
+
+    useEffect(() => {
+        if (role === "RESTAURANT" && !restaurantId && !isLoadingOwnRestaurant && ownRestaurantId) {
+            navigate(`/restaurant/${ownRestaurantId}/overview`, { replace: true })
+        }
+    }, [role, restaurantId, isLoadingOwnRestaurant, ownRestaurantId, navigate])
 
     const allMenuItems = useMemo(() => menus.flatMap(collectItems), [menus])
 
@@ -97,6 +133,20 @@ const DashboardLayout = () => {
                         </div>
                     )}
 
+                    {role === "RESTAURANT" && (
+                        <div className="mb-2 border-b border-sidebar-border pb-3">
+                            <div className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm text-sidebar-foreground">
+                                <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary/10 text-sidebar-primary">
+                                    <Store size={16} />
+                                </span>
+
+                                <span className="min-w-0 flex-1 truncate font-medium">
+                                    {isLoadingOwnRestaurant ? "Đang tải..." : ownRestaurant?.name ?? "Nhà hàng"}
+                                </span>
+                            </div>
+                        </div>
+                    )}
+
                     <SidebarNav
                         menus={menus}
                         activePath={activePath}
@@ -127,6 +177,20 @@ const DashboardLayout = () => {
                             <SheetTitle className="sr-only">Menu điều hướng</SheetTitle>
 
                             <nav className="hide-scrollbar min-h-0 flex-1 space-y-1 overflow-y-auto p-3">
+                                {role === "RESTAURANT" && (
+                                    <div className="mb-2 border-b border-sidebar-border pb-3">
+                                        <div className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm text-sidebar-foreground">
+                                            <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary/10 text-sidebar-primary">
+                                                <Store size={16} />
+                                            </span>
+
+                                            <span className="min-w-0 flex-1 truncate font-medium">
+                                                {isLoadingOwnRestaurant ? "Đang tải..." : ownRestaurant?.name ?? "Nhà hàng"}
+                                            </span>
+                                        </div>
+                                    </div>
+                                )}
+
                                 <SidebarNav
                                     menus={menus}
                                     activePath={activePath}
@@ -155,7 +219,11 @@ const DashboardLayout = () => {
                 </header>
 
                 <main className="hide-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto bg-background-base p-2.5 sm:p-3.5 lg:p-4">
-                    <Outlet />
+                    {role === "RESTAURANT" && !restaurantId
+                        ? (isLoadingOwnRestaurant
+                            ? null
+                            : <ResultDialog open onOpenChange={() => {}} isSuccess={false} message="Tài khoản của bạn chưa được liên kết với nhà hàng nào." />)
+                        : <Outlet />}
                 </main>
             </div>
 

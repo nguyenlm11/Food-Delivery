@@ -11,6 +11,7 @@ import Search from "@/components/data-table/Search"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import useApiList from "@/hooks/useApiList "
+import { useAuth } from "@/contexts/AuthContext"
 import { deleteFood, getFoods, restoreFood, updateFoodStatus } from "@/services/food.service"
 import { getMenus } from "@/services/menu.service"
 import type { ActionTarget, AdminAction } from "@/types/api"
@@ -24,6 +25,8 @@ import { getErrorData, getLocalizedErrorMessage } from "@/utils/errorDictionary"
 
 function FoodPage() {
     const { restaurantId } = useParams()
+    const { user } = useAuth()
+    const canManage = user?.roleId?.name !== "RESTAURANT"
     const [menus, setMenus] = useState<any[]>([])
 
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
@@ -131,7 +134,7 @@ function FoodPage() {
         }
     }
 
-    const createButton = (
+    const createButton = canManage && (
         <Button onClick={() => setIsCreateModalOpen(true)}>
             <Plus className="size-4" />Thêm món ăn
         </Button>
@@ -169,12 +172,12 @@ function FoodPage() {
                             icon: <RotateCcw className="size-4" />,
                             onClick: () => openAction(food._id, food.name, "restore", "Khôi phục")
                         },
-                        food.status === "DELETED" && {
+                        canManage && food.status === "DELETED" && {
                             label: "Khôi phục từ thùng rác",
                             icon: <RotateCcw className="size-4" />,
                             onClick: () => openAction(food._id, food.name, "restoreDeleted", "Khôi phục")
                         },
-                        food.status !== "DELETED" && {
+                        canManage && food.status !== "DELETED" && {
                             label: "Xóa",
                             icon: <Trash className="size-4" />,
                             onClick: () => openAction(food._id, food.name, "delete", "Xóa")

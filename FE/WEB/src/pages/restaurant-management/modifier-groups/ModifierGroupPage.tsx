@@ -1,4 +1,6 @@
-import PageHeader from "@/components/common/PageHeader"
+import { useState } from "react"
+import { useParams } from "react-router-dom"
+import ConfirmDialog from "@/components/common/ConfirmDialog"
 import ResultDialog from "@/components/common/ResultDialog"
 import ActiveFilters from "@/components/data-table/ActiveFilters"
 import DataTable from "@/components/data-table/DataTable"
@@ -9,31 +11,32 @@ import Search from "@/components/data-table/Search"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import useApiList from "@/hooks/useApiList "
-import { deleteMenu, getMenus, restoreMenu, updateMenuStatus } from "@/services/menu.service"
-import type { MenuFilterValues } from "@/types/menu.type"
-import { getErrorData, getLocalizedErrorMessage } from "@/utils/errorDictionary"
-import { menuStatusConfig } from "@/utils/statusConfig"
-import { EyeOff, Plus, RotateCcw, Trash, Utensils } from "lucide-react"
-import { useState } from "react"
-import { useParams } from "react-router-dom"
-import CreateMenuModal from "./CreateMenuModal"
+import { useAuth } from "@/contexts/AuthContext"
+import { deleteModifierGroup, getModifierGroups, restoreModifierGroup, updateModifierGroupStatus } from "@/services/modifier.service"
 import type { ActionTarget, AdminAction } from "@/types/api"
-import ConfirmDialog from "@/components/common/ConfirmDialog"
-import { menuActionConfig } from "@/utils/actionConfig"
+import type { ModifierFilterValues } from "@/types/modifier.type"
+import { modifierActionConfig } from "@/utils/actionConfig"
+import { modifierStatusConfig } from "@/utils/statusConfig"
+import { getErrorData, getLocalizedErrorMessage } from "@/utils/errorDictionary"
+import { EyeOff, Plus, RotateCcw, Settings, Trash } from "lucide-react"
+import PageHeader from "@/components/common/PageHeader"
+import CreateModifierGroupModal from "./CreateModifierGroupModal"
 
-function MenuPage() {
+function ModifierGroupPage() {
     const { restaurantId } = useParams()
+    const { user } = useAuth()
+    const canManage = user?.roleId?.name !== "RESTAURANT"
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
-    const [actionTarget, setActionTarget] = useState<ActionTarget>({ id: "", name: "", action: "delete", title: "" })
+    const [actionTarget, setActionTarget] = useState<ActionTarget>({ id: "", name: "", action: "hide", title: "" })
 
     const [confirm, setConfirm] = useState({ isOpen: false, isProcessing: false })
     const [result, setResult] = useState({ isOpen: false, isSuccess: true, message: "" })
 
-    const { items: menus, pagination, isLoading, query, setQuery, searchInput, setSearchInput, handleSort, handleSearch, handlePageChange, handlePageSizeChange } =
+    const { items: modifiers, pagination, isLoading, query, setQuery, searchInput, setSearchInput, handleSort, handleSearch, handlePageChange, handlePageSizeChange } =
         useApiList({
-            fetcher: getMenus,
-            getItems: (response: any) => response.data.menus,
-            socketEvents: ["menu:created", "menu:updated", "menu:deleted", "food:created", "food:updated", "food:deleted", "connect"],
+            fetcher: getModifierGroups,
+            getItems: (response: any) => response.data.groups,
+            socketEvents: ["modifier:created", "modifier:updated", "modifier:deleted", "connect"],
             initialQuery: { limit: 10, page: 1, restaurantId },
             onError: (error) => {
                 setResult({
@@ -44,7 +47,7 @@ function MenuPage() {
             }
         })
 
-    const handleApplyFilter = (values: MenuFilterValues) => {
+    const handleApplyFilter = (values: ModifierFilterValues) => {
         setQuery((current: any) => ({
             ...current,
             status: values.status === "all" ? undefined : values.status,
@@ -73,22 +76,22 @@ function MenuPage() {
         try {
             switch (actionTarget.action) {
                 case "hide":
-                    await updateMenuStatus(actionTarget.id, "INACTIVE")
+                    await updateModifierGroupStatus(actionTarget.id, "INACTIVE")
                     break
                 case "restore":
-                    await updateMenuStatus(actionTarget.id, "ACTIVE")
+                    await updateModifierGroupStatus(actionTarget.id, "ACTIVE")
                     break
                 case "restoreDeleted":
-                    await restoreMenu(actionTarget.id)
+                    await restoreModifierGroup(actionTarget.id)
                     break
                 case "delete":
-                    await deleteMenu(actionTarget.id)
+                    await deleteModifierGroup(actionTarget.id)
                     break
             }
             setResult({
                 isOpen: true,
                 isSuccess: true,
-                message: menuActionConfig[actionTarget.action].message
+                message: modifierActionConfig[actionTarget.action].message
             })
         }
         catch (error) {
@@ -104,48 +107,44 @@ function MenuPage() {
         }
     }
 
-    const createButton = (
-        <Button onClick={() => setIsCreateModalOpen(true)}>
-            <Plus className="size-4" />Thêm thực đơn
-        </Button>
-    )
-
-    const rows = menus.map((menu: any) => {
-        const status = menuStatusConfig[menu.status]
+    const rows = modifiers.map((modifier: any) => {
         return {
-            id: menu._id,
+            id: modifier._id,
             cells: [
                 <div>
-                    <span className="block whitespace-nowrap font-bold text-foreground">{menu.name}</span>
-                    <span className="block max-w-50 truncate whitespace-nowrap text-xs text-muted-foreground">{menu.description || "Chưa có mô tả"}</span>
+                    <span className="font-bold">{modifier.name}</span>
+                    <span className="text-xs text-muted-foreground">
+                        Tối thiểu {modifier.minSelect}, tối đa {modifier.maxSelect} lựa chọn
+                    </span>
                 </div>,
-                <span className="tabular-nums">{menu.foods.length}</span>,
+                <span className="text-center font-extrabold">{modifier.options?.length ?? 0}</span>,
                 <div className="flex flex-wrap gap-1.5">
-                    {menu.foods.length === 0
-                        ? <span className="text-xs text-muted-foreground">Chưa có món</span>
-                        : menu.foods.map((food: any) => (
-                            <span key={food._id} className="rounded-md border bg-muted px-2 py-1 text-xs">
-                                {food.name}
+                    {modifier.options?.map((option: any) => (
+                        <span key={option._id} className="flex items-center gap-1.5 rounded-md border bg-muted px-2 py-1 text-xs">
+                            {option.name}
+                            <span className="tabular-nums text-muted-foreground">
+                                +{(option.platformPrice ?? 0).toLocaleString("vi-VN")}đ
                             </span>
-                        ))}
+                        </span>
+                    ))}
                 </div>,
-                <Badge tone={status?.tone ?? "neutral"}>{status?.label ?? menu.status}</Badge>,
+                <Badge tone={modifierStatusConfig[modifier.status].tone}>{modifierStatusConfig[modifier.status].label}</Badge>,
                 <RowActions
                     actions={[
-                        menu.status !== "DELETED" && {
-                            label: menu.status === "ACTIVE" ? "Tạm ẩn" : "Khôi phục",
-                            icon: menu.status === "ACTIVE" ? <EyeOff className="size-4" /> : <RotateCcw className="size-4" />,
-                            onClick: () => openAction(menu._id, menu.name, menu.status === "ACTIVE" ? "hide" : "restore", menu.status === "ACTIVE" ? "Tạm ẩn" : "Khôi phục")
+                        modifier.status !== "DELETED" && {
+                            label: modifier.status === "ACTIVE" ? "Tạm ẩn" : "Khôi phục",
+                            icon: modifier.status === "ACTIVE" ? <EyeOff className="size-4" /> : <RotateCcw className="size-4" />,
+                            onClick: () => openAction(modifier._id, modifier.name, modifier.status === "ACTIVE" ? "hide" : "restore", modifier.status === "ACTIVE" ? "Tạm ẩn" : "Khôi phục")
                         },
-                        menu.status !== "DELETED" && {
+                        canManage && modifier.status !== "DELETED" && {
                             label: "Xóa",
                             icon: <Trash className="size-4" />,
-                            onClick: () => openAction(menu._id, menu.name, "delete", "Xóa")
+                            onClick: () => openAction(modifier._id, modifier.name, "delete", "Xóa")
                         },
-                        menu.status === "DELETED" && {
+                        canManage && modifier.status === "DELETED" && {
                             label: "Kích hoạt lại",
                             icon: <RotateCcw className="size-4" />,
-                            onClick: () => openAction(menu._id, menu.name, "restoreDeleted", "Kích hoạt lại")
+                            onClick: () => openAction(modifier._id, modifier.name, "restoreDeleted", "Kích hoạt lại")
                         },
                     ]}
                 />
@@ -153,11 +152,17 @@ function MenuPage() {
         }
     })
 
+    const createButton = canManage && (
+        <Button onClick={() => setIsCreateModalOpen(true)}>
+            <Plus className="size-4" />Thêm nhóm tùy chọn
+        </Button>
+    )
+
     return (
         <div className="flex h-full min-h-0 flex-col gap-3">
             <PageHeader
-                title="Thực đơn"
-                description="Quản lý và cập nhật các thực đơn của quán"
+                title="Nhóm tùy chọn"
+                description="Chọn được bao nhiêu tuỳ chọn khi gọi món, mỗi lựa chọn cộng thêm bao nhiêu."
                 action={createButton}
             />
 
@@ -167,7 +172,7 @@ function MenuPage() {
                         className="w-full lg:min-w-0 lg:flex-1"
                         filters={[
                             ...(query.search ? [{ key: "search", label: `Từ khóa: ${query.search}` }] : []),
-                            ...(query.status ? [{ key: "status", label: `Trạng thái: ${menuStatusConfig[query.status]?.label ?? query.status}` }] : [])
+                            ...(query.status ? [{ key: "status", label: `Trạng thái: ${modifierStatusConfig[query.status]?.label ?? query.status}` }] : [])
                         ]}
                         onRemove={handleRemoveFilter}
                     />
@@ -177,13 +182,13 @@ function MenuPage() {
                             <Search
                                 value={searchInput}
                                 onChange={setSearchInput}
-                                placeholder="Tìm theo tên thực đơn..."
+                                placeholder="Tìm theo tên nhóm tùy chọn..."
                                 onSearch={handleSearch}
                             />
                         </div>
 
                         <Filter
-                            values={{ status: query.status ?? "all" }}
+                            values={{ status: query.status ?? "all", }}
                             groups={[
                                 {
                                     key: "status",
@@ -203,21 +208,21 @@ function MenuPage() {
 
                 <DataTable
                     headers={[
-                        { label: "Tên thực đơn", className: "w-40", sortKey: "name", sortOrder: query.sortBy === "name" ? query.sortOrder : null, onSort: handleSort },
-                        { label: "Số món", className: "w-24 text-center" },
-                        { label: "Món nổi bật", className: "w-80" },
+                        { label: "Nhóm tùy chọn", className: "w-40", sortKey: "name", sortOrder: query.sortBy === "name" ? query.sortOrder : null, onSort: handleSort },
+                        { label: "Số lựa chọn", className: "w-32 text-center" },
+                        { label: "Lựa chọn", className: "w-80" },
                         { label: "Trạng thái", className: "w-32 text-center", sortKey: "status", sortOrder: query.sortBy === "status" ? query.sortOrder : null, onSort: handleSort },
-                        { label: "", className: "w-14" }
+                        { label: "", className: "w-20 text-center" }
                     ]}
                     rows={rows}
                     isLoading={isLoading}
-                    emptyMessage={query.search || query.status ? "Không tìm thấy thực đơn phù hợp" : "Chưa có thực đơn nào"}
-                    emptyDescription={query.search || query.status ? "Thử xoá bộ lọc hoặc đổi từ khóa để xem thêm thực đơn." : "Tạo thực đơn đầu tiên để thêm món ăn vào quán."}
-                    emptyIcon={Utensils}
+                    emptyMessage="Chưa có nhóm tùy chọn nào"
+                    emptyDescription="Tạo nhóm tùy chọn để khách hàng linh hoạt hơn khi gọi món."
+                    emptyIcon={Settings}
                     emptyAction={createButton}
                 />
 
-                {(pagination && menus.length > 0) && (
+                {(pagination && modifiers.length > 0) && (
                     <Pagination
                         currentPage={pagination.page}
                         totalPages={pagination.totalPages}
@@ -232,8 +237,8 @@ function MenuPage() {
             <ConfirmDialog
                 open={confirm.isOpen}
                 onOpenChange={(open) => setConfirm((current) => ({ ...current, isOpen: open }))}
-                title={`${actionTarget.title} ${actionTarget.name}?`}
-                description={menuActionConfig[actionTarget.action].description}
+                title={`${actionTarget.title} ${actionTarget.name || "nhóm tùy chọn"}?`}
+                description={modifierActionConfig[actionTarget.action].description}
                 confirmLabel={actionTarget.title}
                 loading={confirm.isProcessing}
                 onConfirm={handleConfirmAction}
@@ -246,7 +251,7 @@ function MenuPage() {
                 message={result.message}
             />
 
-            <CreateMenuModal
+            <CreateModifierGroupModal
                 open={isCreateModalOpen}
                 onOpenChange={setIsCreateModalOpen}
             />
@@ -254,4 +259,4 @@ function MenuPage() {
     )
 }
 
-export default MenuPage
+export default ModifierGroupPage

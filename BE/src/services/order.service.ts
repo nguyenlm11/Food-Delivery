@@ -320,7 +320,7 @@ const handleCreateOrder = async (customerId: string, body: CreateOrderBody) => {
     }
 }
 
-const handleGetOrderById = async (orderId: string) => {
+const handleGetOrderById = async (orderId: string, userId?: string, role?: string) => {
     if (!mongoose.isValidObjectId(orderId)) {
         throw new AppError("Invalid ID format!", 400, "ORDER_INVALID_ID")
     }
@@ -336,6 +336,10 @@ const handleGetOrderById = async (orderId: string) => {
 
     if (!order) {
         throw new AppError("Order not found!", 404, "ORDER_NOT_FOUND")
+    }
+
+    if (role === "RESTAURANT" && userId) {
+        await ensureRestaurantAccess(String(order.restaurantId), userId, role, "ORDER_ACCESS_FORBIDDEN")
     }
 
     const items = await OrderItem.find({ orderId: order._id }).lean()
@@ -396,6 +400,26 @@ const handleGetAllOrders = async (query: GetOrdersQuery, userId: string, role: s
 
             mongoQuery.restaurantId = ownedRestaurant._id
         }
+    }
+
+    if (role === "RESTAURANT") {
+        const ownRestaurant = await Restaurant.findOne({ userId }).select("_id").lean()
+
+        if (!ownRestaurant) {
+            throw new AppError("Restaurant account not found!", 403, "ORDER_ACCESS_FORBIDDEN")
+        }
+
+        if (query.restaurantId) {
+            if (!mongoose.isValidObjectId(query.restaurantId)) {
+                throw new AppError("Invalid restaurant ID format!", 400, "ORDER_INVALID_RESTAURANT_ID")
+            }
+
+            if (!ownRestaurant._id.equals(query.restaurantId)) {
+                throw new AppError("You don't have permission to view this restaurant's orders!", 403, "ORDER_ACCESS_FORBIDDEN")
+            }
+        }
+
+        mongoQuery.restaurantId = ownRestaurant._id
     }
 
     if (search) {
