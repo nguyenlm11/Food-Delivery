@@ -1,4 +1,4 @@
-import type { CreateCategoryBody, GetCategoriesQuery, UpdateCategoryBody } from "@/types/category.type"
+import type { CreateCategoryBody, GetCategoriesQuery, UpdateCategoryBody } from "@/types/domain/category"
 import api from "./core/api"
 
 export const createCategory = async (body: CreateCategoryBody) => {

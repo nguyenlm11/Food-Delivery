@@ -1,4 +1,4 @@
-import type { LoginBody } from "@/types/auth.type"
+import type { LoginBody } from "@/types/domain/auth"
 import api from "./core/api"
 
 export const login = async (body: LoginBody) => {

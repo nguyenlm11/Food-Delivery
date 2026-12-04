@@ -1,4 +1,4 @@
-import type { CreateShipFeeBody, GetShipFeesQuery, UpdateShipFeeBody } from "@/types/shipfee.type"
+import type { CreateShipFeeBody, GetShipFeesQuery, UpdateShipFeeBody } from "@/types/domain/shipfee"
 import api from "./core/api"
 
 export const createShipFee = async (body: CreateShipFeeBody) => {

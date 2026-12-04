@@ -1,4 +1,4 @@
-import type { CreateDriverBody, GetDriversQuery } from "@/types/driver.type"
+import type { CreateDriverBody, GetDriversQuery } from "@/types/domain/driver"
 import api from "./core/api"
 
 export const createDriver = async (body: CreateDriverBody) => {

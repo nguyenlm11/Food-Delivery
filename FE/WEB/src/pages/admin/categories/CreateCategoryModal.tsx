@@ -8,7 +8,7 @@ import { createCategory } from "@/services/category.service"
 import { uploadImage } from "@/services/upload.service"
 import { useRef, useState } from "react"
 import { ImagePlus, Trash, Upload, X } from "lucide-react"
-import { getErrorData, getLocalizedErrorMessage } from "@/utils/errorDictionary"
+import { getErrorData, getLocalizedErrorMessage } from "@/services/core/error"
 
 interface Props {
     open: boolean

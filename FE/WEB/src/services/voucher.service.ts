@@ -1,4 +1,4 @@
-import type { CreateVoucherBody, GetVouchersQuery, UpdateVoucherBody } from "@/types/voucher.type"
+import type { CreateVoucherBody, GetVouchersQuery, UpdateVoucherBody } from "@/types/domain/voucher"
 import api from "./core/api"
 
 export const createVoucher = async (body: CreateVoucherBody) => {

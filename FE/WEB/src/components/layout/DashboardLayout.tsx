@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from "react"
 import { Outlet, useLocation, useNavigate } from "react-router-dom"
 import { Menu, Store } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
-import { buildOwnerMenus, buildRestaurantMenus, sidebarMenus, type SidebarItem } from "@/utils/sidebarConfig"
-import { extractRestaurantId } from "@/utils/restaurantPath"
+import { buildOwnerMenus, buildRestaurantMenus, adminMenus, type SidebarItem } from "@/config/sidebar"
+import { extractRestaurantId } from "@/utils/paths"
 import { getMyRestaurants } from "@/services/restaurant.service"
 import SidebarNav, { getSidebarGroupKey } from "./SidebarNav"
 import UserMenu from "./UserMenu"
@@ -56,7 +56,7 @@ const DashboardLayout = () => {
         }
 
         if (role !== "OWNER") {
-            return sidebarMenus[role] ?? []
+            return role === "ADMIN" ? adminMenus : []
         }
 
         if (restaurantId) {

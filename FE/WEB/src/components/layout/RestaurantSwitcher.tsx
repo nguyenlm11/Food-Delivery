@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion"
 import { Check, ChevronsUpDown, Store } from "lucide-react"
 import { getMyRestaurants } from "@/services/restaurant.service"
 import socket from "@/services/core/socket"
-import { buildOwnerResourcePath, extractOwnerResourceSegment } from "@/utils/restaurantPath"
+import { buildOwnerResourcePath, extractOwnerResourceSegment } from "@/utils/paths"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu"
 
 interface RestaurantSwitcherProps {

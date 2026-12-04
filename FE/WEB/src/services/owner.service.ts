@@ -1,4 +1,4 @@
-import type { GetOwnersQuery } from "@/types/owner.type"
+import type { GetOwnersQuery } from "@/types/domain/owner"
 import api from "./core/api"
 
 export const getAllOwners = async (query: GetOwnersQuery) => {

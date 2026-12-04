@@ -3,7 +3,7 @@ import { Outlet, useLocation, useNavigate } from "react-router-dom"
 import ResultDialog from "@/components/common/ResultDialog"
 import { useAuth } from "@/contexts/AuthContext"
 import { getMyRestaurants } from "@/services/restaurant.service"
-import { extractRestaurantId } from "@/utils/restaurantPath"
+import { extractRestaurantId } from "@/utils/paths"
 
 const RestaurantAccessRoute = () => {
     const location = useLocation()
