@@ -1,4 +1,4 @@
-import type { GetOrdersQuery } from "@/types/order.type"
+import type { GetOrdersQuery } from "@/types/domain/order"
 import api from "./core/api"
 
 export const getAllOrders = async (query: GetOrdersQuery) => {

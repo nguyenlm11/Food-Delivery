@@ -1,6 +1,6 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios"
 import { getAccessToken, setAccessToken } from "./token"
-import type { BackendErrorResponse } from "@/types/api"
+import type { BackendErrorResponse } from "@/types/core"
 
 const api = axios.create({
     baseURL: '/api',

@@ -2,22 +2,22 @@ import { useState } from "react"
 import { format, parseISO } from "date-fns"
 import ConfirmDialog from "@/components/common/ConfirmDialog"
 import ResultDialog from "@/components/common/ResultDialog"
-import DatePicker from "@/components/common/DatePicker"
-import ActiveFilters from "@/components/data-table/ActiveFilters"
-import DataTable from "@/components/data-table/DataTable"
-import Filter from "@/components/data-table/Filter"
-import Pagination from "@/components/data-table/Pagination"
-import RowActions from "@/components/data-table/RowActions"
-import Search from "@/components/data-table/Search"
+import DatePicker from "@/components/form/DatePicker"
+import ActiveFilters from "@/components/table/ActiveFilters"
+import DataTable from "@/components/table/DataTable"
+import Filter from "@/components/table/Filter"
+import Pagination from "@/components/table/Pagination"
+import RowActions from "@/components/table/RowActions"
+import Search from "@/components/table/Search"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import useApiList from "@/hooks/useApiList "
+import useApiList from "@/hooks/useApiList"
 import { deleteVoucher, getAllVouchers, restoreVoucher, updateVoucherStatus } from "@/services/voucher.service"
-import type { VoucherFilterValues } from "@/types/voucher.type"
-import type { ActionTarget, AdminAction } from "@/types/api"
-import { getErrorData, getLocalizedErrorMessage } from "@/utils/errorDictionary"
-import { voucherStatusConfig } from "@/utils/statusConfig"
-import { voucherActionConfig } from "@/utils/actionConfig"
+import type { VoucherFilterValues } from "@/types/domain/voucher"
+import type { ActionTarget, Action } from "@/types/core"
+import { getErrorData, getLocalizedErrorMessage } from "@/services/core/error"
+import { voucherStatusConfig } from "@/config/status"
+import { voucherActionConfig } from "@/config/action"
 import { EyeOff, Plus, RotateCcw, Ticket, Trash } from "lucide-react"
 import CreateVoucherModal from "./CreateVoucherModal"
 import PageHeader from "@/components/common/PageHeader"
@@ -68,7 +68,7 @@ function VoucherPage() {
         }))
     }
 
-    const openAction = (id: string, name: string, action: AdminAction, title: string) => {
+    const openAction = (id: string, name: string, action: Action, title: string) => {
         setActionTarget({ id, name, action, title })
         setConfirm((current) => ({ ...current, isOpen: true }))
     }

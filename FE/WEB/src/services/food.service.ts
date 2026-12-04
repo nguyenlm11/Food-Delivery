@@ -1,4 +1,4 @@
-import type { CreateFoodBody, GetFoodsQuery, UpdateFoodBody } from "@/types/food.type"
+import type { CreateFoodBody, GetFoodsQuery, UpdateFoodBody } from "@/types/domain/food"
 import api from "./core/api"
 
 export const getFoods = async (query?: GetFoodsQuery) => {

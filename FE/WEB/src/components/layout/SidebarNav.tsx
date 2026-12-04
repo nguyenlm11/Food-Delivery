@@ -1,7 +1,7 @@
 import { NavLink } from "react-router-dom"
 import { motion } from "framer-motion"
 import { ChevronDown } from "lucide-react"
-import type { SidebarItem } from "@/utils/sidebarConfig"
+import type { SidebarItem } from "@/config/sidebar"
 
 interface SidebarNavProps {
     menus: SidebarItem[]

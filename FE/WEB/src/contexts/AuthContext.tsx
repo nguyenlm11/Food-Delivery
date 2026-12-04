@@ -2,8 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { login, logout as logoutRequest, refreshAccessToken, getMe } from "@/services/auth.service"
 import { setAccessToken } from "@/services/core/token"
 import { connectSocket, disconnectSocket } from "@/services/core/socket"
-import { getErrorData } from "@/utils/errorDictionary"
-import type { LoginBody } from "../types/auth.type"
+import { getErrorData } from "@/services/core/error"
+import type { LoginBody } from "@/types/domain/auth"
 
 interface AuthUser {
     fullname?: string

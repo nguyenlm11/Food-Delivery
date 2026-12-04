@@ -1,22 +1,22 @@
 import { useState } from "react"
 import ConfirmDialog from "@/components/common/ConfirmDialog"
 import ResultDialog from "@/components/common/ResultDialog"
-import ActiveFilters from "@/components/data-table/ActiveFilters"
-import DataTable from "@/components/data-table/DataTable"
-import Filter from "@/components/data-table/Filter"
-import Pagination from "@/components/data-table/Pagination"
-import RowActions from "@/components/data-table/RowActions"
-import Search from "@/components/data-table/Search"
+import ActiveFilters from "@/components/table/ActiveFilters"
+import DataTable from "@/components/table/DataTable"
+import Filter from "@/components/table/Filter"
+import Pagination from "@/components/table/Pagination"
+import RowActions from "@/components/table/RowActions"
+import Search from "@/components/table/Search"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-import useApiList from "@/hooks/useApiList "
+import useApiList from "@/hooks/useApiList"
 import { deleteUser, restoreUser, updateUserStatus } from "@/services/auth.service"
 import { approveOwner, getAllOwners, rejectOwner } from "@/services/owner.service"
-import type { OwnerFilterValues } from "@/types/owner.type"
-import type { ActionTarget, AdminAction } from "@/types/api"
-import { getErrorData, getLocalizedErrorMessage } from "@/utils/errorDictionary"
-import { approvalStatusConfig, userStatusConfig } from "@/utils/statusConfig"
-import { ownerActionConfig } from "@/utils/actionConfig"
+import type { OwnerFilterValues } from "@/types/domain/owner"
+import type { ActionTarget, Action } from "@/types/core"
+import { getErrorData, getLocalizedErrorMessage } from "@/services/core/error"
+import { approvalStatusConfig, userStatusConfig } from "@/config/status"
+import { ownerActionConfig } from "@/config/action"
 import { Ban, Check, PersonStanding, RotateCcw, Trash, UserCheck, X } from "lucide-react"
 import PageHeader from "@/components/common/PageHeader"
 import { formatDate } from "@/utils/dateFormat"
@@ -60,7 +60,7 @@ function OwnerPage() {
         }))
     }
 
-    const openAction = (id: string, name: string, action: AdminAction, title: string) => {
+    const openAction = (id: string, name: string, action: Action, title: string) => {
         setActionTarget({ id, name, action, title })
         setConfirm((current) => ({ ...current, isOpen: true }))
     }

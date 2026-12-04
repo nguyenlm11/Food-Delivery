@@ -7,8 +7,8 @@ import { Input } from "../../components/ui/input"
 import { Label } from "@/components/ui/label"
 import ResultDialog from "@/components/common/ResultDialog"
 import { useAuth } from "../../contexts/AuthContext"
-import { getErrorData, getLocalizedErrorMessage } from "../../utils/errorDictionary"
-import { getDashboardPath } from "../../utils/dashboardPath"
+import { getErrorData, getLocalizedErrorMessage } from "@/services/core/error"
+import { getDashboardPath } from "@/utils/paths"
 
 const LoginPage = () => {
     const { login } = useAuth()

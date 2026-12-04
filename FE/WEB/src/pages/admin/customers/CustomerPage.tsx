@@ -1,22 +1,22 @@
 import { useState } from "react"
 import ConfirmDialog from "@/components/common/ConfirmDialog"
 import ResultDialog from "@/components/common/ResultDialog"
-import ActiveFilters from "@/components/data-table/ActiveFilters"
-import DataTable from "@/components/data-table/DataTable"
-import Filter from "@/components/data-table/Filter"
-import Pagination from "@/components/data-table/Pagination"
-import RowActions from "@/components/data-table/RowActions"
-import Search from "@/components/data-table/Search"
+import ActiveFilters from "@/components/table/ActiveFilters"
+import DataTable from "@/components/table/DataTable"
+import Filter from "@/components/table/Filter"
+import Pagination from "@/components/table/Pagination"
+import RowActions from "@/components/table/RowActions"
+import Search from "@/components/table/Search"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-import useApiList from "@/hooks/useApiList "
+import useApiList from "@/hooks/useApiList"
 import { deleteUser, restoreUser, updateUserStatus } from "@/services/auth.service"
 import { getAllCustomers } from "@/services/customer.service"
-import type { CustomerFilterValues } from "@/types/customer.type"
-import type { ActionTarget, AdminAction } from "@/types/api"
-import { getErrorData, getLocalizedErrorMessage } from "@/utils/errorDictionary"
-import { userStatusConfig } from "@/utils/statusConfig"
-import { customerActionConfig } from "@/utils/actionConfig"
+import type { CustomerFilterValues } from "@/types/domain/customer"
+import type { ActionTarget, Action } from "@/types/core"
+import { getErrorData, getLocalizedErrorMessage } from "@/services/core/error"
+import { userStatusConfig } from "@/config/status"
+import { customerActionConfig } from "@/config/action"
 import { formatDate } from "@/utils/dateFormat"
 import { Ban, PersonStanding, RotateCcw, Trash, UserCheck } from "lucide-react"
 import PageHeader from "@/components/common/PageHeader"
@@ -60,7 +60,7 @@ function CustomerPage() {
         }))
     }
 
-    const openAction = (id: string, name: string, action: AdminAction, title: string) => {
+    const openAction = (id: string, name: string, action: Action, title: string) => {
         setActionTarget({ id, name, action, title })
         setConfirm((current) => ({ ...current, isOpen: true }))
     }

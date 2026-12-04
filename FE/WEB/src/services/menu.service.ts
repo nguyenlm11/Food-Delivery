@@ -1,4 +1,4 @@
-import type { CreateMenuBody, GetMenusQuery, UpdateMenuBody } from "@/types/menu.type"
+import type { CreateMenuBody, GetMenusQuery, UpdateMenuBody } from "@/types/domain/menu"
 import api from "./core/api"
 
 export const getMenus = async (query?: GetMenusQuery) => {

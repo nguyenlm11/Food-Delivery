@@ -1,4 +1,4 @@
-import type { CreateModifierGroupBody, GetModifierGroupsQuery, UpdateModifierGroupBody } from "@/types/modifier.type"
+import type { CreateModifierGroupBody, GetModifierGroupsQuery, UpdateModifierGroupBody } from "@/types/domain/modifier"
 import api from "./core/api"
 
 export const getModifierGroups = async (query?: GetModifierGroupsQuery) => {

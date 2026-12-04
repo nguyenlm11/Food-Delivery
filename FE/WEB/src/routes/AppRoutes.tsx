@@ -1,7 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom"
 import { useAuth } from "@/contexts/AuthContext"
 import LoginPage from "@/pages/auth/LoginPage"
-import { getDashboardPath } from "@/utils/dashboardPath"
+import { getDashboardPath } from "@/utils/paths"
 import adminRoutes from "./AdminRoutes"
 import ownerRoutes from "./OwnerRoutes"
 import restaurantRoutes from "./RestaurantRoutes"

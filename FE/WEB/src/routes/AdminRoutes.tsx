@@ -4,7 +4,7 @@ import CategoryPage from "@/pages/admin/categories/CategoryPage"
 import CustomerPage from "@/pages/admin/customers/CustomerPage"
 import DriverPage from "@/pages/admin/drivers/DriverPage"
 import OwnerPage from "@/pages/admin/owners/OwnerPage"
-import RestaurantPage from "@/pages/admin/restaurants/RestaurantPage"
+import RestaurantPage from "@/pages/admin/restaurants/RestaurantListPage"
 import ShipFeePage from "@/pages/admin/ship-fees/ShipFeePage"
 import VoucherPage from "@/pages/admin/vouchers/VoucherPage"
 
