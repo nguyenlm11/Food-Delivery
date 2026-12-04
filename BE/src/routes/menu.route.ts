@@ -10,7 +10,7 @@ router.get("/menus", checkValidJWT, getMenusAPI)
 router.get("/menus/:menuId", checkValidJWT, getMenuByIdAPI)
 
 router.patch("/menus/:menuId", checkValidJWT, checkRole("OWNER"), updateMenuAPI)
-router.patch("/menus/:menuId/status", checkValidJWT, checkRole("OWNER"), updateMenuStatusAPI)
+router.patch("/menus/:menuId/status", checkValidJWT, checkRole("OWNER", "RESTAURANT"), updateMenuStatusAPI)
 router.post("/menus/:menuId/restore", checkValidJWT, checkRole("OWNER"), restoreMenuAPI)
 
 router.delete("/menus/:menuId", checkValidJWT, checkRole("OWNER"), deleteMenuAPI)

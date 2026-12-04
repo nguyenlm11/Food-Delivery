@@ -34,8 +34,10 @@ const createFoodAPI = async (req: Request, res: Response) => {
 
 const getFoodByIdAPI = async (req: Request, res: Response) => {
     const foodId = String(req.params.foodId)
+    const userId = (req as any).user?.id
+    const role = (req as any).user?.role
 
-    const data = await handleGetFoodById(foodId)
+    const data = await handleGetFoodById(foodId, userId, role)
     return res.status(200).json({
         message: "Get food information successfully!",
         data: data
@@ -44,13 +46,14 @@ const getFoodByIdAPI = async (req: Request, res: Response) => {
 
 const getFoodsAPI = async (req: Request, res: Response) => {
     const query: GetFoodsQuery = req.query
+    const userId = (req as any).user?.id
     const role = (req as any).user?.role
 
     if (!query.restaurantId && role !== "ADMIN") {
         throw new AppError("restaurantId is required!", 400, "FOOD_RESTAURANT_ID_REQUIRED")
     }
 
-    const data = await handleGetFoods(query)
+    const data = await handleGetFoods(userId, role, query)
     return res.status(200).json({
         message: "Get all foods successfully!",
         data: data

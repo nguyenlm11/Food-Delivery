@@ -65,7 +65,7 @@ function StatCard({ title, value, change, changePercent, icon, trend = "neutral"
     )
 }
 
-function RestaurantOverviewPage() {
+function OverviewPage() {
     // Mock data
     const stats = [
         {
@@ -321,4 +321,4 @@ function RestaurantOverviewPage() {
     )
 }
 
-export default RestaurantOverviewPage
+export default OverviewPage

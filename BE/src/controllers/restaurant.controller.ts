@@ -46,8 +46,10 @@ const getAllRestaurantsAPI = async (req: Request, res: Response) => {
 
 const getRestaurantByIdAPI = async (req: Request, res: Response) => {
     const restaurantId = String(req.params.restaurantId)
+    const userId = (req as any).user?.id
+    const role = (req as any).user?.role
 
-    const data = await handleGetRestaurantById(restaurantId)
+    const data = await handleGetRestaurantById(restaurantId, userId, role)
     return res.status(200).json({
         message: "Get restaurant successfully!",
         data: data
@@ -56,13 +58,14 @@ const getRestaurantByIdAPI = async (req: Request, res: Response) => {
 
 const getMyRestaurantsAPI = async (req: Request, res: Response) => {
     const userId = (req as any).user?.id
+    const role = (req as any).user?.role
     const query: GetMyRestaurantsQuery = req.query
 
     if (!userId) {
         throw new AppError("Unauthorized!", 401, "RESTAURANT_AUTHENTICATION_REQUIRED")
     }
 
-    const data = await handleGetMyRestaurant(userId, query)
+    const data = await handleGetMyRestaurant(userId, role, query)
     return res.status(200).json({
         message: "Get my restaurants successfully!",
         data: data

@@ -1,15 +1,7 @@
 import { useState } from "react"
-import { LogOut } from "lucide-react"
+import { LogOut, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuGroup,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 
 const ROLE_LABELS: Record<string, string> = {
     ADMIN: "Quản trị viên",
@@ -24,12 +16,7 @@ interface UserMenuProps {
     onLogout?: () => void
 }
 
-function UserMenu({
-    name,
-    role,
-    avatarUrl,
-    onLogout,
-}: UserMenuProps) {
+function UserMenu({ name, role, avatarUrl, onLogout }: UserMenuProps) {
     const [isOpen, setIsOpen] = useState(false)
 
     const displayName = name || "Người dùng"
@@ -76,6 +63,14 @@ function UserMenu({
                 </DropdownMenuGroup>
 
                 <DropdownMenuSeparator className="my-1" />
+                <DropdownMenuItem
+                    variant="default"
+                    className="gap-2.5 rounded-md px-2 py-2"
+                    onClick={() => { }}
+                >
+                    <User size={15} />
+                    Thông tin tài khoản
+                </DropdownMenuItem>
 
                 <DropdownMenuItem
                     variant="destructive"

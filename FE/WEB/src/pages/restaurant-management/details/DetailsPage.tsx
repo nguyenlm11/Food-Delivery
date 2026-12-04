@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import socket from "@/services/core/socket"
+import { useAuth } from "@/contexts/AuthContext"
 import { getRestaurantById, updateRestaurant, updateRestaurantImage, updateRestaurantStatus } from "@/services/restaurant.service"
 import { uploadImage } from "@/services/upload.service"
 import type { RestaurantStatus } from "@/types/restaurant.type"
@@ -25,8 +26,10 @@ const INITIAL_FORM = {
     closeTime: "22:00"
 }
 
-function RestaurantDetailsPage() {
+function DetailsPage() {
     const { restaurantId } = useParams()
+    const { user } = useAuth()
+    const canEdit = user?.roleId?.name !== "RESTAURANT"
     const [restaurant, setRestaurant] = useState<any>()
     const [form, setForm] = useState(INITIAL_FORM)
     const [isLoading, setIsLoading] = useState(true)
@@ -201,23 +204,25 @@ function RestaurantDetailsPage() {
                     </div>
                 )}
 
-                <label className="group absolute inset-0 flex cursor-pointer items-center justify-center bg-black/0 transition-colors hover:bg-black/35">
-                    <input
-                        type="file"
-                        accept="image/*"
-                        className="sr-only"
-                        onChange={(event) => {
-                            const selected = event.target.files?.[0]
-                            if (!selected) return
-                            handleImageSelect(selected, "cover")
-                            event.target.value = ""
-                        }}
-                    />
+                {canEdit && (
+                    <label className="group absolute inset-0 flex cursor-pointer items-center justify-center bg-black/0 transition-colors hover:bg-black/35">
+                        <input
+                            type="file"
+                            accept="image/*"
+                            className="sr-only"
+                            onChange={(event) => {
+                                const selected = event.target.files?.[0]
+                                if (!selected) return
+                                handleImageSelect(selected, "cover")
+                                event.target.value = ""
+                            }}
+                        />
 
-                    <span className="flex translate-y-1 items-center gap-2 rounded-lg bg-black/70 px-3 py-2 text-sm font-medium text-white opacity-0 transition-all group-hover:translate-y-0 group-hover:opacity-100">
-                        <Upload className="size-4" />
-                    </span>
-                </label>
+                        <span className="flex translate-y-1 items-center gap-2 rounded-lg bg-black/70 px-3 py-2 text-sm font-medium text-white opacity-0 transition-all group-hover:translate-y-0 group-hover:opacity-100">
+                            <Upload className="size-4" />
+                        </span>
+                    </label>
+                )}
 
                 <div className="absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-black/60 to-transparent" />
 
@@ -246,9 +251,11 @@ function RestaurantDetailsPage() {
                                 )}
                             </div>
 
-                            <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100">
-                                <Upload className="size-5" />
-                            </span>
+                            {canEdit && (
+                                <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100">
+                                    <Upload className="size-5" />
+                                </span>
+                            )}
                         </label>
 
                         <div className="min-w-0 pb-0.5 text-white">
@@ -261,7 +268,7 @@ function RestaurantDetailsPage() {
                     </div>
 
                     <div className="flex shrink-0 gap-2">
-                        {isEditing ? (
+                        {canEdit && (isEditing ? (
                             <>
                                 <Button variant="outline" onClick={() => { setIsEditing(false) }}>
                                     Huỷ
@@ -277,7 +284,7 @@ function RestaurantDetailsPage() {
                                 <Pencil className="size-4" />
                                 Chỉnh sửa
                             </Button>
-                        )}
+                        ))}
                     </div>
                 </div>
             </section>
@@ -520,4 +527,4 @@ function RestaurantDetailsPage() {
     )
 }
 
-export default RestaurantDetailsPage
+export default DetailsPage

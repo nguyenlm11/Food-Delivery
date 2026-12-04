@@ -5,15 +5,19 @@ export const buildOwnerResourcePath = (restaurantId: string, segment: string) =>
 export const extractRestaurantId = (pathname: string) => {
     const parts = pathname.split("/").filter(Boolean)
 
-    if (parts[0] !== "owner" || parts[1] !== "restaurants") {
-        return ""
+    if (parts[0] === "owner" && parts[1] === "restaurants") {
+        if (!parts[2] || parts[2] === "create") {
+            return ""
+        }
+
+        return parts[2]
     }
 
-    if (!parts[2] || parts[2] === "create") {
-        return ""
+    if (parts[0] === "restaurant" && parts[1]) {
+        return parts[1]
     }
 
-    return parts[2]
+    return ""
 }
 
 export const extractOwnerResourceSegment = (pathname: string) => {

@@ -34,10 +34,8 @@ export const buildOwnerMenus = (): SidebarItem[] => {
     ]
 }
 
-export const buildRestaurantMenus = (restaurantId: string): SidebarItem[] => {
-    const base = `/owner/restaurants/${restaurantId}`
-
-    return [
+export const buildRestaurantMenus = (restaurantId: string, base = `/owner/restaurants/${restaurantId}`): SidebarItem[] => {
+    const menus: SidebarItem[] = [
         {
             label: "Quản lý quán",
             path: `${base}/overview`,
@@ -85,7 +83,10 @@ export const buildRestaurantMenus = (restaurantId: string): SidebarItem[] => {
                 },
             ],
         },
-        {
+    ]
+
+    if (base.startsWith("/owner")) {
+        menus.push({
             label: "Tài chính & Báo cáo",
             path: `${base}/payments`,
             children: [
@@ -105,8 +106,10 @@ export const buildRestaurantMenus = (restaurantId: string): SidebarItem[] => {
                     icon: Ticket,
                 },
             ],
-        }
-    ]
+        })
+    }
+
+    return menus
 }
 
 export const sidebarMenus: Record<string, SidebarItem[]> = {
@@ -165,27 +168,5 @@ export const sidebarMenus: Record<string, SidebarItem[]> = {
         },
     ],
 
-    RESTAURANT: [
-        {
-            label: "Tổng quan",
-            path: "/restaurant",
-            icon: LayoutDashboard,
-        },
-        {
-            label: "Vận hành",
-            path: "/restaurant/menu",
-            children: [
-                {
-                    label: "Thực đơn",
-                    path: "/restaurant/menu",
-                    icon: Utensils,
-                },
-                {
-                    label: "Đơn hàng",
-                    path: "/restaurant/orders",
-                    icon: ShoppingBag,
-                },
-            ],
-        },
-    ],
+    RESTAURANT: [],
 }

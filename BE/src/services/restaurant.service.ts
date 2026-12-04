@@ -231,7 +231,7 @@ const handleGetAllRestaurants = async (query: GetRestaurantsQuery) => {
     }
 }
 
-const handleGetRestaurantById = async (id: string) => {
+const handleGetRestaurantById = async (id: string, userId?: string, role?: string) => {
     if (!mongoose.isValidObjectId(id)) {
         throw new AppError("Invalid ID format!", 400, "RESTAURANT_INVALID_ID")
     }
@@ -243,6 +243,10 @@ const handleGetRestaurantById = async (id: string) => {
 
     if (!restaurant) {
         throw new AppError("Restaurant not found!", 404, "RESTAURANT_NOT_FOUND")
+    }
+
+    if (role === "RESTAURANT" && userId) {
+        await ensureRestaurantAccess(id, userId, role, "RESTAURANT_ACCESS_FORBIDDEN")
     }
 
     const restaurantCategories = await RestaurantCategory
@@ -574,7 +578,7 @@ const handleUpdateImageRestaurant = async (restaurantId: string, userId: string,
     return updateRestaurantImage
 }
 
-const handleGetMyRestaurant = async (userId: string, query: GetMyRestaurantsQuery) => {
+const handleGetMyRestaurant = async (userId: string, role: string, query: GetMyRestaurantsQuery) => {
     if (!mongoose.isValidObjectId(userId)) {
         throw new AppError("Invalid ID format!", 400, "RESTAURANT_INVALID_USER_ID")
     }
@@ -584,6 +588,28 @@ const handleGetMyRestaurant = async (userId: string, query: GetMyRestaurantsQuer
 
     if (status !== undefined && !validStatuses.includes(status)) {
         throw new AppError("Invalid restaurant status!", 400, "RESTAURANT_INVALID_STATUS")
+    }
+
+    if (role === "RESTAURANT") {
+        const ownRestaurant = await Restaurant.findOne({ userId }).lean()
+
+        if (!ownRestaurant) {
+            return []
+        }
+
+        if (status && ownRestaurant.status !== status) {
+            return []
+        }
+
+        const restaurantCategories = await RestaurantCategory
+            .find({ restaurantId: ownRestaurant._id })
+            .populate("categoryId", "name slug")
+            .lean()
+
+        return [{
+            ...ownRestaurant,
+            categories: groupCategoriesByRestaurantId(restaurantCategories).get(ownRestaurant._id.toString()) ?? []
+        }]
     }
 
     const owner = await Owner.findOne({ userId })

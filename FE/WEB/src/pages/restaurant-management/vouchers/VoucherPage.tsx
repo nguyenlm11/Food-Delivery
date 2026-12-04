@@ -13,6 +13,7 @@ import Search from "@/components/data-table/Search"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import useApiList from "@/hooks/useApiList "
+import { useAuth } from "@/contexts/AuthContext"
 import { deleteVoucher, getAllVouchers, restoreVoucher, updateVoucherStatus } from "@/services/voucher.service"
 import type { VoucherFilterValues } from "@/types/voucher.type"
 import type { ActionTarget, AdminAction } from "@/types/api"
@@ -25,6 +26,8 @@ import CreateVoucherModal from "./CreateVoucherModal"
 
 function VoucherPage() {
     const { restaurantId } = useParams()
+    const { user } = useAuth()
+    const canManage = user?.roleId?.name !== "RESTAURANT"
     const [specialDateFilter, setSpecialDateFilter] = useState<Date>()
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
     const [actionTarget, setActionTarget] = useState<ActionTarget>({ id: "", name: "", action: "hide", title: "" })
@@ -131,7 +134,7 @@ function VoucherPage() {
                             icon: voucher.status === "ACTIVE" ? <EyeOff className="size-4" /> : <RotateCcw className="size-4" />,
                             onClick: () => openAction(voucher._id, voucher.name, voucher.status === "ACTIVE" ? "hide" : voucher.status === "DELETED" ? "restoreDeleted" : "restore", voucher.status === "ACTIVE" ? "Tạm ngừng" : "Khôi phục")
                         },
-                        voucher.status !== "DELETED" && {
+                        canManage && voucher.status !== "DELETED" && {
                             label: "Xóa",
                             icon: <Trash className="size-4" />,
                             onClick: () => openAction(voucher._id, voucher.name, "delete", "Xóa")
@@ -142,7 +145,7 @@ function VoucherPage() {
         }
     })
 
-    const createButton = (
+    const createButton = canManage && (
         <Button onClick={() => setIsCreateModalOpen(true)}>
             <Plus className="size-4" />Tạo mã giảm giá
         </Button>

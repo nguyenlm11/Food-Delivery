@@ -7,7 +7,7 @@ const router = Router()
 router.post("/restaurants", checkValidJWT, checkRole("OWNER"), createRestaurantAPI)
 
 router.get("/restaurants", checkValidJWT, getAllRestaurantsAPI)
-router.get("/restaurants/me", checkValidJWT, checkRole("OWNER"), getMyRestaurantsAPI)
+router.get("/restaurants/me", checkValidJWT, checkRole("OWNER", "RESTAURANT"), getMyRestaurantsAPI)
 router.get("/restaurants/:restaurantId", checkValidJWT, getRestaurantByIdAPI)
 
 router.patch("/restaurants/:restaurantId", checkValidJWT, checkRole("OWNER"), updateRestaurantAPI)

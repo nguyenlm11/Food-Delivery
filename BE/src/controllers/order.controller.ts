@@ -48,8 +48,10 @@ const createOrderAPI = async (req: Request, res: Response) => {
 
 const getOrderByIdAPI = async (req: Request, res: Response) => {
     const orderId = String(req.params.orderId)
+    const userId = (req as any).user?.id
+    const role = (req as any).user?.role
 
-    const data = await handleGetOrderById(orderId)
+    const data = await handleGetOrderById(orderId, userId, role)
     return res.status(200).json({
         message: "Get order successfully!",
         data: data
