@@ -1,6 +1,7 @@
 {
   "expo": {
     "plugins": [
+      "expo-router",
       [
         "expo-location",
         {
@@ -12,10 +13,12 @@
     ],
     "name": "MOBILE",
     "slug": "MOBILE",
+    "scheme": "fooddelivery",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.lmn050103.MOBILE",
