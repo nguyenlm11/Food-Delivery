@@ -28,10 +28,24 @@ export interface CartItem {
     optionsKey: string
     createdAt: string
     updatedAt: string
+    // Computed by the BE on read (BE/src/services/cart.service.ts:268-273):
+    // unitPrice = price + option unit price, totalPrice = unitPrice * quantity
+    unitPrice?: number
+    totalPrice?: number
+    options?: CartItemOption[]
     food?: {
         _id: string
         name: string
         image: string
         platformPrice: number
     }
+}
+
+export interface CartItemOption {
+    _id: string
+    modifierOptionId: string
+    groupName: string
+    optionName: string
+    priceAdjustment: number
+    platformPrice: number
 }
