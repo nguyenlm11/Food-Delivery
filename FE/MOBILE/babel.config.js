@@ -3,9 +3,5 @@ module.exports = function (api) {
 
     return {
         presets: [["babel-preset-expo", { jsxImportSource: "react" }]],
-        plugins: [
-            "expo-router/plugin",
-            "react-native-worklets/plugin",
-        ],
     }
 }
