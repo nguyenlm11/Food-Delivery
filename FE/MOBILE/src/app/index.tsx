@@ -1,8 +1,14 @@
-// TODO: implement session gate — redirect by role from GET /api/auth/me.
-//   CUSTOMER -> /(customer), DRIVER -> /(driver).
-//   While the session is being restored, render a loading state
-//   (see components/common/Loading.tsx), not a redirect.
+import { Text, View } from "react-native";
 
-export default function IndexScreen() {
-    return null
+export default function HomeScreen() {
+  return (
+    <View className="flex-1 items-center justify-center bg-white">
+      <Text className="text-2xl font-bold text-orange-500">
+        Foodie Mobile
+      </Text>
+      <Text className="mt-2 text-red-900">
+        NativeWind v5 + Tailwind CSS 4
+      </Text>
+    </View>
+  );
 }

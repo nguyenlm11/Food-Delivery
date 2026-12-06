@@ -1,11 +1,6 @@
-const path = require("path")
-const { getDefaultConfig } = require("expo/metro-config")
+const { getDefaultConfig } = require("expo/metro-config");
+const { withNativewind } = require("nativewind/metro");
 
-const config = getDefaultConfig(__dirname)
+const config = getDefaultConfig(__dirname);
 
-config.resolver.alias = {
-    ...config.resolver.alias,
-    "@": path.resolve(__dirname, "src"),
-}
-
-module.exports = config
+module.exports = withNativewind(config);

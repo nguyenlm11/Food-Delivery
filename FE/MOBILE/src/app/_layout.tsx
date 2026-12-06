@@ -1,24 +1,13 @@
-import "react-native-gesture-handler"
-
-import { Stack } from "expo-router"
-import { GestureHandlerRootView } from "react-native-gesture-handler"
-import { SafeAreaProvider } from "react-native-safe-area-context"
-
-import { AuthProvider } from "@/contexts/AuthContext"
-
-// Pin the entry route to the session gate so a deep link cannot bypass it.
-export const unstable_settings = {
-    initialRouteName: "index",
-}
+import "../global.css";
+import { Stack } from "expo-router";
 
 export default function RootLayout() {
-    return (
-        <GestureHandlerRootView style={{ flex: 1 }}>
-            <SafeAreaProvider>
-                <AuthProvider>
-                    <Stack />
-                </AuthProvider>
-            </SafeAreaProvider>
-        </GestureHandlerRootView>
-    )
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: "#FFFFFF" },
+      }}
+    />
+  );
 }
