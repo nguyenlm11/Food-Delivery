@@ -1,4 +1,5 @@
 import type { SortOrder } from "@/types/common"
+import type { Pagination } from "@/types/core"
 
 export type FoodStatus = "ACTIVE" | "INACTIVE" | "DELETED"
 
@@ -28,4 +29,10 @@ export interface Food {
     status: FoodStatus
     createdAt: string
     updatedAt: string
+}
+
+// GET /api/foods returns { foods, pagination }
+export interface FoodListResponse {
+    foods: Food[]
+    pagination: Pagination
 }

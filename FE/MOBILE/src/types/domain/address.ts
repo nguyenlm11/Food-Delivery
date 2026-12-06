@@ -1,3 +1,5 @@
+import type { Pagination } from "@/types/core"
+
 export type AddressLabel = "HOME" | "OFFICE"
 
 export interface CreateAddressBody {
@@ -22,6 +24,12 @@ export interface UpdateAddressBody {
 export interface GetAddressesQuery {
     page?: number
     limit?: number
+}
+
+// GET /api/addresses/me returns { addresses, pagination }
+export interface AddressListResponse {
+    addresses: Address[]
+    pagination: Pagination
 }
 
 // Mirrors BE/src/models/address.model.ts

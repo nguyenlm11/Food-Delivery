@@ -15,8 +15,3 @@ export interface Pagination {
     total: number
     totalPages: number
 }
-
-export interface Paginated<T> {
-    data: T[]
-    pagination: Pagination
-}

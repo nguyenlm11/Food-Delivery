@@ -1,4 +1,5 @@
 import type { SortOrder } from "@/types/common"
+import type { Pagination } from "@/types/core"
 
 export type RestaurantStatus = "ACTIVE" | "INACTIVE" | "CLOSED" | "DELETED"
 
@@ -34,4 +35,10 @@ export interface Restaurant {
     categoryIds: string[]
     createdAt: string
     updatedAt: string
+}
+
+// GET /api/restaurants returns { restaurants, pagination }
+export interface RestaurantListResponse {
+    restaurants: Restaurant[]
+    pagination: Pagination
 }

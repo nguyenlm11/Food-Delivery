@@ -1,3 +1,5 @@
+import type { Pagination } from "@/types/core"
+
 export type WalletTransactionType = "TOPUP" | "PAYMENT" | "REFUND"
 
 export type WalletTransactionStatus = "PENDING" | "SUCCESS" | "FAILED"

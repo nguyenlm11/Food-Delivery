@@ -1,3 +1,5 @@
+import type { Pagination } from "@/types/core"
+
 export type MenuStatus = "ACTIVE" | "INACTIVE" | "DELETED"
 
 export interface GetMenusQuery {
@@ -28,4 +30,10 @@ export interface FoodPreview {
     name: string
     image: string
     platformPrice: number
+}
+
+// GET /api/menus returns { menus, pagination }
+export interface MenuListResponse {
+    menus: Menu[]
+    pagination: Pagination
 }

@@ -1,4 +1,5 @@
 import type { SortOrder } from "@/types/common"
+import type { Pagination } from "@/types/core"
 
 export type OrderStatus = "PENDING" | "CONFIRMED" | "DELIVERING" | "DELIVERED" | "CANCELLED"
 
@@ -65,6 +66,12 @@ export interface Order {
     createdAt: string
     updatedAt: string
     items?: OrderItem[]
+    // Populated by the BE on list/detail responses
+    // (BE/src/services/order.service.ts)
+    restaurantName?: string
+    restaurantLogo?: string
+    driverName?: string
+    driverPhone?: string
 }
 
 export interface OrderItem {
@@ -100,4 +107,10 @@ export interface OrderQuote {
     shipFee: number
     tipAmount: number
     totalAmount: number
+}
+
+// GET /api/orders/me returns { orders, pagination }
+export interface OrderListResponse {
+    orders: Order[]
+    pagination: Pagination
 }
