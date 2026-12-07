@@ -54,6 +54,7 @@ export default function LoginScreen() {
 
     // TODO: gọi API login (phase 2)
     setIsSubmitting(false);
+    router.replace("/home");
   };
 
   let passwordIcon = Eye;

@@ -5,5 +5,5 @@
 //   A Stack route pushed over the NativeTabs — not a Tab itself.
 
 export default function CheckoutScreen() {
-    return null
+  return null;
 }

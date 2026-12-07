@@ -1,4 +1,4 @@
-import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios"
+import { create, type AxiosError, type InternalAxiosRequestConfig } from "axios"
 
 import { API_URL } from "@/config/env"
 import { emitAppEvent } from "@/services/core/events"
@@ -9,7 +9,7 @@ import { getAccessToken, setAccessToken } from "@/services/core/token"
 // The default "X-Platform: mobile" header tells the BE that this is a
 // native client, so the refresh token is returned in the response body
 // instead of a cookie (native has no cookie jar).
-const api = axios.create({
+const api = create({
     baseURL: `${API_URL}/api`,
     headers: {
         "Content-Type": "application/json",
@@ -19,7 +19,7 @@ const api = axios.create({
 
 // Separate instance for the refresh call — it must not go through the
 // interceptors below, otherwise a failed refresh would recurse.
-const refreshApi = axios.create({
+const refreshApi = create({
     baseURL: `${API_URL}/api`,
     headers: {
         "Content-Type": "application/json",

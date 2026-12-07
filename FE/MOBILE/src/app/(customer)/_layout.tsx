@@ -1,34 +1,29 @@
-import { NativeTabs } from "expo-router/native-tabs"
+import { Tabs } from "expo-router/js-tabs";
 
-// Open the customer group on the restaurant list.
-export const unstable_settings = {
-    anchor: "home",
-}
+import CustomerTabBar from "@/components/layout/CustomerTabBar";
 
-// NativeTabs does not render stack headers, so each tab owns a nested Stack
-// inside its own folder (home/, orders/, cart/, profile/).
+// JS bottom tabs (not NativeTabs) so the bar can be styled with NativeWind.
+// Each tab owns a nested Stack inside its own folder (home/, orders/,
+// vouchers/, favorites/, profile/).
 export default function CustomerLayout() {
-    return (
-        <NativeTabs>
-            <NativeTabs.Trigger name="home">
-                <NativeTabs.Trigger.Icon sf="house.fill" md="home_filled" />
-                <NativeTabs.Trigger.Label>Trang chủ</NativeTabs.Trigger.Label>
-            </NativeTabs.Trigger>
-
-            <NativeTabs.Trigger name="orders">
-                <NativeTabs.Trigger.Icon sf="doc.text" md="receipt_long" />
-                <NativeTabs.Trigger.Label>Đơn hàng</NativeTabs.Trigger.Label>
-            </NativeTabs.Trigger>
-
-            <NativeTabs.Trigger name="cart">
-                <NativeTabs.Trigger.Icon sf="bag.fill" md="shopping_cart" />
-                <NativeTabs.Trigger.Label>Giỏ hàng</NativeTabs.Trigger.Label>
-            </NativeTabs.Trigger>
-
-            <NativeTabs.Trigger name="profile">
-                <NativeTabs.Trigger.Icon sf="person.crop.circle" md="person" />
-                <NativeTabs.Trigger.Label>Tài khoản</NativeTabs.Trigger.Label>
-            </NativeTabs.Trigger>
-        </NativeTabs>
-    )
+  return (
+    <Tabs
+      // Nền trong suốt để phần "nổi" của pill hiện ra, bỏ viền trên/dưới.
+      screenOptions={{
+        headerShown: false,
+        tabBarStyle: {
+          backgroundColor: "transparent",
+          borderTopWidth: 0,
+          elevation: 0,
+        },
+      }}
+      tabBar={(props) => <CustomerTabBar {...props} />}
+    >
+      <Tabs.Screen name="home" />
+      <Tabs.Screen name="orders" />
+      <Tabs.Screen name="vouchers" />
+      <Tabs.Screen name="favorites" />
+      <Tabs.Screen name="profile" />
+    </Tabs>
+  );
 }

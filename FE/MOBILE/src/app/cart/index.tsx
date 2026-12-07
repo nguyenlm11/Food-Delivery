@@ -3,5 +3,5 @@
 //   Adjust quantity / remove item, then navigate to /cart/checkout.
 
 export default function CartScreen() {
-    return null
+  return null;
 }
