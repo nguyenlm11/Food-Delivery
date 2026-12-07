@@ -106,6 +106,8 @@ const handleCalculateOrder = async (customerId: string, query: QuoteOrderQuery) 
     }
 
     let discountAmount = 0
+    let foodDiscount = 0
+    let shipDiscount = 0
     let voucher: any = null
 
     if (voucherId) {
@@ -157,10 +159,19 @@ const handleCalculateOrder = async (customerId: string, query: QuoteOrderQuery) 
             ? base * (voucher.discountValue / 100)
             : voucher.discountValue
 
-        discountAmount = roundAmount(Math.min(rawDiscount, voucher.maxDiscount ?? rawDiscount, base))
+        const cappedDiscount = roundAmount(Math.min(rawDiscount, voucher.maxDiscount ?? rawDiscount, base))
+
+        // Voucher SHIP chỉ giảm phí giao hàng, không bao giờ cắn vào tiền món ăn.
+        if (voucher.type === "SHIP") {
+            shipDiscount = cappedDiscount
+        } else {
+            foodDiscount = cappedDiscount
+        }
+
+        discountAmount = roundAmount(foodDiscount + shipDiscount)
     }
 
-    const totalAmount = Math.max(0, roundAmount(foodAmount - discountAmount + shipFee))
+    const totalAmount = Math.max(0, roundAmount(foodAmount - foodDiscount + Math.max(0, shipFee - shipDiscount)))
 
     return {
         restaurant,
