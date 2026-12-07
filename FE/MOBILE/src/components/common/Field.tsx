@@ -6,10 +6,6 @@ import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
 
-// Source: shadcn/ui (web registry) — ui/field.tsx, ported to React Native.
-// The web version relies on CSS `has-[...]` selectors that react-native-css
-// cannot evaluate, so the label/content nesting is expressed with plain
-// flex layout instead.
 const fieldVariants = cva("w-full gap-2", {
     variants: {
         orientation: {

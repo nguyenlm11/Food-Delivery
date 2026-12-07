@@ -14,7 +14,7 @@ import AuthIllustration from "@/components/common/AuthIllustration";
 import AuthBackground from "@/components/common/AuthBackground";
 import BrandLogo from "@/components/common/BrandLogo";
 import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/ui/field";
+import { FieldError } from "@/components/common/Field";
 import { Text as UIText } from "@/components/ui/text";
 
 // BE contract:
@@ -102,12 +102,6 @@ export default function OtpScreen() {
     resendLabel = `Gửi lại (${secondsLeft}s)`;
   }
 
-  let description =
-    "Mã xác thực gồm 6 chữ số, chúng tôi vừa gửi về email của bạn.";
-  if (email) {
-    description = `Mã xác thực gồm 6 chữ số, chúng tôi vừa gửi về ${email}.`;
-  }
-
   return (
     <AuthBackground>
       <SafeAreaView className="flex-1" edges={["top"]}>
@@ -122,11 +116,11 @@ export default function OtpScreen() {
               <View className="mt-3 flex-row items-start justify-between">
                 <View className="flex-1 gap-2 pr-3 pt-3">
                   <UIText className="text-5xl font-extrabold leading-[54px] text-text-strong">
-                    Xác thực OTP
+                    Xác nhận OTP
                   </UIText>
 
                   <UIText className="text-xl text-text-secondary">
-                    {description}
+                    {`Mã xác thực gồm 6 chữ số, chúng tôi vừa gửi về ${email}.`}
                   </UIText>
                 </View>
 
@@ -150,11 +144,10 @@ export default function OtpScreen() {
                     {digits.map((digit, index) => (
                       <View
                         key={index}
-                        className={`h-16 flex-1 items-center justify-center rounded-2xl border-2 ${
-                          index === activeIndex
+                        className={`h-16 flex-1 items-center justify-center rounded-2xl border-2 ${index === activeIndex
                             ? "border-brand-primary bg-brand-primary-soft"
                             : "border-transparent bg-background-surface-tinted"
-                        }`}
+                          }`}
                       >
                         <UIText className="text-2xl font-bold text-text-strong">
                           {digit.trim() ? digit : " "}

@@ -1,7 +1,5 @@
 import Svg, { Path } from "react-native-svg"
 
-// Custom component: shadcn/ui (and lucide) dropped brand logos, so the
-// official Google "G" is drawn here with react-native-svg.
 export default function GoogleIcon({ size = 24 }: { size?: number }) {
     return (
         <Svg width={size} height={size} viewBox="0 0 48 48">

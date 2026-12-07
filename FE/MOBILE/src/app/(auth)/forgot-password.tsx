@@ -7,7 +7,7 @@ import AuthIllustration from "@/components/common/AuthIllustration";
 import AuthBackground from "@/components/common/AuthBackground";
 import BrandLogo from "@/components/common/BrandLogo";
 import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/ui/field";
+import { FieldError } from "@/components/common/Field";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Text as UIText } from "@/components/ui/text";
@@ -97,7 +97,7 @@ export default function ForgotPasswordScreen() {
                   <Icon as={Mail} size={22} color="#6C6C6E" />
 
                   <Input
-                    className="h-full flex-1 border-0 bg-transparent px-3 text-lg text-text-primary"
+                    className="h-full flex-1 border-0 bg-transparent px-3 py-0 text-lg text-text-primary shadow-none rounded-none"
                     placeholder="Nhập email của bạn"
                     placeholderTextColor="#A0A0A0"
                     value={form.email}

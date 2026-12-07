@@ -1,22 +1,13 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { router } from "expo-router";
-import {
-  Calendar,
-  Eye,
-  EyeOff,
-  Lock,
-  Mail,
-  MapPin,
-  Phone,
-  User,
-} from "lucide-react-native";
+import { Calendar, Eye, EyeOff, Lock, Mail, MapPin, Phone, User } from "lucide-react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AuthIllustration from "@/components/common/AuthIllustration";
 import AuthBackground from "@/components/common/AuthBackground";
 import BrandLogo from "@/components/common/BrandLogo";
 import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/ui/field";
+import { FieldError } from "@/components/common/Field";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Text as UIText } from "@/components/ui/text";
@@ -120,7 +111,7 @@ export default function RegisterScreen() {
               <View className="mt-3 flex-row items-start justify-between">
                 <View className="flex-1 gap-2 pr-3 pt-3">
                   <UIText className="text-5xl font-extrabold leading-[54px] text-text-strong">
-                    Đăng ký tài khoản
+                    Đăng ký
                   </UIText>
 
                   <UIText className="text-xl text-text-secondary">
@@ -145,7 +136,7 @@ export default function RegisterScreen() {
                   <Icon as={User} size={22} color="#6C6C6E" />
 
                   <Input
-                    className="h-full flex-1 border-0 bg-transparent px-3 text-lg text-text-primary"
+                    className="h-full flex-1 border-0 bg-transparent px-3 py-0 text-lg text-text-primary shadow-none rounded-none"
                     placeholder="Họ và tên"
                     placeholderTextColor="#A0A0A0"
                     value={form.fullname}
@@ -168,7 +159,7 @@ export default function RegisterScreen() {
                   <Icon as={Mail} size={22} color="#6C6C6E" />
 
                   <Input
-                    className="h-full flex-1 border-0 bg-transparent px-3 text-lg text-text-primary"
+                    className="h-full flex-1 border-0 bg-transparent px-3 py-0 text-lg text-text-primary shadow-none rounded-none"
                     placeholder="Nhập email của bạn"
                     placeholderTextColor="#A0A0A0"
                     value={form.email}
@@ -192,7 +183,7 @@ export default function RegisterScreen() {
                   <Icon as={Phone} size={22} color="#6C6C6E" />
 
                   <Input
-                    className="h-full flex-1 border-0 bg-transparent px-3 text-lg text-text-primary"
+                    className="h-full flex-1 border-0 bg-transparent px-3 py-0 text-lg text-text-primary shadow-none rounded-none"
                     placeholder="Số điện thoại"
                     placeholderTextColor="#A0A0A0"
                     value={form.phone}
@@ -217,7 +208,7 @@ export default function RegisterScreen() {
                   <Icon as={Calendar} size={22} color="#6C6C6E" />
 
                   <Input
-                    className="h-full flex-1 border-0 bg-transparent px-3 text-lg text-text-primary"
+                    className="h-full flex-1 border-0 bg-transparent px-3 py-0 text-lg text-text-primary shadow-none rounded-none"
                     placeholder="Ngày sinh (YYYY-MM-DD)"
                     placeholderTextColor="#A0A0A0"
                     value={form.birthday}
@@ -240,7 +231,7 @@ export default function RegisterScreen() {
                   <Icon as={MapPin} size={22} color="#6C6C6E" />
 
                   <Input
-                    className="h-full flex-1 border-0 bg-transparent px-3 text-lg text-text-primary"
+                    className="h-full flex-1 border-0 bg-transparent px-3 py-0 text-lg text-text-primary shadow-none rounded-none"
                     placeholder="Địa chỉ"
                     placeholderTextColor="#A0A0A0"
                     value={form.address}
@@ -262,7 +253,7 @@ export default function RegisterScreen() {
                   <Icon as={Lock} size={22} color="#6C6C6E" />
 
                   <Input
-                    className="h-full flex-1 border-0 bg-transparent px-3 text-lg text-text-primary"
+                    className="h-full flex-1 border-0 bg-transparent px-3 py-0 text-lg text-text-primary shadow-none rounded-none"
                     placeholder="Nhập mật khẩu"
                     placeholderTextColor="#A0A0A0"
                     value={form.password}
@@ -294,7 +285,7 @@ export default function RegisterScreen() {
                   <Icon as={Lock} size={22} color="#6C6C6E" />
 
                   <Input
-                    className="h-full flex-1 border-0 bg-transparent px-3 text-lg text-text-primary"
+                    className="h-full flex-1 border-0 bg-transparent px-3 py-0 text-lg text-text-primary shadow-none rounded-none"
                     placeholder="Xác nhận mật khẩu"
                     placeholderTextColor="#A0A0A0"
                     value={form.confirmPassword}
