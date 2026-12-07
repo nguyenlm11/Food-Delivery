@@ -7,10 +7,10 @@ import AuthBackground from "@/components/common/AuthBackground";
 import AuthIllustration from "@/components/common/AuthIllustration";
 import BrandLogo from "@/components/common/BrandLogo";
 import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/ui/field";
+import { FieldError } from "@/components/common/Field";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
-import GoogleIcon from "@/components/ui/google-icon";
+import GoogleIcon from "@/components/common/GoogleIcon";
 import { Text as UIText } from "@/components/ui/text";
 
 const INITIAL_FORM = {
@@ -54,6 +54,7 @@ export default function LoginScreen() {
 
     // TODO: gọi API login (phase 2)
     setIsSubmitting(false);
+    router.replace("/home");
   };
 
   let passwordIcon = Eye;
@@ -98,9 +99,8 @@ export default function LoginScreen() {
               >
                 <View className="h-16 flex-row items-center rounded-2xl bg-background-surface-tinted px-4">
                   <Icon as={Mail} size={22} color="#6C6C6E" />
-
                   <Input
-                    className="h-full flex-1 border-0 bg-transparent px-3 text-lg text-text-primary"
+                    className="h-full flex-1 border-0 bg-transparent px-3 py-0 text-lg text-text-primary shadow-none rounded-none"
                     placeholder="Nhập email của bạn"
                     placeholderTextColor="#A0A0A0"
                     value={form.email}
@@ -122,9 +122,8 @@ export default function LoginScreen() {
 
                 <View className="h-16 flex-row items-center rounded-2xl bg-background-surface-tinted px-4">
                   <Icon as={Lock} size={22} color="#6C6C6E" />
-
                   <Input
-                    className="h-full flex-1 border-0 bg-transparent px-3 text-lg text-text-primary"
+                    className="h-full flex-1 border-0 bg-transparent px-3 py-0 text-lg text-text-primary shadow-none rounded-none"
                     placeholder="Nhập mật khẩu"
                     placeholderTextColor="#A0A0A0"
                     value={form.password}
@@ -187,7 +186,7 @@ export default function LoginScreen() {
                   variant="outline"
                   size="lg"
                   className="mb-6 h-14 rounded-2xl border-border-subtle bg-white"
-                  onPress={() => {}}
+                  onPress={() => { }}
                 >
                   <GoogleIcon size={22} />
                   <UIText className="text-lg font-semibold text-text-primary">

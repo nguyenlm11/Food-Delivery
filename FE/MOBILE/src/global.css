@@ -4,7 +4,7 @@
 @import "nativewind/theme";
 
 @theme {
-    /* shadcn/ui design tokens (React Native Reusables) */
+    /* React Native Reusables design tokens */
     --color-background: #FFFFFF;
     --color-foreground: #0D1116;
     --color-card: #FFFFFF;

@@ -14,7 +14,7 @@ import AuthIllustration from "@/components/common/AuthIllustration";
 import AuthBackground from "@/components/common/AuthBackground";
 import BrandLogo from "@/components/common/BrandLogo";
 import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/ui/field";
+import { FieldError } from "@/components/common/Field";
 import { Text as UIText } from "@/components/ui/text";
 
 // BE contract:
@@ -51,6 +51,8 @@ export default function OtpScreen() {
     const timer = setTimeout(() => inputRef.current?.focus(), 300);
     return () => clearTimeout(timer);
   }, []);
+
+  const activeIndex = Math.min(otp.length, OTP_LENGTH - 1);
 
   const handleOtpChange = (value: string) => {
     setOtp(value.replace(/\D/g, "").slice(0, OTP_LENGTH));
@@ -100,12 +102,6 @@ export default function OtpScreen() {
     resendLabel = `Gửi lại (${secondsLeft}s)`;
   }
 
-  let description =
-    "Mã xác thực gồm 6 chữ số, chúng tôi vừa gửi về email của bạn.";
-  if (email) {
-    description = `Mã xác thực gồm 6 chữ số, chúng tôi vừa gửi về ${email}.`;
-  }
-
   return (
     <AuthBackground>
       <SafeAreaView className="flex-1" edges={["top"]}>
@@ -120,11 +116,11 @@ export default function OtpScreen() {
               <View className="mt-3 flex-row items-start justify-between">
                 <View className="flex-1 gap-2 pr-3 pt-3">
                   <UIText className="text-5xl font-extrabold leading-[54px] text-text-strong">
-                    Xác thực OTP
+                    Xác nhận OTP
                   </UIText>
 
                   <UIText className="text-xl text-text-secondary">
-                    {description}
+                    {`Mã xác thực gồm 6 chữ số, chúng tôi vừa gửi về ${email}.`}
                   </UIText>
                 </View>
 
@@ -136,7 +132,7 @@ export default function OtpScreen() {
             <View className="flex-1 rounded-t-3xl bg-white px-5 pt-6">
               <ScrollView
                 className="flex-1"
-                contentContainerClassName="flex-grow pb-12"
+                contentContainerClassName="pb-12"
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
               >
@@ -148,7 +144,10 @@ export default function OtpScreen() {
                     {digits.map((digit, index) => (
                       <View
                         key={index}
-                        className="h-16 flex-1 items-center justify-center rounded-2xl bg-background-surface-tinted"
+                        className={`h-16 flex-1 items-center justify-center rounded-2xl border-2 ${index === activeIndex
+                            ? "border-brand-primary bg-brand-primary-soft"
+                            : "border-transparent bg-background-surface-tinted"
+                          }`}
                       >
                         <UIText className="text-2xl font-bold text-text-strong">
                           {digit.trim() ? digit : " "}
@@ -177,48 +176,46 @@ export default function OtpScreen() {
                   ) : null}
                 </View>
 
-                <View className="flex-1 justify-end">
-                  <Button
-                    variant="default"
-                    size="lg"
-                    className="mb-4 h-16 rounded-2xl bg-brand-primary"
-                    disabled={isSubmitting}
-                    onPress={handleVerify}
-                  >
-                    <UIText className="text-xl font-bold text-white">
-                      {isSubmitting ? "Đang xác nhận..." : "Xác nhận"}
-                    </UIText>
-                  </Button>
+                <Button
+                  variant="default"
+                  size="lg"
+                  className="mb-4 mt-2 h-16 rounded-2xl bg-brand-primary"
+                  disabled={isSubmitting}
+                  onPress={handleVerify}
+                >
+                  <UIText className="text-xl font-bold text-white">
+                    {isSubmitting ? "Đang xác nhận..." : "Xác nhận"}
+                  </UIText>
+                </Button>
 
-                  <View className="mb-2 flex-row items-center justify-center gap-2">
-                    <UIText className="text-base text-text-muted">
-                      Không nhận được mã?
-                    </UIText>
-
-                    <Button
-                      variant="ghost"
-                      size="default"
-                      className="h-9 px-1"
-                      disabled={secondsLeft > 0}
-                      onPress={handleResend}
-                    >
-                      <UIText className="text-base font-bold text-brand-primary">
-                        {resendLabel}
-                      </UIText>
-                    </Button>
-                  </View>
+                <View className="flex-row items-center justify-center gap-2">
+                  <UIText className="text-base text-text-muted">
+                    Không nhận được mã?
+                  </UIText>
 
                   <Button
                     variant="ghost"
                     size="default"
-                    className="h-10 self-center px-0"
-                    onPress={() => router.replace("/login")}
+                    className="h-9 px-1"
+                    disabled={secondsLeft > 0}
+                    onPress={handleResend}
                   >
-                    <UIText className="text-base font-semibold text-text-link">
-                      Đổi tài khoản khác
+                    <UIText className="text-base font-bold text-brand-primary">
+                      {resendLabel}
                     </UIText>
                   </Button>
                 </View>
+
+                <Button
+                  variant="ghost"
+                  size="default"
+                  className="mt-2 h-10 self-center px-0"
+                  onPress={() => router.replace("/login")}
+                >
+                  <UIText className="text-base font-semibold text-text-link">
+                    Đổi tài khoản khác
+                  </UIText>
+                </Button>
               </ScrollView>
             </View>
           </View>
