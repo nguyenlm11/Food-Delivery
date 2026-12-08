@@ -1,355 +1,262 @@
-import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
-import { router } from "expo-router";
-import { Calendar, Eye, EyeOff, Lock, Mail, MapPin, Phone, User } from "lucide-react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import AuthIllustration from "@/components/common/AuthIllustration";
-import AuthBackground from "@/components/common/AuthBackground";
-import BrandLogo from "@/components/common/BrandLogo";
-import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/common/Field";
-import { Icon } from "@/components/ui/icon";
-import { Input } from "@/components/ui/input";
-import { Text as UIText } from "@/components/ui/text";
+import { useEffect, useRef, useState } from "react"
+import { useRouter } from "expo-router"
+import { ActivityIndicator, BackHandler, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native"
+import { SafeAreaView } from "react-native-safe-area-context"
+import { CalendarDays, Eye, EyeOff, LockKeyhole, Mail, MapPin, Phone, UserRound, Utensils } from "lucide-react-native"
+import HeroIllustration from "../../features/auth/components/hero-illustration"
+import FormField from "../../shared/components/form-field"
 
-// Body theo BE `CreateCustomerBody`:
-// { fullname, email, birthday, phone, password, address: { addressLine, longitude, latitude } }
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-const INITIAL_FORM = {
-  fullname: "",
-  email: "",
-  phone: "",
-  birthday: "",
-  address: "",
-  password: "",
-  confirmPassword: "",
-};
+function isValidBirthday(value: string) {
+  if (!/^\d{2}\/\d{2}\/\d{4}$/.test(value)) return false
 
-const INITIAL_ERRORS: Record<keyof typeof INITIAL_FORM, string> = {
-  fullname: "",
-  email: "",
-  phone: "",
-  birthday: "",
-  address: "",
-  password: "",
-  confirmPassword: "",
-};
+  const [day, month, year] = value.split("/").map(Number)
+  const date = new Date(Date.UTC(year, month - 1, day))
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+}
 
 export default function RegisterScreen() {
-  const [form, setForm] = useState(INITIAL_FORM);
-  const [errors, setErrors] = useState(INITIAL_ERRORS);
-  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
-  const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] =
-    useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter()
+  const scrollRef = useRef<any>(null)
+  const inputRefs = useRef<any>([])
+  const fieldOffsets = useRef<number[]>([])
+  const formOffset = useRef(0)
+  const [step, setStep] = useState(1)
+  const [accountSubmitted, setAccountSubmitted] = useState(false)
+  const [personalSubmitted, setPersonalSubmitted] = useState(false)
+  const [fullname, setFullname] = useState("")
+  const [email, setEmail] = useState("")
+  const [phone, setPhone] = useState("")
+  const [password, setPassword] = useState("")
+  const [confirmPassword, setConfirmPassword] = useState("")
+  const [birthday, setBirthday] = useState("")
+  const [address, setAddress] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [isSubmitting] = useState(false)
 
-  const updateField = (field: keyof typeof INITIAL_FORM, value: string) => {
-    setForm((current) => ({ ...current, [field]: value }));
-    setErrors((current) => ({ ...current, [field]: "" }));
-  };
+  const accountErrors = [
+    fullname.trim() ? "" : "Vui lòng nhập họ và tên",
+    !email.trim() ? "Vui lòng nhập email" : !emailPattern.test(email.trim()) ? "Email chưa đúng định dạng" : "",
+    phone.trim() ? "" : "Vui lòng nhập số điện thoại",
+    !password ? "Vui lòng nhập mật khẩu" : password.length < 6 ? "Mật khẩu cần ít nhất 6 ký tự" : "",
+    !confirmPassword ? "Vui lòng xác nhận mật khẩu" : confirmPassword !== password ? "Mật khẩu xác nhận chưa khớp" : "",
+  ]
+  const personalErrors = [
+    !birthday ? "Vui lòng nhập ngày sinh" : !isValidBirthday(birthday) ? "Ngày sinh chưa hợp lệ (DD/MM/YYYY)" : "",
+    address.trim() ? "" : "Vui lòng nhập địa chỉ",
+  ]
 
-  const handleRegister = () => {
-    const nextErrors: Record<keyof typeof INITIAL_FORM, string> = {
-      ...INITIAL_ERRORS,
-    };
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      if (step === 2) scrollRef.current?.scrollTo({ y: formOffset.current, animated: false })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [step])
 
-    if (!form.fullname.trim()) nextErrors.fullname = "Vui lòng nhập họ và tên";
-    if (!form.email.trim()) nextErrors.email = "Vui lòng nhập email";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
-      nextErrors.email = "Email không hợp lệ";
-    if (!form.phone.trim()) nextErrors.phone = "Vui lòng nhập số điện thoại";
-    else if (!/^0\d{9}$/.test(form.phone.trim()))
-      nextErrors.phone = "Số điện thoại không hợp lệ";
-    if (!form.birthday.trim()) nextErrors.birthday = "Vui lòng nhập ngày sinh";
-    else if (!/^\d{4}-\d{2}-\d{2}$/.test(form.birthday.trim()))
-      nextErrors.birthday = "Ngày sinh phải có định dạng YYYY-MM-DD";
-    if (!form.address.trim()) nextErrors.address = "Vui lòng nhập địa chỉ";
-    if (!form.password.trim()) nextErrors.password = "Vui lòng nhập mật khẩu";
-    else if (form.password.trim().length < 6)
-      nextErrors.password = "Mật khẩu phải có ít nhất 6 ký tự";
-    if (!form.confirmPassword.trim())
-      nextErrors.confirmPassword = "Vui lòng xác nhận mật khẩu";
-    else if (form.password.trim() !== form.confirmPassword.trim())
-      nextErrors.confirmPassword = "Mật khẩu xác nhận không khớp";
+  useEffect(() => {
+    if (step !== 2) return
 
-    setErrors(nextErrors);
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      Keyboard.dismiss()
+      setStep(1)
+      requestAnimationFrame(() => scrollRef.current?.scrollTo({ y: formOffset.current, animated: false }))
+      return true
+    })
+    return () => subscription.remove()
+  }, [step])
 
-    // if (Object.values(nextErrors).some((error) => error)) {
-    //   return;
-    // }
-
-    setIsSubmitting(true);
-
-    // TODO: gọi API register (phase 2) với body:
-    // { fullname, email, birthday, phone, password,
-    //   address: { addressLine, longitude, latitude } }
-    setIsSubmitting(false);
-    router.push({ pathname: "/otp", params: { email: form.email.trim() } });
-  };
-
-  let passwordIcon = Eye;
-  if (isPasswordVisible) {
-    passwordIcon = EyeOff;
+  const focusField = (index: number) => {
+    inputRefs.current[index]?.focus()
+    scrollRef.current?.scrollTo({
+      y: Math.max(0, formOffset.current + (fieldOffsets.current[index] ?? 0) - 16),
+      animated: true,
+    })
   }
 
-  let confirmPasswordIcon = Eye;
-  if (isConfirmPasswordVisible) {
-    confirmPasswordIcon = EyeOff;
+
+  const goBack = () => {
+    Keyboard.dismiss()
+    setStep(1)
+    requestAnimationFrame(() => scrollRef.current?.scrollTo({ y: formOffset.current, animated: false }))
   }
+
+
+  const handleContinue = () => {
+    setAccountSubmitted(true)
+    setEmail(email.trim())
+    Keyboard.dismiss()
+    setStep(2)
+  }
+
+  const handleCreateAccount = () => {
+    if (isSubmitting) return
+    setPersonalSubmitted(true)
+    Keyboard.dismiss()
+    router.replace("/(auth)/otp")
+  }
+
 
   return (
-    <AuthBackground>
-      <SafeAreaView className="flex-1" edges={["top"]}>
-        <KeyboardAvoidingView
+    <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
+      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <ScrollView
+          ref={scrollRef}
           className="flex-1"
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          contentContainerClassName="flex-grow"
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          <View className="flex-1">
-            <View className="px-5 pt-4">
-              <BrandLogo />
+          <View className="overflow-hidden bg-hero px-6 pb-5 pt-4">
+            <View className="absolute -left-20 -top-28 h-64 w-64 rounded-full bg-hero-accent" />
+            <View className="absolute right-[-30px] top-10 h-24 w-24 rounded-full bg-hero-highlight opacity-70" />
 
-              <View className="mt-3 flex-row items-start justify-between">
-                <View className="flex-1 gap-2 pr-3 pt-3">
-                  <UIText className="text-5xl font-extrabold leading-[54px] text-text-strong">
-                    Đăng ký
-                  </UIText>
-
-                  <UIText className="text-xl text-text-secondary">
-                    Tạo tài khoản để lưu địa chỉ giao hàng, nhận ưu đãi riêng và
-                    đặt món nhanh hơn mỗi lần đói.
-                  </UIText>
-                </View>
-
-                <AuthIllustration size={150} />
+            <View className="flex-row items-center">
+              <View className="h-12 w-12 items-center justify-center rounded-2xl bg-primary"><Utensils size={29} strokeWidth={2.6} color="#FFFFFF" /></View>
+              <Text className="ml-3 text-[21px] font-bold text-heading">Food<Text className="text-primary">ie</Text></Text>
+            </View>
+            <View className="mt-3 flex-row items-center gap-2">
+              <View className="flex-1">
+                <Text accessibilityRole="header" className="text-[28px] font-bold leading-9 text-heading">Tạo tài khoản mới</Text>
+                <Text className="mt-2 text-sm leading-5 text-muted-foreground">Cùng Foodie khám phá những món ngon mỗi ngày.</Text>
+              </View>
+              <View className="aspect-square w-[45%]">
+                <HeroIllustration />
               </View>
             </View>
-
-            {/* form */}
-            <View className="flex-1 rounded-t-3xl bg-white px-5 pt-6">
-              <ScrollView
-                className="flex-1"
-                contentContainerClassName="pb-12"
-                keyboardShouldPersistTaps="handled"
-                showsVerticalScrollIndicator={false}
-              >
-                <View className="h-16 flex-row items-center rounded-2xl bg-background-surface-tinted px-4">
-                  <Icon as={User} size={22} color="#6C6C6E" />
-
-                  <Input
-                    className="h-full flex-1 border-0 bg-transparent px-3 py-0 text-lg text-text-primary shadow-none rounded-none"
-                    placeholder="Họ và tên"
-                    placeholderTextColor="#A0A0A0"
-                    value={form.fullname}
-                    onChangeText={(value) => updateField("fullname", value)}
-                    textContentType="name"
-                    autoCapitalize="words"
-                    autoCorrect={false}
-                  />
-                </View>
-
-                <View className="h-5 justify-center">
-                  {errors.fullname ? (
-                    <FieldError className="text-caption leading-4">
-                      {errors.fullname}
-                    </FieldError>
-                  ) : null}
-                </View>
-
-                <View className="h-16 flex-row items-center rounded-2xl bg-background-surface-tinted px-4">
-                  <Icon as={Mail} size={22} color="#6C6C6E" />
-
-                  <Input
-                    className="h-full flex-1 border-0 bg-transparent px-3 py-0 text-lg text-text-primary shadow-none rounded-none"
-                    placeholder="Nhập email của bạn"
-                    placeholderTextColor="#A0A0A0"
-                    value={form.email}
-                    onChangeText={(value) => updateField("email", value)}
-                    keyboardType="email-address"
-                    textContentType="emailAddress"
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                  />
-                </View>
-
-                <View className="h-5 justify-center">
-                  {errors.email ? (
-                    <FieldError className="text-caption leading-4">
-                      {errors.email}
-                    </FieldError>
-                  ) : null}
-                </View>
-
-                <View className="h-16 flex-row items-center rounded-2xl bg-background-surface-tinted px-4">
-                  <Icon as={Phone} size={22} color="#6C6C6E" />
-
-                  <Input
-                    className="h-full flex-1 border-0 bg-transparent px-3 py-0 text-lg text-text-primary shadow-none rounded-none"
-                    placeholder="Số điện thoại"
-                    placeholderTextColor="#A0A0A0"
-                    value={form.phone}
-                    onChangeText={(value) => updateField("phone", value)}
-                    keyboardType="phone-pad"
-                    textContentType="telephoneNumber"
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    maxLength={10}
-                  />
-                </View>
-
-                <View className="h-5 justify-center">
-                  {errors.phone ? (
-                    <FieldError className="text-caption leading-4">
-                      {errors.phone}
-                    </FieldError>
-                  ) : null}
-                </View>
-
-                <View className="h-16 flex-row items-center rounded-2xl bg-background-surface-tinted px-4">
-                  <Icon as={Calendar} size={22} color="#6C6C6E" />
-
-                  <Input
-                    className="h-full flex-1 border-0 bg-transparent px-3 py-0 text-lg text-text-primary shadow-none rounded-none"
-                    placeholder="Ngày sinh (YYYY-MM-DD)"
-                    placeholderTextColor="#A0A0A0"
-                    value={form.birthday}
-                    onChangeText={(value) => updateField("birthday", value)}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    maxLength={10}
-                  />
-                </View>
-
-                <View className="h-5 justify-center">
-                  {errors.birthday ? (
-                    <FieldError className="text-caption leading-4">
-                      {errors.birthday}
-                    </FieldError>
-                  ) : null}
-                </View>
-
-                <View className="h-16 flex-row items-center rounded-2xl bg-background-surface-tinted px-4">
-                  <Icon as={MapPin} size={22} color="#6C6C6E" />
-
-                  <Input
-                    className="h-full flex-1 border-0 bg-transparent px-3 py-0 text-lg text-text-primary shadow-none rounded-none"
-                    placeholder="Địa chỉ"
-                    placeholderTextColor="#A0A0A0"
-                    value={form.address}
-                    onChangeText={(value) => updateField("address", value)}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                  />
-                </View>
-
-                <View className="h-5 justify-center">
-                  {errors.address ? (
-                    <FieldError className="text-caption leading-4">
-                      {errors.address}
-                    </FieldError>
-                  ) : null}
-                </View>
-
-                <View className="h-16 flex-row items-center rounded-2xl bg-background-surface-tinted px-4">
-                  <Icon as={Lock} size={22} color="#6C6C6E" />
-
-                  <Input
-                    className="h-full flex-1 border-0 bg-transparent px-3 py-0 text-lg text-text-primary shadow-none rounded-none"
-                    placeholder="Nhập mật khẩu"
-                    placeholderTextColor="#A0A0A0"
-                    value={form.password}
-                    onChangeText={(value) => updateField("password", value)}
-                    secureTextEntry={!isPasswordVisible}
-                    textContentType="newPassword"
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                  />
-
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onPress={() => setIsPasswordVisible(!isPasswordVisible)}
-                  >
-                    <Icon as={passwordIcon} size={22} color="#6C6C6E" />
-                  </Button>
-                </View>
-
-                <View className="h-5 justify-center">
-                  {errors.password ? (
-                    <FieldError className="text-caption leading-4">
-                      {errors.password}
-                    </FieldError>
-                  ) : null}
-                </View>
-
-                <View className="h-16 flex-row items-center rounded-2xl bg-background-surface-tinted px-4">
-                  <Icon as={Lock} size={22} color="#6C6C6E" />
-
-                  <Input
-                    className="h-full flex-1 border-0 bg-transparent px-3 py-0 text-lg text-text-primary shadow-none rounded-none"
-                    placeholder="Xác nhận mật khẩu"
-                    placeholderTextColor="#A0A0A0"
-                    value={form.confirmPassword}
-                    onChangeText={(value) =>
-                      updateField("confirmPassword", value)
-                    }
-                    secureTextEntry={!isConfirmPasswordVisible}
-                    textContentType="newPassword"
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                  />
-
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onPress={() =>
-                      setIsConfirmPasswordVisible(!isConfirmPasswordVisible)
-                    }
-                  >
-                    <Icon as={confirmPasswordIcon} size={22} color="#6C6C6E" />
-                  </Button>
-                </View>
-
-                <View className="h-5 justify-center">
-                  {errors.confirmPassword ? (
-                    <FieldError className="text-caption leading-4">
-                      {errors.confirmPassword}
-                    </FieldError>
-                  ) : null}
-                </View>
-
-                <Button
-                  variant="default"
-                  size="lg"
-                  className="mb-4 h-16 rounded-2xl bg-brand-primary"
-                  disabled={isSubmitting}
-                  onPress={handleRegister}
-                >
-                  <UIText className="text-xl font-bold text-white">
-                    {isSubmitting ? "Đang đăng ký..." : "Đăng ký"}
-                  </UIText>
-                </Button>
-
-                <View className="flex-row flex-wrap items-center justify-center gap-1">
-                  <UIText className="text-base text-text-muted">
-                    Đã có tài khoản?
-                  </UIText>
-
-                  <Button
-                    variant="ghost"
-                    size="default"
-                    className="h-9 px-1"
-                    onPress={() => router.replace("/login")}
-                  >
-                    <UIText className="text-base font-bold text-brand-primary">
-                      Đăng nhập
-                    </UIText>
-                  </Button>
-                </View>
-              </ScrollView>
-            </View>
           </View>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
-    </AuthBackground>
-  );
+
+          <View onLayout={(event) => { formOffset.current = event.nativeEvent.layout.y }} className="-mt-1 flex-grow rounded-t-[34px] bg-surface px-6 pb-4 pt-5">
+            {step === 1 ? (
+              <>
+                <View onLayout={(event) => { fieldOffsets.current[0] = event.nativeEvent.layout.y }}>
+                  <FormField
+                    ref={(node) => { inputRefs.current[0] = node }}
+                    label="Họ và tên" icon={UserRound} placeholder="Nhập họ và tên"
+                    value={fullname} onChangeText={setFullname}
+                    error={accountSubmitted ? accountErrors[0] : ""}
+                    autoCapitalize="words" autoCorrect={false}
+                    onFocus={() => focusField(0)} />
+                </View>
+
+                <View className="mt-1" onLayout={(event) => { fieldOffsets.current[1] = event.nativeEvent.layout.y }}>
+                  <FormField
+                    ref={(node) => { inputRefs.current[1] = node }}
+                    label="Email" icon={Mail} placeholder="Nhập email của bạn"
+                    value={email} onChangeText={setEmail} onBlur={() => setEmail((value) => value.trim())}
+                    error={accountSubmitted ? accountErrors[1] : ""}
+                    keyboardType="email-address" autoCapitalize="none" autoCorrect={false}
+                    onFocus={() => focusField(1)} />
+                </View>
+
+                <View className="mt-1" onLayout={(event) => { fieldOffsets.current[2] = event.nativeEvent.layout.y }}>
+                  <FormField
+                    ref={(node) => { inputRefs.current[2] = node }}
+                    label="Số điện thoại" icon={Phone} placeholder="Nhập số điện thoại"
+                    value={phone} onChangeText={setPhone}
+                    error={accountSubmitted ? accountErrors[2] : ""}
+                    keyboardType="phone-pad" autoCorrect={false}
+                    onFocus={() => focusField(2)} />
+                </View>
+
+                <View className="mt-1" onLayout={(event) => { fieldOffsets.current[3] = event.nativeEvent.layout.y }}>
+                  <FormField
+                    ref={(node) => { inputRefs.current[3] = node }}
+                    label="Mật khẩu" icon={LockKeyhole} placeholder="Ít nhất 6 ký tự"
+                    value={password} onChangeText={setPassword}
+                    error={accountSubmitted ? accountErrors[3] : ""}
+                    autoCapitalize="none" autoCorrect={false}
+                    secureTextEntry={!showPassword}
+                    onFocus={() => focusField(3)} trailing={
+                      <Pressable accessibilityRole="button" accessibilityLabel={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"} className="h-11 w-11 items-center justify-center" onPress={() => setShowPassword((value) => !value)}>
+                        {showPassword ? <EyeOff size={21} color="#756A66" /> : <Eye size={21} color="#756A66" />}
+                      </Pressable>
+                    }
+                  />
+                </View>
+
+                <View className="mt-1" onLayout={(event) => { fieldOffsets.current[4] = event.nativeEvent.layout.y }}>
+                  <FormField
+                    ref={(node) => { inputRefs.current[4] = node }}
+                    label="Xác nhận mật khẩu" icon={LockKeyhole} placeholder="Nhập lại mật khẩu"
+                    value={confirmPassword} onChangeText={setConfirmPassword}
+                    error={accountSubmitted ? accountErrors[4] : ""}
+                    autoCapitalize="none" autoCorrect={false}
+                    secureTextEntry={!showConfirmPassword}
+                    onFocus={() => focusField(4)} trailing={
+                      <Pressable accessibilityRole="button" accessibilityLabel={showConfirmPassword ? "Ẩn mật khẩu xác nhận" : "Hiện mật khẩu xác nhận"} className="h-11 w-11 items-center justify-center" onPress={() => setShowConfirmPassword((value) => !value)}>
+                        {showConfirmPassword ? <EyeOff size={21} color="#756A66" /> : <Eye size={21} color="#756A66" />}
+                      </Pressable>
+                    }
+                  />
+                </View>
+
+                <Pressable accessibilityRole="button" className="mt-2 h-14 items-center justify-center rounded-full bg-primary active:bg-primary-hover" onPress={handleContinue}>
+                  <Text className="text-base font-bold text-surface">Tiếp tục</Text>
+                </Pressable>
+
+                <View className="mt-2 flex-row flex-wrap items-center justify-center">
+                  <Text className="text-base text-muted-foreground">Bạn đã có tài khoản? </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    className="min-h-11 justify-center"
+                    onPress={() => router.replace("/(auth)/login")}
+                  >
+                    <Text className="text-base font-semibold text-link">Đăng nhập</Text>
+                  </Pressable>
+                </View>
+              </>
+            ) : (
+              <>
+                <View onLayout={(event) => { fieldOffsets.current[5] = event.nativeEvent.layout.y }}>
+                  <FormField
+                    ref={(node) => { inputRefs.current[5] = node }}
+                    label="Ngày sinh" icon={CalendarDays} placeholder="DD/MM/YYYY"
+                    value={birthday}
+                    onChangeText={setBirthday}
+                    error={personalSubmitted ? personalErrors[0] : ""}
+                    accessibilityHint="Nhập ngày, tháng, năm theo định dạng DD/MM/YYYY"
+                    keyboardType="numbers-and-punctuation" autoCorrect={false}
+                    editable={!isSubmitting}
+                    onFocus={() => focusField(5)} />
+                </View>
+
+                <View className="mt-1" onLayout={(event) => { fieldOffsets.current[6] = event.nativeEvent.layout.y }}>
+                  <FormField
+                    ref={(node) => { inputRefs.current[6] = node }}
+                    label="Địa chỉ giao hàng ban đầu" icon={MapPin} placeholder="Nhập địa chỉ đầy đủ"
+                    value={address}
+                    onChangeText={setAddress}
+                    error={personalSubmitted ? personalErrors[1] : ""}
+                    autoCorrect={false}
+                    editable={!isSubmitting}
+                    onFocus={() => focusField(6)} />
+                </View>
+
+                <Text className="mt-1 text-sm leading-5 text-muted-foreground">
+                  Gồm số nhà, tên đường và khu vực. Địa chỉ này sẽ được lưu làm địa chỉ mặc định.
+                </Text>
+
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: isSubmitting, busy: isSubmitting }}
+                  disabled={isSubmitting}
+                  className={`mt-auto h-14 flex-row items-center justify-center gap-2 rounded-full ${isSubmitting ? "bg-primary-disabled" : "bg-primary active:bg-primary-hover"}`}
+                  onPress={handleCreateAccount}
+                >
+                  {isSubmitting ? <ActivityIndicator /> : null}
+                  <Text className="text-base font-bold text-surface">{isSubmitting ? "Đang tạo tài khoản…" : "Tạo tài khoản"}</Text>
+                </Pressable>
+
+                <Pressable accessibilityRole="button" accessibilityState={{ disabled: isSubmitting }} disabled={isSubmitting} className="mt-3 h-14 items-center justify-center rounded-full border border-border bg-surface active:bg-surface-hover" onPress={goBack}>
+                  <Text className="text-base font-semibold text-foreground">Quay lại</Text>
+                </Pressable>
+              </>
+            )}
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  )
 }

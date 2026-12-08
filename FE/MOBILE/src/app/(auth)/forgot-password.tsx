@@ -1,151 +1,94 @@
-import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
-import { router } from "expo-router";
-import { Mail } from "lucide-react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import AuthIllustration from "@/components/common/AuthIllustration";
-import AuthBackground from "@/components/common/AuthBackground";
-import BrandLogo from "@/components/common/BrandLogo";
-import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/common/Field";
-import { Icon } from "@/components/ui/icon";
-import { Input } from "@/components/ui/input";
-import { Text as UIText } from "@/components/ui/text";
+import { useRef, useState } from "react"
+import { router } from "expo-router"
+import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native"
+import { SafeAreaView } from "react-native-safe-area-context"
+import { Mail, Utensils } from "lucide-react-native"
+import HeroIllustration from "../../features/auth/components/hero-illustration"
+import FormField from "../../shared/components/form-field"
 
-// BE contract:
-//   POST /auth/forget-password  { email }
-
-const INITIAL_FORM = {
-  email: "",
-};
-
-const INITIAL_ERRORS: Record<keyof typeof INITIAL_FORM, string> = {
-  email: "",
-};
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default function ForgotPasswordScreen() {
-  const [form, setForm] = useState(INITIAL_FORM);
-  const [errors, setErrors] = useState(INITIAL_ERRORS);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const updateField = (field: keyof typeof INITIAL_FORM, value: string) => {
-    setForm((current) => ({ ...current, [field]: value }));
-    setErrors((current) => ({ ...current, [field]: "" }));
-  };
+  const emailRef = useRef(null)
+  const [email, setEmail] = useState("")
+  const [hasSubmitted, setHasSubmitted] = useState(false)
+  const emailError = hasSubmitted && !emailPattern.test(email.trim())
+    ? email.trim() ? "Email chưa đúng định dạng" : "Vui lòng nhập email" : ""
 
   const handleSubmit = () => {
-    const nextErrors: Record<keyof typeof INITIAL_FORM, string> = {
-      ...INITIAL_ERRORS,
-    };
-
-    if (!form.email.trim()) nextErrors.email = "Vui lòng nhập email";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
-      nextErrors.email = "Email không hợp lệ";
-
-    setErrors(nextErrors);
-
-    if (Object.values(nextErrors).some((error) => error)) {
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    // TODO: gọi API forget-password (phase 2) với body { email }
-    setIsSubmitting(false);
-    router.push({
-      pathname: "/otp",
-      params: { email: form.email.trim(), flow: "reset" },
-    });
-  };
+    setHasSubmitted(true)
+    Keyboard.dismiss()
+  }
 
   return (
-    <AuthBackground>
-      <SafeAreaView className="flex-1" edges={["top"]}>
-        <KeyboardAvoidingView
+    <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
+      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <ScrollView
           className="flex-1"
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          contentContainerClassName="flex-grow"
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          <View className="flex-1">
-            <View className="px-5 pt-4">
-              <BrandLogo />
+          <View className="grow-[0.35] justify-center overflow-hidden bg-hero px-6 pb-5 pt-4">
+            <View className="absolute -left-20 -top-28 h-64 w-64 rounded-full bg-hero-accent" />
+            <View className="absolute right-[-30px] top-10 h-24 w-24 rounded-full bg-hero-highlight opacity-70" />
 
-              <View className="mt-3 flex-row items-start justify-between">
-                <View className="flex-1 gap-2 pr-3 pt-3">
-                  <UIText className="text-5xl font-extrabold leading-[54px] text-text-strong">
-                    Quên mật khẩu
-                  </UIText>
-
-                  <UIText className="text-xl text-text-secondary">
-                    Nhập email của bạn, chúng tôi sẽ gửi mã xác thực để bạn đặt
-                    lại mật khẩu trong vài phút.
-                  </UIText>
-                </View>
-
-                <AuthIllustration size={150} />
+            <View className="flex-row items-center">
+              <View className="h-12 w-12 items-center justify-center rounded-2xl bg-primary">
+                <Utensils size={29} strokeWidth={2.6} color="#FFFFFF" />
               </View>
+              <Text className="ml-3 text-[21px] font-bold text-heading">
+                Food<Text className="text-primary">ie</Text>
+              </Text>
             </View>
 
-            {/* form */}
-            <View className="flex-1 rounded-t-3xl bg-white px-5 pt-6">
-              <ScrollView
-                className="flex-1"
-                contentContainerClassName="flex-grow pb-12"
-                keyboardShouldPersistTaps="handled"
-                showsVerticalScrollIndicator={false}
-              >
-                <View className="h-16 flex-row items-center rounded-2xl bg-background-surface-tinted px-4">
-                  <Icon as={Mail} size={22} color="#6C6C6E" />
-
-                  <Input
-                    className="h-full flex-1 border-0 bg-transparent px-3 py-0 text-lg text-text-primary shadow-none rounded-none"
-                    placeholder="Nhập email của bạn"
-                    placeholderTextColor="#A0A0A0"
-                    value={form.email}
-                    onChangeText={(value) => updateField("email", value)}
-                    keyboardType="email-address"
-                    textContentType="emailAddress"
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                  />
-                </View>
-
-                <View className="h-5 justify-center">
-                  {errors.email ? (
-                    <FieldError className="text-caption leading-4">
-                      {errors.email}
-                    </FieldError>
-                  ) : null}
-                </View>
-
-                <View className="flex-1 justify-end">
-                  <Button
-                    variant="default"
-                    size="lg"
-                    className="mb-4 h-16 rounded-2xl bg-brand-primary"
-                    disabled={isSubmitting}
-                    onPress={handleSubmit}
-                  >
-                    <UIText className="text-xl font-bold text-white">
-                      {isSubmitting ? "Đang gửi..." : "Gửi mã xác thực"}
-                    </UIText>
-                  </Button>
-
-                  <Button
-                    variant="ghost"
-                    size="default"
-                    className="h-10 self-center px-0"
-                    onPress={() => router.replace("/login")}
-                  >
-                    <UIText className="text-base font-semibold text-text-link">
-                      Quay lại đăng nhập
-                    </UIText>
-                  </Button>
-                </View>
-              </ScrollView>
+            <View className="mt-3 flex-row items-center gap-2">
+              <View className="flex-1">
+                <Text accessibilityRole="header" className="text-[28px] font-bold leading-9 text-heading">
+                  Quên mật khẩu?
+                </Text>
+                <Text className="mt-2 text-sm leading-5 text-muted-foreground">
+                  Nhập email đã đăng ký để nhận mã đặt lại mật khẩu.
+                </Text>
+              </View>
+              <View className="aspect-square w-[45%]"><HeroIllustration /></View>
             </View>
           </View>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
-    </AuthBackground>
-  );
+
+          <View className="-mt-1 grow-[0.65] rounded-t-[34px] bg-surface px-6 pb-4 pt-5">
+            <FormField
+              ref={emailRef}
+              label="Email"
+              icon={Mail}
+              placeholder="Nhập email của bạn"
+              value={email}
+              error={emailError}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+
+            <View className="mt-auto pt-4">
+              <Pressable
+                accessibilityRole="button"
+                className="h-14 items-center justify-center rounded-full bg-primary active:bg-primary-hover"
+                onPress={handleSubmit}
+              >
+                <Text className="text-base font-bold text-surface">Gửi mã xác thực</Text>
+              </Pressable>
+
+              <Pressable
+                accessibilityRole="button"
+                className="mt-2 h-14 items-center justify-center rounded-full border border-border bg-surface active:bg-surface-hover"
+                onPress={() => router.replace("/(auth)/login")}
+              >
+                <Text className="text-base font-semibold text-foreground">Về đăng nhập</Text>
+              </Pressable>
+            </View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  )
 }
