@@ -31,6 +31,9 @@ Thumbs.db
 .idea/
 .agents/
 skills-lock.json
+.claude
+agent
+docs
 
 # AI agent config (local only)
 CLAUDE.md

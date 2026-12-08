@@ -1,226 +1,122 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  View,
-  type TextInputInstance,
-} from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
-import { SafeAreaView } from "react-native-safe-area-context";
-import AuthIllustration from "@/components/common/AuthIllustration";
-import AuthBackground from "@/components/common/AuthBackground";
-import BrandLogo from "@/components/common/BrandLogo";
-import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/common/Field";
-import { Text as UIText } from "@/components/ui/text";
-
-// BE contract:
-//   POST /auth/verify-otp  { email, otp }
-//   POST /auth/resend-otp  { email }
-// OTP gồm 6 chữ số, hạn 5 phút, tối đa 5 lần nhập sai.
-
-const OTP_LENGTH = 6;
+import { useRef, useState } from "react"
+import { useLocalSearchParams, useRouter } from "expo-router"
+import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native"
+import { SafeAreaView } from "react-native-safe-area-context"
+import { Utensils } from "lucide-react-native"
+import HeroIllustration from "../../features/auth/components/hero-illustration"
 
 export default function OtpScreen() {
-  const { email, flow } = useLocalSearchParams<{
-    email?: string;
-    flow?: string;
-  }>();
-  const [otp, setOtp] = useState("");
-  const [error, setError] = useState("");
-  const [secondsLeft, setSecondsLeft] = useState(0);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const inputRef = useRef<TextInputInstance>(null);
-
-  useEffect(() => {
-    if (secondsLeft <= 0) {
-      return;
-    }
-
-    const timer = setTimeout(
-      () => setSecondsLeft((current) => current - 1),
-      1000,
-    );
-    return () => clearTimeout(timer);
-  }, [secondsLeft]);
-
-  useEffect(() => {
-    const timer = setTimeout(() => inputRef.current?.focus(), 300);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const activeIndex = Math.min(otp.length, OTP_LENGTH - 1);
-
-  const handleOtpChange = (value: string) => {
-    setOtp(value.replace(/\D/g, "").slice(0, OTP_LENGTH));
-    setError("");
-  };
+  const router = useRouter()
+  const params = useLocalSearchParams()
+  const email = typeof params.email === "string" ? params.email.trim() : ""
+  const inputRef = useRef(null)
+  const [otp, setOtp] = useState("")
+  const [isFocused, setIsFocused] = useState(false)
+  const [hasSubmitted, setHasSubmitted] = useState(false)
+  const error = hasSubmitted && otp.length !== 6 ? "Vui lòng nhập đủ 6 chữ số" : ""
 
   const handleVerify = () => {
-    if (!otp) {
-      setError("Vui lòng nhập mã xác thực");
-      return;
-    }
-
-    if (otp.length !== OTP_LENGTH) {
-      setError("Mã xác thực gồm 6 chữ số");
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    // TODO: gọi API verify-otp (phase 2) với body { email, otp }
-    setIsSubmitting(false);
-
-    if (flow === "reset") {
-      router.push({ pathname: "/reset-password", params: { email } });
-      return;
-    }
-
-    router.replace("/login");
-  };
-
-  const handleResend = () => {
-    if (secondsLeft > 0) {
-      return;
-    }
-
-    setSecondsLeft(60);
-    setOtp("");
-    setError("");
-
-    // TODO: gọi API resend-otp (phase 2) với body { email }
-  };
-
-  const digits = otp.padEnd(OTP_LENGTH, " ").split("");
-
-  let resendLabel = "Gửi lại";
-  if (secondsLeft > 0) {
-    resendLabel = `Gửi lại (${secondsLeft}s)`;
+    setHasSubmitted(true)
+    Keyboard.dismiss()
   }
 
   return (
-    <AuthBackground>
-      <SafeAreaView className="flex-1" edges={["top"]}>
-        <KeyboardAvoidingView
+    <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
+      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <ScrollView
           className="flex-1"
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          contentContainerClassName="flex-grow"
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          <View className="flex-1">
-            <View className="px-5 pt-4">
-              <BrandLogo />
+          <View className="overflow-hidden bg-hero px-6 pb-5 pt-4">
+            <View className="absolute -left-20 -top-28 h-64 w-64 rounded-full bg-hero-accent" />
+            <View className="absolute right-[-30px] top-10 h-24 w-24 rounded-full bg-hero-highlight opacity-70" />
 
-              <View className="mt-3 flex-row items-start justify-between">
-                <View className="flex-1 gap-2 pr-3 pt-3">
-                  <UIText className="text-5xl font-extrabold leading-[54px] text-text-strong">
-                    Xác nhận OTP
-                  </UIText>
-
-                  <UIText className="text-xl text-text-secondary">
-                    {`Mã xác thực gồm 6 chữ số, chúng tôi vừa gửi về ${email}.`}
-                  </UIText>
-                </View>
-
-                <AuthIllustration size={150} />
-              </View>
+            <View className="flex-row items-center">
+              <View className="h-12 w-12 items-center justify-center rounded-2xl bg-primary"><Utensils size={29} strokeWidth={2.6} color="#FFFFFF" /></View>
+              <Text className="ml-3 text-[21px] font-bold text-heading">Food<Text className="text-primary">ie</Text></Text>
             </View>
-
-            {/* form */}
-            <View className="flex-1 rounded-t-3xl bg-white px-5 pt-6">
-              <ScrollView
-                className="flex-1"
-                contentContainerClassName="pb-12"
-                keyboardShouldPersistTaps="handled"
-                showsVerticalScrollIndicator={false}
-              >
-                <View className="relative mb-2">
-                  <Pressable
-                    className="flex-row justify-between gap-2"
-                    onPress={() => inputRef.current?.focus()}
-                  >
-                    {digits.map((digit, index) => (
-                      <View
-                        key={index}
-                        className={`h-16 flex-1 items-center justify-center rounded-2xl border-2 ${index === activeIndex
-                            ? "border-brand-primary bg-brand-primary-soft"
-                            : "border-transparent bg-background-surface-tinted"
-                          }`}
-                      >
-                        <UIText className="text-2xl font-bold text-text-strong">
-                          {digit.trim() ? digit : " "}
-                        </UIText>
-                      </View>
-                    ))}
-                  </Pressable>
-
-                  <TextInput
-                    ref={inputRef}
-                    className="absolute inset-0 opacity-0"
-                    value={otp}
-                    onChangeText={handleOtpChange}
-                    keyboardType="number-pad"
-                    textContentType="oneTimeCode"
-                    maxLength={OTP_LENGTH}
-                    autoFocus
-                  />
-                </View>
-
-                <View className="h-6 justify-center">
-                  {error ? (
-                    <FieldError className="text-caption leading-4">
-                      {error}
-                    </FieldError>
-                  ) : null}
-                </View>
-
-                <Button
-                  variant="default"
-                  size="lg"
-                  className="mb-4 mt-2 h-16 rounded-2xl bg-brand-primary"
-                  disabled={isSubmitting}
-                  onPress={handleVerify}
-                >
-                  <UIText className="text-xl font-bold text-white">
-                    {isSubmitting ? "Đang xác nhận..." : "Xác nhận"}
-                  </UIText>
-                </Button>
-
-                <View className="flex-row items-center justify-center gap-2">
-                  <UIText className="text-base text-text-muted">
-                    Không nhận được mã?
-                  </UIText>
-
-                  <Button
-                    variant="ghost"
-                    size="default"
-                    className="h-9 px-1"
-                    disabled={secondsLeft > 0}
-                    onPress={handleResend}
-                  >
-                    <UIText className="text-base font-bold text-brand-primary">
-                      {resendLabel}
-                    </UIText>
-                  </Button>
-                </View>
-
-                <Button
-                  variant="ghost"
-                  size="default"
-                  className="mt-2 h-10 self-center px-0"
-                  onPress={() => router.replace("/login")}
-                >
-                  <UIText className="text-base font-semibold text-text-link">
-                    Đổi tài khoản khác
-                  </UIText>
-                </Button>
-              </ScrollView>
+            <View className="mt-3 flex-row items-center gap-2">
+              <View className="flex-1">
+                <Text accessibilityRole="header" className="text-[28px] font-bold leading-9 text-heading">
+                  Xác thực email
+                </Text>
+                <Text className="mt-2 text-sm leading-5 text-muted-foreground">
+                  Nhập mã gồm 6 chữ số trong email để hoàn tất đăng ký.
+                </Text>
+              </View>
+              <View className="aspect-square w-[45%]"><HeroIllustration /></View>
             </View>
           </View>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
-    </AuthBackground>
-  );
+
+          <View className="-mt-1 flex-grow rounded-t-[34px] bg-surface px-6 pb-4 pt-6">
+            <Text className="text-sm leading-5 text-muted-foreground">Email cần xác thực</Text>
+            <Text selectable className="mt-1 text-base font-semibold text-heading">{email}</Text>
+            <Text className="mt-3 text-sm leading-5 text-muted-foreground">Mã OTP có hiệu lực trong 5 phút kể từ lúc được tạo.</Text>
+
+            <Text className="mb-2 mt-6 text-base font-semibold text-foreground">Mã xác thực</Text>
+            <View className="relative h-14">
+              <View
+                pointerEvents="none"
+                accessible={false}
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                className="h-full flex-row gap-2"
+              >
+                {Array.from({ length: 6 }, (_, index) => (
+                  <View
+                    key={index}
+                    className={`h-full min-w-0 flex-1 items-center justify-center rounded-2xl border bg-input ${error ? "border-destructive" : isFocused && index === Math.min(otp.length, 5) ? "border-primary" : "border-border"}`}
+                  >
+                    <Text className="text-2xl font-semibold text-foreground">{otp[index] || ""}</Text>
+                  </View>
+                ))}
+              </View>
+
+              <TextInput
+                ref={inputRef}
+                value={otp}
+                onChangeText={(value) => { setOtp(value.replace(/\D/g, "").slice(0, 6)) }}
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                accessibilityLabel="Mã xác thực gồm 6 chữ số"
+                accessibilityHint={error || "Nhập hoặc dán mã OTP từ email"}
+                aria-invalid={Boolean(error)}
+                keyboardType="number-pad"
+                autoComplete="one-time-code"
+                textContentType="oneTimeCode"
+                caretHidden
+                selection={{ start: otp.length, end: otp.length }}
+                className="absolute inset-0 h-full w-full text-transparent"
+              />
+            </View>
+
+            <View className=" flex-row flex-wrap items-center justify-center">
+              <Text className="text-sm text-muted-foreground">Chưa nhận được mã? </Text>
+              <Pressable
+                accessibilityRole="button"
+                className="min-h-11 justify-center px-1"
+                onPress={() => { Keyboard.dismiss() }}
+              >
+                <Text className="text-sm font-semibold text-link">Gửi lại mã</Text>
+              </Pressable>
+            </View>
+
+            <Pressable accessibilityRole="button" className="mt-auto h-14 items-center justify-center rounded-full bg-primary active:bg-primary-hover" onPress={handleVerify}>
+              <Text className="text-base font-bold text-surface">Xác thực</Text>
+            </Pressable>
+
+            <Pressable
+              accessibilityRole="button"
+              className="mt-3 h-14 items-center justify-center rounded-full border border-border bg-surface active:bg-surface-hover"
+              onPress={() => router.replace("/(auth)/login")}
+            >
+              <Text className="text-base font-semibold text-foreground">Về đăng nhập</Text>
+            </Pressable>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  )
 }

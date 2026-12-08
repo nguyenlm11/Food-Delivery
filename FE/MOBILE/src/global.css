@@ -1,92 +1,45 @@
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/preflight.css" layer(base);
-@import "tailwindcss/utilities.css";
-@import "nativewind/theme";
+@import "tailwindcss";
 
-@theme {
-    /* React Native Reusables design tokens */
-    --color-background: #FFFFFF;
-    --color-foreground: #0D1116;
-    --color-card: #FFFFFF;
-    --color-card-foreground: #0D1116;
-    --color-popover: #FFFFFF;
-    --color-popover-foreground: #0D1116;
-    --color-primary: #FF6B15;
-    --color-primary-foreground: #FFFFFF;
-    --color-secondary: #F5F6F7;
-    --color-secondary-foreground: #2B2D31;
-    --color-muted: #EFF2F4;
-    --color-muted-foreground: #4A525B;
-    --color-accent: #FFF1E6;
-    --color-accent-foreground: #C24E08;
-    --color-destructive: #A81C22;
-    --color-border: #E4E7EC;
-    --color-input: #F1F1F1;
-    --color-ring: #FF6B15;
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-disabled: var(--primary-disabled);
+  --color-foreground: var(--foreground);
+  --color-heading: var(--heading);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-placeholder: var(--placeholder);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-hero: var(--hero);
+  --color-hero-accent: var(--hero-accent);
+  --color-hero-highlight: var(--hero-highlight);
+  --color-muted: var(--muted);
+  --color-input: var(--input);
+  --color-link: var(--link);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-surface-hover: var(--surface-hover);
+}
 
-    --color-brand-primary: #FF6B15;
-    --color-brand-primary-hover: #F05E0B;
-    --color-brand-primary-soft: #FFF1E6;
-    --color-brand-primary-strong: #C24E08;
-    --color-brand-canvas: #FFF4EC;
-
-    --color-food-primary: #8A5A12;
-    --color-food-soft: #F7EAD4;
-    --color-food-strong: #6B4506;
-
-    --color-background-base: #FFFFFF;
-    --color-background-surface: #F9FAFB;
-    --color-background-surface-tinted: #EFF2F4;
-    --color-background-surface-hover: #E2E7EA;
-
-    --color-text-primary: #2B2D31;
-    --color-text-secondary: #4B4D52;
-    --color-text-strong: #000000;
-    --color-text-muted: #96989C;
-    --color-text-label: #6C6C6E;
-    --color-text-link: #5A6480;
-
-    --color-border-default: #D3D9DE;
-    --color-border-strong: #B4BCC4;
-    --color-border-subtle: #F1F1F1;
-    --color-border-faint: #F7F7F7;
-
-    --color-icon-muted: #8E9298;
-
-    --color-status-success: #0F5636;
-    --color-status-warning: #6B4000;
-    --color-status-error: #93161D;
-    --color-status-info: #1C5349;
-
-    --color-badge-neutral-bg: #5E6874;
-    --color-badge-brand-bg: #FF6B15;
-    --color-badge-success-bg: #0F5636;
-    --color-badge-warning-bg: #6B4000;
-    --color-badge-error-bg: #A81C22;
-    --color-badge-info-bg: #1D4E89;
-    --color-badge-food-bg: #8A5A12;
-
-    --spacing-xs: 4px;
-    --spacing-sm: 8px;
-    --spacing-md: 16px;
-    --spacing-lg: 24px;
-    --spacing-xl: 32px;
-    --spacing-2xl: 48px;
-
-    --radius-sm: 6px;
-    --radius-md: 10px;
-    --radius-lg: 16px;
-    --radius-pill: 999px;
-    --radius-xl: 12px;
-
-    --text-title: 22px;
-    --text-title--line-height: 28px;
-    --text-hero: 32px;
-    --text-hero--line-height: 38px;
-    --text-subtitle: 17px;
-    --text-subtitle--line-height: 24px;
-    --text-body: 14px;
-    --text-body--line-height: 20px;
-    --text-caption: 12px;
-    --text-caption--line-height: 16px;
+:root {
+  --background: #FFF7ED;
+  --surface: #FFFFFF;
+  --primary: #F97316;
+  --primary-hover: #E9650D;
+  --primary-disabled: #F6CFAF;
+  --foreground: #2D211D;
+  --heading: #38231B;
+  --muted-foreground: #756A66;
+  --placeholder: #B8B0AD;
+  --border: #DED8D4;
+  --destructive: #D64545;
+  --hero: #FFF1D8;
+  --hero-accent: #FFE1B7;
+  --hero-highlight: #FFF9EF;
+  --muted: #F8F4F1;
+  --input: #FFFEFD;
+  --link: #E66D12;
+  --subtle-foreground: #8B817C;
+  --surface-hover: #FFF8F1;
 }

@@ -1,24 +1,6 @@
-import "@/global.css"
-import "react-native-gesture-handler"
-
-import { Stack } from "expo-router"
-import { GestureHandlerRootView } from "react-native-gesture-handler"
-import { SafeAreaProvider } from "react-native-safe-area-context"
-
-import { AuthProvider } from "@/contexts/AuthContext"
-
-export const unstable_settings = {
-    anchor: "index",
-}
+import "../global.css";
+import { Stack } from "expo-router";
 
 export default function RootLayout() {
-    return (
-        <GestureHandlerRootView style={{ flex: 1 }}>
-            <SafeAreaProvider>
-                <AuthProvider>
-                    <Stack screenOptions={{ headerShown: false }} />
-                </AuthProvider>
-            </SafeAreaProvider>
-        </GestureHandlerRootView>
-    )
+  return <Stack screenOptions={{ headerShown: false }} />;
 }
