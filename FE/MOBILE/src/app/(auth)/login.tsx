@@ -1,152 +1,133 @@
+
 import { useRef, useState } from "react"
-import { router } from "expo-router"
 import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native"
+import { router } from "expo-router"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { Eye, EyeOff, LockKeyhole, Mail, Utensils } from "lucide-react-native"
 import GoogleIcon from "../../features/auth/components/google-icon"
-import HeroIllustration from "../../features/auth/components/hero-illustration"
-import FormField from "../../shared/components/form-field"
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default function LoginScreen() {
-  const emailRef = useRef(null)
-  const passwordRef = useRef(null)
+  const emailRef = useRef<any>(null)
+  const passwordRef = useRef<any>(null)
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [hasSubmitted, setHasSubmitted] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
 
-  const emailError = hasSubmitted && !emailPattern.test(email.trim())
-    ? email.trim() ? "Email chưa đúng định dạng" : "Vui lòng nhập email" : ""
-  const passwordError = hasSubmitted && password.length < 6
-    ? password ? "Mật khẩu cần ít nhất 6 ký tự" : "Vui lòng nhập mật khẩu" : ""
+  const emailError = hasSubmitted
+    ? !email.trim()
+      ? "Vui lòng nhập email"
+      : !emailPattern.test(email.trim())
+        ? "Email chưa đúng định dạng"
+        : ""
+    : ""
+
+  const passwordError = hasSubmitted
+    ? !password
+      ? "Vui lòng nhập mật khẩu"
+      : password.length < 6
+        ? "Mật khẩu cần ít nhất 6 ký tự"
+        : ""
+    : ""
 
   const handleSubmit = () => {
     setHasSubmitted(true)
     Keyboard.dismiss()
+    router.replace("/(customer)/home")
   }
 
-
   return (
-    <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
+    <SafeAreaView className="flex-1 bg-primary" edges={["top", "bottom"]}>
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
         <ScrollView
           className="flex-1"
-          contentContainerClassName="flex-grow"
+          contentContainerStyle={{ flexGrow: 1 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View className="flex-grow">
-            <View className="grow-[0.35] justify-center overflow-hidden bg-hero px-6 pb-5 pt-4">
-              <View className="absolute -left-20 -top-28 h-64 w-64 rounded-full bg-hero-accent" />
-              <View className="absolute right-[-30px] top-10 h-24 w-24 rounded-full bg-hero-highlight opacity-70" />
-
-              <View className="flex-row items-center">
-                <View className="h-12 w-12 items-center justify-center rounded-2xl bg-primary">
-                  <Utensils size={29} strokeWidth={2.6} color="#FFFFFF" />
-                </View>
-                <Text className="ml-3 text-[21px] font-bold text-heading">
-                  Food<Text className="text-primary">ie</Text>
-                </Text>
+          <View className="flex-1">
+            <View className="items-center justify-center px-6" style={{ flexGrow: 0.85, minHeight: 190 }}>
+              <View className="mb-3 h-[62px] w-[62px] items-center justify-center rounded-[22px] bg-white/15">
+                <Utensils size={34} color="#FFFFFF" strokeWidth={2} />
               </View>
 
-              <View className="mt-3 flex-row items-center gap-2">
-                <View className="z-10 flex-1">
-                  <Text accessibilityRole="header" className="text-[28px] font-bold leading-9 text-heading">
-                    Chào mừng trở lại!
-                  </Text>
-                  <Text className="mt-2 text-sm leading-5 text-muted-foreground">
-                    Đăng nhập để tiếp tục khám phá món ngon.
-                  </Text>
-                </View>
-                <View className="aspect-square w-[45%]"><HeroIllustration /></View>
-              </View>
+              <Text className="text-[36px] font-extrabold tracking-tight text-white">Foodie</Text>
+              <Text className="mt-1 text-xs font-semibold tracking-[2.5px] text-white/85">GOOD FOOD, GOOD MOOD</Text>
+              <Text className="mt-4 text-center text-[15px] font-medium text-white">Chào mừng bạn trở lại!</Text>
             </View>
 
-            <View className="-mt-1 grow-[0.65] rounded-t-[34px] bg-surface px-6 pb-4 pt-5">
-              <View className="gap-1">
-                <FormField
-                  ref={emailRef}
-                  label="Email"
-                  icon={Mail}
-                  error={emailError}
-                  autoCapitalize="none"
-                  keyboardType="email-address"
-                  autoCorrect={false}
-                  onChangeText={setEmail}
-                  placeholder="Nhập email của bạn"
-                  value={email}
-                />
+            <View className="rounded-t-[34px] bg-surface px-6 pb-5 pt-7" style={{ flexGrow: 1.65, minHeight: 510 }}>
+              <View className="flex-1">
+                <View>
+                  <Text className="text-[25px] font-extrabold text-heading">Đăng nhập</Text>
+                  <Text className="mt-1 text-sm leading-5 text-muted-foreground">Nhập thông tin để tiếp tục khám phá món ngon.</Text>
+                </View>
 
-                <FormField
-                  ref={passwordRef}
-                  label="Mật khẩu"
-                  icon={LockKeyhole}
-                  error={passwordError}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  onChangeText={setPassword}
-                  placeholder="Nhập mật khẩu"
-                  secureTextEntry={!showPassword}
-                  value={password}
-                  trailing={
-                    <Pressable
-                      accessibilityLabel={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-                      accessibilityRole="button"
-                      className="h-11 w-11 items-center justify-center"
-                      onPress={() => setShowPassword((value) => !value)}
-                    >
-                      {showPassword ? <EyeOff size={21} /> : <Eye size={21} />}
+                <View className="mt-7">
+                  <Text className="mb-2.5 text-sm font-semibold text-foreground">Địa chỉ Email</Text>
+
+                  <Pressable onPress={() => emailRef.current?.focus()} className={`h-[56px] flex-row items-center rounded-full border px-4 ${emailError ? "border-destructive" : "border-border"}`}>
+                    <Mail size={19} color="#9CA3AF" />
+                    <TextInput ref={emailRef} className="ml-3 flex-1 text-sm text-foreground" placeholder="Nhập địa chỉ email" placeholderTextColor="#A1A1AA" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} returnKeyType="next" onSubmitEditing={() => passwordRef.current?.focus()} />
+                  </Pressable>
+
+                  <Text className="ml-4 mt-1.5 min-h-4 text-xs text-destructive">{emailError}</Text>
+                </View>
+
+                <View className="mt-3">
+                  <Text className="mb-2.5 text-sm font-semibold text-foreground">Mật khẩu</Text>
+
+                  <Pressable onPress={() => passwordRef.current?.focus()} className={`h-[56px] flex-row items-center rounded-full border px-4 ${passwordError ? "border-destructive" : "border-border"}`}>
+                    <LockKeyhole size={19} color="#9CA3AF" />
+                    <TextInput ref={passwordRef} className="ml-3 flex-1 text-sm text-foreground" placeholder="Nhập mật khẩu" placeholderTextColor="#A1A1AA" value={password} onChangeText={setPassword} secureTextEntry={!showPassword} autoCapitalize="none" autoCorrect={false} returnKeyType="done" onSubmitEditing={handleSubmit} />
+
+                    <Pressable hitSlop={10} accessibilityRole="button" accessibilityLabel={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"} onPress={() => setShowPassword((value) => !value)}>
+                      {showPassword ? <EyeOff size={19} color="#9CA3AF" /> : <Eye size={19} color="#9CA3AF" />}
                     </Pressable>
-                  }
-                />
-              </View>
+                  </Pressable>
 
-              <Pressable
-                accessibilityRole="button"
-                className="mt-1 min-h-11 ml-auto items-end justify-center"
-                onPress={() => router.push("/(auth)/forgot-password")}
-              >
-                <Text className="text-sm font-semibold text-link">Quên mật khẩu?</Text>
-              </Pressable>
+                  <Text className="ml-4 mt-1.5 min-h-4 text-xs text-destructive">{passwordError}</Text>
+                </View>
 
-              <Pressable
-                accessibilityLabel="Đăng nhập"
-                accessibilityRole="button"
-                className="mt-1 h-14 items-center justify-center rounded-full bg-primary active:bg-primary-hover"
-                onPress={handleSubmit}
-              >
-                <Text className="text-base font-bold text-surface">Đăng nhập</Text>
-              </Pressable>
-
-              <View className="mb-4 mt-4 flex-row items-center">
-                <View className="h-px flex-1 bg-border" />
-                <Text className="mx-4 text-sm font-medium text-subtle-foreground">HOẶC</Text>
-                <View className="h-px flex-1 bg-border" />
-              </View>
-
-              <Pressable
-                accessibilityLabel="Tiếp tục với Google"
-                accessibilityRole="button"
-                className="h-14 flex-row items-center justify-center rounded-full border border-border bg-surface active:bg-surface-hover"
-              >
-                <GoogleIcon />
-                <Text className="ml-3 text-base font-semibold text-foreground">Tiếp tục với Google</Text>
-              </Pressable>
-
-              <View className="mt-2 flex-row flex-wrap items-center justify-center">
-                <Text className="text-base text-muted-foreground">Chưa có tài khoản? </Text>
-                <Pressable
-                  accessibilityRole="button"
-                  className="min-h-11 justify-center"
-                  onPress={() => router.replace("/(auth)/register")}
-                >
-                  <Text className="text-base font-semibold text-link">Đăng ký</Text>
+                <Pressable accessibilityRole="button" className="mt-1 ml-auto min-h-10 items-end justify-center" onPress={() => router.push("/(auth)/forgot-password")}>
+                  <Text className="text-sm font-semibold text-primary">Quên mật khẩu?</Text>
                 </Pressable>
+
+                <Pressable accessibilityRole="button" accessibilityLabel="Đăng nhập" className="mt-4 h-[56px] items-center justify-center rounded-full bg-primary active:opacity-80" onPress={handleSubmit}>
+                  <Text className="text-base font-bold text-white">Đăng nhập</Text>
+                </Pressable>
+
+                <View className="my-6 flex-row items-center">
+                  <View className="h-px flex-1 bg-border" />
+                  <Text className="mx-4 text-xs font-medium text-muted-foreground">HOẶC ĐĂNG NHẬP VỚI</Text>
+                  <View className="h-px flex-1 bg-border" />
+                </View>
+
+                <View className="flex-row items-center justify-center gap-6">
+                  <Pressable accessibilityRole="button" accessibilityLabel="Tiếp tục với Facebook" className="h-12 w-12 items-center justify-center rounded-full border border-border bg-surface">
+                    <Text className="text-[27px] font-extrabold text-[#1877F2]">f</Text>
+                  </Pressable>
+
+                  <Pressable accessibilityRole="button" accessibilityLabel="Tiếp tục với Google" className="h-12 w-12 items-center justify-center rounded-full border border-border bg-surface">
+                    <GoogleIcon />
+                  </Pressable>
+
+                  <Pressable accessibilityRole="button" accessibilityLabel="Tiếp tục với X" className="h-12 w-12 items-center justify-center rounded-full border border-border bg-surface">
+                    <Text className="text-xl font-bold text-foreground">𝕏</Text>
+                  </Pressable>
+                </View>
+
+                <View className="mt-auto flex-row flex-wrap items-center justify-center pt-7">
+                  <Text className="text-sm text-muted-foreground">Chưa có tài khoản?</Text>
+                  <Pressable accessibilityRole="button" className="ml-1 min-h-11 justify-center" onPress={() => router.replace("/(auth)/register")}>
+                    <Text className="text-sm font-bold text-primary">Đăng ký ngay</Text>
+                  </Pressable>
+                </View>
               </View>
             </View>
           </View>

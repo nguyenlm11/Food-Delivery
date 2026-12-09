@@ -1,5 +1,7 @@
 import { useRef, useState } from "react"
-import { FlatList, NativeScrollEvent, NativeSyntheticEvent, Pressable, Text, View, useWindowDimensions } from "react-native"
+import { FlatList, NativeScrollEvent, NativeSyntheticEvent, Pressable, View, useWindowDimensions } from "react-native"
+import { Text } from "../shared/ui/text"
+import { Button } from "../shared/ui/button"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { StatusBar } from "expo-status-bar"
 import { useRouter } from "expo-router"
@@ -485,7 +487,7 @@ export default function OnboardingScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-[#FFFDF9]" edges={["top", "bottom"]}>
+    <SafeAreaView className="flex-1" edges={["top", "bottom"]}>
       <StatusBar style="dark" />
       <View className="flex-1">
         <View className="items-end px-6 pt-2">
@@ -530,8 +532,7 @@ export default function OnboardingScreen() {
             ))}
           </View>
 
-          <Pressable
-            accessibilityRole="button"
+          <Button
             accessibilityLabel={activeIndex === slides.length - 1 ? "Bắt đầu sử dụng" : "Tiếp tục"}
             className="h-14 items-center justify-center rounded-full bg-[#F47C19] active:bg-[#E56C0D]"
             onPress={() => {
@@ -543,7 +544,7 @@ export default function OnboardingScreen() {
             }}
           >
             <Text className="text-base font-semibold text-white">{activeIndex === slides.length - 1 ? "Bắt đầu" : "Tiếp tục"}</Text>
-          </Pressable>
+          </Button>
         </View>
       </View>
     </SafeAreaView>
