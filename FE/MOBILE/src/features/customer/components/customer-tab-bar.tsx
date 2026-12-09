@@ -1,11 +1,9 @@
-
-import { type ComponentProps } from "react"
+import { type ComponentProps, useEffect, useState } from "react"
 import { Pressable, Text, View } from "react-native"
 import { Tabs } from "expo-router"
 import { Heart, Home, Receipt, Ticket, UserRound, type LucideIcon } from "lucide-react-native"
 import { useCssElement } from "nativewind"
-import Svg, { Path } from "react-native-svg"
-import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated"
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated"
 import { useCustomerTabVisibility } from "./customer-tab-visibility"
 
 type TabBarProps = Parameters<
@@ -29,13 +27,23 @@ export default function CustomerTabBar({
   const bottomInset = Math.max(insets.bottom, 0)
   const hidden = useCustomerTabVisibility()
 
-  const animatedStyle = useAnimatedStyle(() => ({
+  const [barWidth, setBarWidth] = useState(0)
+  const tabWidth = barWidth > 0 ? (barWidth - 8 * 2) / tabs.length : 0
+
+  const activeIndex = useSharedValue(state.index)
+
+  useEffect(() => {
+    activeIndex.value = withTiming(state.index, { duration: 260 })
+  }, [state.index, activeIndex])
+
+  const indicatorStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: activeIndex.value * tabWidth }],
+  }))
+
+  const barStyle = useAnimatedStyle(() => ({
     transform: [
       {
-        translateY: withTiming(
-          hidden.get() ? 112 + bottomInset : 0,
-          { duration: 250 }
-        ),
+        translateY: withTiming(hidden.get() ? 112 + bottomInset : 0, { duration: 250 }),
       },
     ],
   }))
@@ -64,141 +72,67 @@ export default function CustomerTabBar({
   return (
     <Animated.View
       pointerEvents="box-none"
-      style={[
-        {
-          position: "absolute",
-          left: 0,
-          right: 0,
-          bottom: 0,
-        },
-        animatedStyle,
-      ]}
+      style={[{ position: "absolute", left: 0, right: 0, bottom: 0 }, barStyle]}
     >
-      <View style={{ height: 112 + bottomInset }}>
-        <View
-          pointerEvents="none"
-          className="absolute bottom-0 w-full"
-          style={{
-            height: 82 + bottomInset,
-            shadowColor: "#392719",
-            shadowOffset: { width: 0, height: -3 },
-            shadowOpacity: 0.07,
-            shadowRadius: 14,
-            elevation: 10,
-          }}
-        >
-          <Svg
-            width="100%"
-            height={82}
-            viewBox="0 0 360 82"
-            preserveAspectRatio="none"
-          >
-            <Path
-              d="
-                M 0 22
-                Q 0 4 18 4
-                H 119
-                C 143 4 143 48 180 48
-                C 217 48 217 4 241 4
-                H 342
-                Q 360 4 360 22
-                V 82
-                H 0
-                Z
-              "
-              fill="#FFFDF9"
-              stroke="#EAE3DB"
-              strokeWidth="1.2"
-            />
-          </Svg>
+      <View
+        onLayout={(event) => setBarWidth(event.nativeEvent.layout.width)}
+        className="mx-4 flex-row items-center rounded-full border border-border bg-surface p-2"
+        style={{
+          marginBottom: bottomInset + 10,
+          shadowColor: "#392719",
+          shadowOffset: { width: 0, height: 6 },
+          shadowOpacity: 0.08,
+          shadowRadius: 16,
+          elevation: 8,
+        }}
+        accessibilityRole="tablist"
+      >
+        {tabWidth > 0 ? (
+          <Animated.View
+            pointerEvents="none"
+            className="absolute left-2 top-2 h-[58px] rounded-full bg-primary"
+            style={[{ width: tabWidth }, indicatorStyle]}
+          />
+        ) : null}
 
-          {bottomInset > 0 && (
-            <View
-              className="absolute bottom-0 w-full bg-[#FFFDF9]"
-              style={{ height: bottomInset }}
-            />
-          )}
-        </View>
+        {tabs.map((tab, index) => {
+          const active = state.index === index
 
-        <View
-          className="flex-1 flex-row items-end pb-3"
-          style={{ paddingBottom: bottomInset + 12 }}
-          accessibilityRole="tablist"
-        >
-          {tabs.map((tab, index) => {
-            if (index === 2) {
-              return <View key="home-space" className="flex-1" />
-            }
+          return (
+            <Pressable
+              key={state.routes[index].key}
+              accessibilityRole="tab"
+              accessibilityLabel={tab.label}
+              accessibilityState={{ selected: active }}
+              className="h-[58px] flex-1 items-center justify-center gap-1 active:opacity-70"
+              onPress={() => handleTabPress(index)}
+              onLongPress={() => handleLongPress(index)}
+            >
+              <TabIcon icon={tab.icon} active={active} />
 
-            const active = state.index === index
-
-            return (
-              <Pressable
-                key={state.routes[index].key}
-                accessibilityRole="tab"
-                accessibilityLabel={tab.label}
-                accessibilityState={{ selected: active }}
-                className="min-w-12 flex-1 items-center justify-center gap-2 active:opacity-60"
-                onPress={() => handleTabPress(index)}
-                onLongPress={() => handleLongPress(index)}
+              <Text
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.15}
+                className={`text-[10px] ${active ? "font-bold text-white" : "font-medium text-muted-foreground"
+                  }`}
               >
-                <TabIcon icon={tab.icon} active={active} />
-
-                <Text
-                  numberOfLines={1}
-                  maxFontSizeMultiplier={1.2}
-                  className={`text-[11px] ${active
-                    ? "font-bold text-primary"
-                    : "font-medium text-muted-foreground"
-                    }`}
-                >
-                  {tab.label}
-                </Text>
-              </Pressable>
-            )
-          })}
-        </View>
-
-        <Pressable
-          accessibilityRole="tab"
-          accessibilityLabel="Trang chủ"
-          accessibilityState={{ selected: state.index === 2 }}
-          className="absolute left-1/2 top-0 h-[82px] w-[82px] -translate-x-1/2 items-center justify-center rounded-full border-[6px] border-background bg-primary active:opacity-80"
-          style={{
-            shadowColor: "#F97316",
-            shadowOffset: { width: 0, height: 7 },
-            shadowOpacity: 0.3,
-            shadowRadius: 12,
-            elevation: 12,
-          }}
-          onPress={() => handleTabPress(2)}
-          onLongPress={() => handleLongPress(2)}
-        >
-          <TabIcon icon={Home} floating />
-        </Pressable>
+                {tab.label}
+              </Text>
+            </Pressable>
+          )
+        })}
       </View>
     </Animated.View>
   )
 }
 
-function TabIcon({
-  icon,
-  active = false,
-  floating = false,
-}: {
-  icon: LucideIcon
-  active?: boolean
-  floating?: boolean
-}) {
+function TabIcon({ icon, active = false }: { icon: LucideIcon; active?: boolean }) {
   return useCssElement(
     icon,
     {
-      size: floating ? 30 : 24,
-      strokeWidth: active || floating ? 2.2 : 1.8,
-      className: active || floating
-        ? "text-primary"
-        : "text-muted-foreground",
-      color: floating ? "#FFFFFF" : undefined,
+      size: 21,
+      strokeWidth: active ? 2.2 : 1.8,
+      className: active ? "text-white" : "text-muted-foreground",
     },
     { className: "style" }
   )

@@ -495,7 +495,7 @@ export default function OnboardingScreen() {
             accessibilityRole="button"
             accessibilityLabel="Bỏ qua hướng dẫn"
             className="px-2 py-2"
-            onPress={() => goTo(slides.length - 1)}
+            onPress={() => router.replace("/(auth)/login")}
           >
             <Text className="text-sm font-medium text-[#655B58]">Bỏ qua</Text>
           </Pressable>
@@ -506,7 +506,7 @@ export default function OnboardingScreen() {
           data={slides}
           horizontal
           pagingEnabled
-          style={{ flex: 1 }}
+          className="flex-1"
           removeClippedSubviews={false}
           showsHorizontalScrollIndicator={false}
           keyExtractor={(item) => item.key}
@@ -534,7 +534,7 @@ export default function OnboardingScreen() {
 
           <Button
             accessibilityLabel={activeIndex === slides.length - 1 ? "Bắt đầu sử dụng" : "Tiếp tục"}
-            className="h-14 items-center justify-center rounded-full bg-[#F47C19] active:bg-[#E56C0D]"
+            className="h-14 items-center justify-center rounded-full bg-primary"
             onPress={() => {
               if (activeIndex < slides.length - 1) {
                 goTo(activeIndex + 1)
