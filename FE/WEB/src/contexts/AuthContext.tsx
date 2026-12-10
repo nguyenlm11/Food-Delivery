@@ -4,6 +4,7 @@ import { setAccessToken } from "@/services/core/token"
 import { connectSocket, disconnectSocket } from "@/services/core/socket"
 import { getErrorData } from "@/services/core/error"
 import type { LoginBody } from "@/types/domain/auth"
+import { unwrapApiData } from "@/types/core"
 
 interface AuthUser {
     fullname?: string
@@ -13,7 +14,7 @@ interface AuthUser {
 }
 
 interface AuthContextType {
-    user: any
+    user: AuthUser | null
     isAuthenticated: boolean
     isLoading: boolean
     isSessionInvalidated: boolean
@@ -25,7 +26,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-    const [user, setUser] = useState<any>(null)
+    const [user, setUser] = useState<AuthUser | null>(null)
     const [isLoading, setIsLoading] = useState(true)
     const [isSessionInvalidated, setIsSessionInvalidated] = useState(false)
     const isCleaningRef = useRef(false)
@@ -41,14 +42,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const loadUser = useCallback(async (accessToken: string): Promise<AuthUser> => {
         setAccessToken(accessToken)
         const response = await getMe()
-        setUser(response.data)
+        const me = unwrapApiData<AuthUser>(response)
+        setUser(me)
         connectSocket()
-        return response.data
+        return me
     }, [])
 
     const handleLogin = async (body: LoginBody): Promise<AuthUser> => {
         const response = await login(body)
-        const accessToken = response.data.accessToken
+        const accessToken = unwrapApiData<{ accessToken: string }>(response).accessToken
         return await loadUser(accessToken)
     }
 
@@ -92,7 +94,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const restoreSession = async () => {
             try {
                 const response = await refreshAccessToken()
-                const accessToken = response.data.accessToken
+                const accessToken = unwrapApiData<{ accessToken: string }>(response).accessToken
 
                 if (!accessToken) {
                     clearSession()

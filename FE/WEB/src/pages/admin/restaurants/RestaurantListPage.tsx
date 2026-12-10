@@ -10,8 +10,8 @@ import Search from "@/components/table/Search"
 import { Badge } from "@/components/ui/badge"
 import useApiList from "@/hooks/useApiList"
 import { approveRestaurant, deleteRestaurant, getAllRestaurants, rejectRestaurant } from "@/services/restaurant.service"
-import type { ActionTarget, Action } from "@/types/core"
-import type { RestaurantFilterValues } from "@/types/domain/restaurant"
+import { unwrapApiData, type ActionTarget, type Action  } from "@/types/core"
+import type { RestaurantListItem, GetRestaurantsQuery, RestaurantFilterValues } from "@/types/domain/restaurant"
 import { restaurantActionConfig } from "@/config/action"
 import { getErrorData, getLocalizedErrorMessage } from "@/services/core/error"
 import { approvalStatusConfig, restaurantStatusConfig } from "@/config/status"
@@ -24,9 +24,9 @@ function RestaurantListPage() {
     const [result, setResult] = useState({ isOpen: false, isSuccess: false, message: "" })
 
     const { items: restaurants, pagination, isLoading, query, setQuery, searchInput, setSearchInput, handleSort, handleSearch, handlePageChange, handlePageSizeChange } =
-        useApiList({
+        useApiList<RestaurantListItem, GetRestaurantsQuery>({
             fetcher: getAllRestaurants,
-            getItems: (response: any) => response.data.restaurants,
+            getItems: (response) => unwrapApiData<{ restaurants: RestaurantListItem[] }>(response).restaurants,
             socketEvents: ["restaurant:created", "restaurant:updated", "restaurant:deleted", "connect"],
             onError: (error) => {
                 setResult({
@@ -38,7 +38,7 @@ function RestaurantListPage() {
         })
 
     const handleApplyFilter = (values: RestaurantFilterValues) => {
-        setQuery((current: any) => ({
+        setQuery((current) => ({
             ...current,
             status: values.status === "all" ? undefined : values.status,
             approvalStatus: values.approvalStatus === "all" ? undefined : values.approvalStatus,
@@ -50,7 +50,7 @@ function RestaurantListPage() {
         if (key === "search") {
             setSearchInput("")
         }
-        setQuery((current: any) => ({
+        setQuery((current) => ({
             ...current,
             [key]: undefined,
             page: 1
@@ -101,7 +101,7 @@ function RestaurantListPage() {
         }
     }
 
-    const rows = restaurants.map((restaurant: any) => {
+    const rows = restaurants.map((restaurant) => {
         const restaurantStatus = restaurantStatusConfig[restaurant.status]
         const restaurantApprovalStatus = approvalStatusConfig[restaurant.approvalStatus]
         return {

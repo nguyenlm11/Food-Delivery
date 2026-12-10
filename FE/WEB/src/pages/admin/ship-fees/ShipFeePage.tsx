@@ -13,8 +13,8 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import useApiList from "@/hooks/useApiList"
 import { deleteShipFee, getAllShipFee, restoreShipFee, updateShipFeeStatus } from "@/services/ship-fee.service"
-import type { ShipFeeFilterValues } from "@/types/domain/shipfee"
-import type { ActionTarget, Action } from "@/types/core"
+import type { GetShipFeesQuery, ShipFeeFilterValues, ShipFeeItem } from "@/types/domain/shipfee"
+import { unwrapApiData, type ActionTarget, type Action  } from "@/types/core"
 import { getErrorData, getLocalizedErrorMessage } from "@/services/core/error"
 import { shipFeeStatusConfig } from "@/config/status"
 import { shipFeeActionConfig } from "@/config/action"
@@ -30,28 +30,28 @@ const RULE_TYPE_LABELS: Record<string, string> = {
     WEATHER: "Thời tiết"
 }
 
-const getMultiplierText = (item: any) => {
+const getMultiplierText = (item: ShipFeeItem) => {
     if (item.ruleType === "BASE_FEE") {
         return "—"
     }
     return `×${item.multiplier}`
 }
 
-const getBaseFeeText = (item: any) => {
+const getBaseFeeText = (item: ShipFeeItem) => {
     if (item.ruleType !== "BASE_FEE") {
         return "—"
     }
     return `${item.baseFee.toLocaleString("vi-VN")}đ`
 }
 
-const getPerKmFeeText = (item: any) => {
+const getPerKmFeeText = (item: ShipFeeItem) => {
     if (item.ruleType !== "BASE_FEE") {
         return "—"
     }
     return `${item.perKmFee.toLocaleString("vi-VN")}đ/km`
 }
 
-const getApplyText = (item: any) => {
+const getApplyText = (item: ShipFeeItem) => {
     if (item.ruleType === "PEAK_HOUR") {
         return `${item.startTime}–${item.endTime}`
     }
@@ -69,9 +69,9 @@ function ShipFeePage() {
     const [result, setResult] = useState({ isOpen: false, isSuccess: false, message: "" })
 
     const { items: shipFees, pagination, isLoading, query, setQuery, searchInput, setSearchInput, handleSort, handleSearch, handlePageChange, handlePageSizeChange } =
-        useApiList({
+        useApiList<ShipFeeItem, GetShipFeesQuery>({
             fetcher: getAllShipFee,
-            getItems: (response: any) => response.data.shipFee,
+            getItems: (response) => unwrapApiData<{ shipFee: ShipFeeItem[] }>(response).shipFee,
             socketEvents: ["shipfee:created", "shipfee:updated", "shipfee:deleted", "connect"],
             onError: (error) => {
                 setResult({
@@ -83,7 +83,7 @@ function ShipFeePage() {
         })
 
     const handleApplyFilter = (values: ShipFeeFilterValues) => {
-        setQuery((current: any) => ({
+        setQuery((current) => ({
             ...current,
             status: values.status === "all" ? undefined : values.status,
             ruleType: values.ruleType === "all" ? undefined : values.ruleType,
@@ -98,7 +98,7 @@ function ShipFeePage() {
         if (key === "specialDate") {
             setSpecialDateFilter(undefined)
         }
-        setQuery((current: any) => ({
+        setQuery((current) => ({
             ...current,
             [key]: undefined,
             page: 1
@@ -146,7 +146,7 @@ function ShipFeePage() {
         }
     }
 
-    const rows = shipFees.map((shipFee: any) => {
+    const rows = shipFees.map((shipFee) => {
         const status = shipFeeStatusConfig[shipFee.status]
         return {
             id: shipFee._id,
@@ -217,7 +217,7 @@ function ShipFeePage() {
                             value={specialDateFilter}
                             onChange={(date) => {
                                 setSpecialDateFilter(date)
-                                setQuery((current: any) => ({
+                                setQuery((current) => ({
                                     ...current,
                                     specialDate: date ? format(date, "dd-MM") : undefined,
                                     page: 1

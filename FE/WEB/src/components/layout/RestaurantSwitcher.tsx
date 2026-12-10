@@ -3,6 +3,8 @@ import { useLocation, useNavigate } from "react-router-dom"
 import { AnimatePresence, motion } from "framer-motion"
 import { Check, ChevronsUpDown, Store } from "lucide-react"
 import { getMyRestaurants } from "@/services/restaurant.service"
+import type { RestaurantListItem } from "@/types/domain/restaurant"
+import { unwrapApiData } from "@/types/core"
 import socket from "@/services/core/socket"
 import { buildOwnerResourcePath, extractOwnerResourceSegment } from "@/utils/paths"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu"
@@ -14,13 +16,13 @@ interface RestaurantSwitcherProps {
 function RestaurantSwitcher({ activeRestaurantId }: RestaurantSwitcherProps) {
     const navigate = useNavigate()
     const location = useLocation()
-    const [restaurants, setRestaurants] = useState<any[]>([])
+    const [restaurants, setRestaurants] = useState<RestaurantListItem[]>([])
     const [isLoading, setIsLoading] = useState(true)
 
     const loadData = useCallback(async () => {
         try {
             const response = await getMyRestaurants()
-            setRestaurants(response?.data ?? [])
+            setRestaurants(unwrapApiData<RestaurantListItem[]>(response) ?? [])
         }
         catch {
             setRestaurants([])
@@ -48,7 +50,7 @@ function RestaurantSwitcher({ activeRestaurantId }: RestaurantSwitcherProps) {
         }
     }, [loadData])
 
-    const activeRestaurant = restaurants.find((item: any) => item._id === activeRestaurantId)
+    const activeRestaurant = restaurants.find((item) => item._id === activeRestaurantId)
     const currentSegment = extractOwnerResourceSegment(location.pathname)
 
     const handleSelect = (restaurantId: string) => {
@@ -101,7 +103,7 @@ function RestaurantSwitcher({ activeRestaurantId }: RestaurantSwitcherProps) {
 
                 <DropdownMenuSeparator />
 
-                {restaurants.map((restaurant: any) => {
+                {restaurants.map((restaurant) => {
                     const isActive = restaurant._id === activeRestaurantId
 
                     return (

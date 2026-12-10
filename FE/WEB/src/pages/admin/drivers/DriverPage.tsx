@@ -13,8 +13,8 @@ import { Button } from "@/components/ui/button"
 import useApiList from "@/hooks/useApiList"
 import { deleteUser, restoreUser, updateUserStatus } from "@/services/auth.service"
 import { getAllDrivers } from "@/services/driver.service"
-import type { DriverFilterValues } from "@/types/domain/driver"
-import type { ActionTarget, Action } from "@/types/core"
+import type { DriverItem, GetDriversQuery, DriverFilterValues } from "@/types/domain/driver"
+import { unwrapApiData, type ActionTarget, type Action  } from "@/types/core"
 import { getErrorData, getLocalizedErrorMessage } from "@/services/core/error"
 import { driverPresenceConfig, driverWorkConfig, userStatusConfig } from "@/config/status"
 import { driverActionConfig } from "@/config/action"
@@ -35,9 +35,9 @@ function DriverPage() {
     const [result, setResult] = useState({ isOpen: false, isSuccess: false, message: "" })
 
     const { items: drivers, pagination, isLoading, query, setQuery, searchInput, setSearchInput, handleSort, handleSearch, handlePageChange, handlePageSizeChange } =
-        useApiList({
+        useApiList<DriverItem, GetDriversQuery>({
             fetcher: getAllDrivers,
-            getItems: (response: any) => response.data.drivers,
+            getItems: (response) => unwrapApiData<{ drivers: DriverItem[] }>(response).drivers,
             socketEvents: ["driver:created", "driver:updated", "driver:presence:updated", "user:created", "user:updated", "user:deleted", "connect"],
             onError: (error) => {
                 setResult({
@@ -49,7 +49,7 @@ function DriverPage() {
         })
 
     const handleApplyFilter = (values: DriverFilterValues) => {
-        setQuery((current: any) => ({
+        setQuery((current) => ({
             ...current,
             status: values.status === "all" ? undefined : values.status,
             presenceStatus: values.presenceStatus === "all" ? undefined : values.presenceStatus,
@@ -62,7 +62,7 @@ function DriverPage() {
         if (key === "search") {
             setSearchInput("")
         }
-        setQuery((current: any) => ({
+        setQuery((current) => ({
             ...current,
             [key]: undefined,
             page: 1
@@ -110,7 +110,7 @@ function DriverPage() {
         }
     }
 
-    const rows = drivers.map((driver: any) => {
+    const rows = drivers.map((driver) => {
         const userStatus = userStatusConfig[driver.userId?.status]
         const presenceStatus = driverPresenceConfig[driver.presenceStatus]
         const presenceBadge = DRIVER_PRESENCE_BADGE[driver.presenceStatus]

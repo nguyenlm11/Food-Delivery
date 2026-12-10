@@ -1,5 +1,15 @@
 import type { ContentStatus, SortOrder } from "@/types/common"
 
+export interface Category {
+    _id: string
+    name: string
+    slug: string
+    iconImage: string
+    status: ContentStatus
+    createdAt?: string
+    updatedAt?: string
+}
+
 export interface GetCategoriesQuery {
     limit?: number
     page?: number

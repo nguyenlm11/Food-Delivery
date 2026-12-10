@@ -7,6 +7,9 @@ import ResultDialog from "@/components/common/ResultDialog"
 import { useEffect, useState, type FormEvent } from "react"
 import { Trash, Upload, UtensilsCrossed, X } from "lucide-react"
 import { getMenus } from "@/services/menu.service"
+import type { MenuListItem } from "@/types/domain/menu"
+import type { ModifierGroup } from "@/types/domain/modifier"
+import { unwrapApiData } from "@/types/core"
 import { createFood } from "@/services/food.service"
 import { getModifierGroups } from "@/services/modifier.service"
 import { uploadImage } from "@/services/upload.service"
@@ -33,8 +36,8 @@ function CreateFoodModal({ open, onOpenChange, restaurantId }: Props) {
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [imageFile, setImageFile] = useState<File | null>(null)
     const [imagePreview, setImagePreview] = useState("")
-    const [menus, setMenus] = useState<any[]>([])
-    const [modifierGroups, setModifierGroups] = useState<any[]>([])
+    const [menus, setMenus] = useState<MenuListItem[]>([])
+    const [modifierGroups, setModifierGroups] = useState<ModifierGroup[]>([])
 
     const availableMenus = menus.filter(menu => menu.status === "ACTIVE")
     const availableModifierGroups = modifierGroups.filter(group => group.status === "ACTIVE")
@@ -48,8 +51,8 @@ function CreateFoodModal({ open, onOpenChange, restaurantId }: Props) {
                     getMenus({ restaurantId, limit: 100 }),
                     getModifierGroups({ restaurantId, limit: 100 })
                 ])
-                setMenus(menuResponse?.data?.menus ?? [])
-                setModifierGroups(groupResponse?.data?.groups ?? [])
+                setMenus(unwrapApiData<{ menus: MenuListItem[] }>(menuResponse).menus ?? [])
+                setModifierGroups(unwrapApiData<{ groups: ModifierGroup[] }>(groupResponse).groups ?? [])
             }
             catch {
                 setMenus([])

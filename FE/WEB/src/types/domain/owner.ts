@@ -1,5 +1,26 @@
 import type { AccountStatus, SortOrder } from "@/types/common"
 
+export interface OwnerUser {
+    _id: string
+    fullname: string
+    email: string
+    phone?: string
+    birthday?: string | null
+    avatar?: string | null
+    status: AccountStatus
+}
+
+export interface OwnerItem {
+    _id: string
+    userId: OwnerUser
+    citizenId?: string
+    taxCode?: string
+    approvalStatus: OwnerApprovalStatus
+    rejectionReason?: string
+    createdAt?: string
+    updatedAt?: string
+}
+
 export type OwnerApprovalStatus = "PENDING" | "APPROVED" | "REJECTED"
 
 export interface GetOwnersQuery {

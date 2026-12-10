@@ -3,6 +3,8 @@ import { Outlet, useLocation, useNavigate } from "react-router-dom"
 import ResultDialog from "@/components/common/ResultDialog"
 import { useAuth } from "@/contexts/AuthContext"
 import { getMyRestaurants } from "@/services/restaurant.service"
+import type { RestaurantListItem } from "@/types/domain/restaurant"
+import { unwrapApiData } from "@/types/core"
 import { extractRestaurantId } from "@/utils/paths"
 
 const RestaurantAccessRoute = () => {
@@ -21,7 +23,7 @@ const RestaurantAccessRoute = () => {
 
             try {
                 const response = await getMyRestaurants()
-                const restaurants = response?.data ?? []
+                const restaurants = unwrapApiData<RestaurantListItem[]>(response) ?? []
                 const isOwned = restaurants.some((item: { _id: string }) => item._id === restaurantId)
 
                 if (!isOwned) {

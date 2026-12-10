@@ -14,8 +14,9 @@ import useApiList from "@/hooks/useApiList"
 import { useAuth } from "@/contexts/AuthContext"
 import { deleteFood, getFoods, restoreFood, updateFoodStatus } from "@/services/food.service"
 import { getMenus } from "@/services/menu.service"
-import type { ActionTarget, Action } from "@/types/core"
-import type { FoodFilterValues } from "@/types/domain/food"
+import { unwrapApiData, type ActionTarget, type Action  } from "@/types/core"
+import type { Food, FoodFilterValues, GetFoodsQuery } from "@/types/domain/food"
+import type { MenuListItem } from "@/types/domain/menu"
 import { foodActionConfig } from "@/config/action"
 import { foodStatusConfig } from "@/config/status"
 import { EyeOff, Plus, RotateCcw, Trash, UtensilsCrossed } from "lucide-react"
@@ -27,7 +28,7 @@ function FoodPage() {
     const { restaurantId } = useParams()
     const { user } = useAuth()
     const canManage = user?.roleId?.name !== "RESTAURANT"
-    const [menus, setMenus] = useState<any[]>([])
+    const [menus, setMenus] = useState<MenuListItem[]>([])
 
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
     const [actionTarget, setActionTarget] = useState<ActionTarget>({ id: "", name: "", action: "hide", title: "" })
@@ -35,9 +36,9 @@ function FoodPage() {
     const [result, setResult] = useState({ isOpen: false, isSuccess: true, message: "" })
 
     const { items: foods, pagination, isLoading, query, setQuery, searchInput, setSearchInput, handleSort, handleSearch, handlePageChange, handlePageSizeChange } =
-        useApiList({
+        useApiList<Food, GetFoodsQuery>({
             fetcher: getFoods,
-            getItems: (response: any) => response.data.foods,
+            getItems: (response) => unwrapApiData<{ foods: Food[] }>(response).foods,
             socketEvents: ["food:created", "food:updated", "food:deleted", "connect"],
             initialQuery: { limit: 12, page: 1, restaurantId },
             onError: (error) => {
@@ -55,7 +56,7 @@ function FoodPage() {
         const loadMenus = async () => {
             try {
                 const response = await getMenus({ restaurantId, limit: 100 })
-                setMenus(response?.data?.menus ?? [])
+                setMenus(unwrapApiData<{ menus: MenuListItem[] }>(response).menus ?? [])
             }
             catch {
                 setMenus([])
@@ -71,11 +72,14 @@ function FoodPage() {
         .filter(menu => menu.status !== "DELETED" || status === "DELETED")
         .map(menu => ({
             menu: menu,
-            foods: foods.filter((food: any) => food.menuId && (food.menuId._id ?? food.menuId) === menu._id)
+            foods: foods.filter((food) => {
+                const mid = typeof food.menuId === "string" ? food.menuId : food.menuId?._id
+                return mid === menu._id
+            })
         }))
 
     const handleApplyFilter = (values: FoodFilterValues) => {
-        setQuery((current: any) => ({
+        setQuery((current) => ({
             ...current,
             status: values.status === "all" ? undefined : values.status,
             menuId: values.menuId === "all" ? undefined : values.menuId,
@@ -87,7 +91,7 @@ function FoodPage() {
         if (key === "search") {
             setSearchInput("")
         }
-        setQuery((current: any) => ({
+        setQuery((current) => ({
             ...current,
             [key]: undefined,
             page: 1
@@ -140,7 +144,7 @@ function FoodPage() {
         </Button>
     )
 
-    const rows = menuGroups.flatMap(group => group.foods.map((food: any) => {
+    const rows = menuGroups.flatMap(group => group.foods.map((food) => {
         const statusItem = foodStatusConfig[food.status]
         return {
             id: food._id,

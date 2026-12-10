@@ -14,7 +14,7 @@ const RoleRoute = ({ allowedRoles }: RoleRouteProps) => {
 
     const role = user?.roleId?.name
 
-    if (!allowedRoles.includes(role)) {
+    if (!role || !allowedRoles.includes(role)) {
         return <Navigate to="/" replace />
     }
 

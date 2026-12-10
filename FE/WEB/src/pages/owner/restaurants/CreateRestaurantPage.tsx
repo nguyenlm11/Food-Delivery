@@ -9,6 +9,8 @@ import PageHeader from "@/components/common/PageHeader"
 import ResultDialog from "@/components/common/ResultDialog"
 import TimePicker from "@/components/form/TimePicker"
 import { getAllCategories } from "@/services/category.service"
+import type { Category } from "@/types/domain/category"
+import { unwrapApiData } from "@/types/core"
 import { createRestaurant } from "@/services/restaurant.service"
 import { uploadImage } from "@/services/upload.service"
 import { getErrorData, getLocalizedErrorMessage } from "@/services/core/error"
@@ -45,7 +47,7 @@ function CreateRestaurantPage() {
     const [coverFile, setCoverFile] = useState<File | null>(null)
     const [logoPreview, setLogoPreview] = useState("")
     const [coverPreview, setCoverPreview] = useState("")
-    const [categories, setCategories] = useState<any[]>([])
+    const [categories, setCategories] = useState<Category[]>([])
     const [isLoadingCategories, setIsLoadingCategories] = useState(true)
     const [addressSuggestions, setAddressSuggestions] = useState<any[]>([])
     const [isLoadingAddress, setIsLoadingAddress] = useState(false)
@@ -55,7 +57,7 @@ function CreateRestaurantPage() {
         const loadCategories = async () => {
             try {
                 const response = await getAllCategories({ status: "ACTIVE", limit: 100 })
-                setCategories(response?.data?.categories ?? [])
+                setCategories(unwrapApiData<{ categories: Category[] }>(response).categories ?? [])
             } catch {
                 setCategories([])
             } finally {
@@ -86,7 +88,7 @@ function CreateRestaurantPage() {
     useEffect(() => {
         if (categories.length === 0) return
 
-        const categoryIds = new Set(categories.map((category: any) => category._id))
+        const categoryIds = new Set(categories.map((category) => category._id))
 
         setForm((current) => ({
             ...current,
@@ -375,7 +377,7 @@ function CreateRestaurantPage() {
                         <div className="space-y-2">
                             <p className="text-sm font-medium text-foreground">Danh mục</p>
                             <div className="flex flex-wrap gap-2">
-                                {categories.map((category: any) => {
+                                {categories.map((category) => {
                                     const isSelected = form.categoryIds.includes(category._id)
                                     return (
                                         <button

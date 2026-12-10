@@ -16,7 +16,7 @@ export interface ModifierGroup {
     minSelect: number
     maxSelect: number
     status: ContentStatus
-    options?: ModifierOption[]
+    options: ModifierOption[]
 }
 
 export interface ModifierFilterValues {

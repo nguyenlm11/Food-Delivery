@@ -12,8 +12,8 @@ import { Badge } from "@/components/ui/badge"
 import useApiList from "@/hooks/useApiList"
 import { deleteUser, restoreUser, updateUserStatus } from "@/services/auth.service"
 import { approveOwner, getAllOwners, rejectOwner } from "@/services/owner.service"
-import type { OwnerFilterValues } from "@/types/domain/owner"
-import type { ActionTarget, Action } from "@/types/core"
+import type { OwnerItem, GetOwnersQuery, OwnerFilterValues } from "@/types/domain/owner"
+import { unwrapApiData, type ActionTarget, type Action  } from "@/types/core"
 import { getErrorData, getLocalizedErrorMessage } from "@/services/core/error"
 import { approvalStatusConfig, userStatusConfig } from "@/config/status"
 import { ownerActionConfig } from "@/config/action"
@@ -27,9 +27,9 @@ function OwnerPage() {
     const [result, setResult] = useState({ isOpen: false, isSuccess: false, message: "" })
 
     const { items: owners, pagination, isLoading, query, setQuery, searchInput, setSearchInput, handleSort, handleSearch, handlePageChange, handlePageSizeChange } =
-        useApiList({
+        useApiList<OwnerItem, GetOwnersQuery>({
             fetcher: getAllOwners,
-            getItems: (response: any) => response.data.owners,
+            getItems: (response) => unwrapApiData<{ owners: OwnerItem[] }>(response).owners,
             socketEvents: ["owner:created", "owner:updated", "user:created", "user:updated", "user:deleted", "connect"],
             onError: (error) => {
                 setResult({
@@ -41,7 +41,7 @@ function OwnerPage() {
         })
 
     const handleApplyFilter = (values: OwnerFilterValues) => {
-        setQuery((current: any) => ({
+        setQuery((current) => ({
             ...current,
             status: values.status === "all" ? undefined : values.status,
             approvalStatus: values.approvalStatus === "all" ? undefined : values.approvalStatus,
@@ -53,7 +53,7 @@ function OwnerPage() {
         if (key === "search") {
             setSearchInput("")
         }
-        setQuery((current: any) => ({
+        setQuery((current) => ({
             ...current,
             [key]: undefined,
             page: 1
@@ -113,7 +113,7 @@ function OwnerPage() {
         }
     }
 
-    const rows = owners.map((owner: any) => {
+    const rows = owners.map((owner) => {
         const userStatus = userStatusConfig[owner.userId.status]
         const approvalStatus = approvalStatusConfig[owner.approvalStatus]
         return {

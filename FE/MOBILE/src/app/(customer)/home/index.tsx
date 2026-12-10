@@ -1,9 +1,9 @@
 import { useState } from "react"
 import { Pressable, ScrollView, View } from "react-native"
 import { Image } from "expo-image"
-import { ChevronDown, ChevronRight, Clock3, Flame, MapPin, Mic, RotateCcw, Search, Star, Utensils, type LucideIcon, Bell, PinIcon } from "lucide-react-native"
+import { ChevronDown, ChevronRight, Clock3, Flame, MapPin, Mic, RotateCcw, Search, SlidersHorizontal, Star, Utensils, type LucideIcon, Bell, PinIcon } from "lucide-react-native"
 import { useCssElement } from "nativewind"
-import Animated from "react-native-reanimated"
+import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useScrollOffset, useSharedValue, withTiming } from "react-native-reanimated"
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { Text } from "../../../shared/ui/text"
 import { useCustomerTabScroll } from "../../../features/customer/components/customer-tab-visibility"
@@ -114,6 +114,9 @@ const nearbyRestaurants = [
 
 // NOTE(BE): Chưa có API tìm kiếm. Màn Search riêng sẽ làm sau; hiện chỉ dựng UI thanh search.
 
+// NOTE(BE): Chip lọc chỉ là UI; chưa có API lọc nên bấm chưa thay đổi gì.
+const filterChips = ["Lọc theo", "Dưới 18.000đ", "Từ 4.4", "Ẩm thực", "Phí giao hàng"]
+
 const cardShadow = {
   shadowColor: "#392719",
   shadowOffset: { width: 0, height: 3 },
@@ -124,12 +127,31 @@ const cardShadow = {
 
 const HomeScreen = () => {
   const insets = useSafeAreaInsets()
-  const scrollHandler = useCustomerTabScroll()
+  const tabScrollHandler = useCustomerTabScroll()
+
+  // Hàng chip lọc hiện sau khi cuộn xuống ~80px, ẩn khi về đầu trang.
+  // Đọc offset song song với handler tab bar thay vì lồng hai handler.
+  const scrollRef = useAnimatedRef<Animated.ScrollView>()
+  const scrollOffset = useScrollOffset(scrollRef)
+  const chipsShown = useSharedValue(0)
+
+  useAnimatedReaction(
+    () => scrollOffset.get() > 80,
+    (passedThreshold) => {
+      chipsShown.set(withTiming(passedThreshold ? 1 : 0, { duration: 180 }))
+    }
+  )
+
+  const chipsStyle = useAnimatedStyle(() => ({
+    opacity: chipsShown.get(),
+    transform: [{ translateY: (1 - chipsShown.get()) * -8 }],
+  }))
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-white">
       <Animated.ScrollView
-        onScroll={scrollHandler}
+        ref={scrollRef}
+        onScroll={tabScrollHandler}
         scrollEventThrottle={16}
         stickyHeaderIndices={[0]}
         showsVerticalScrollIndicator={false}
@@ -173,14 +195,44 @@ const HomeScreen = () => {
           <Pressable
             accessibilityRole="search"
             accessibilityLabel="Tìm món ăn, nhà hàng"
-            className="-mt-7 mx-5 h-14 flex-row items-center rounded-full border border-border bg-white px-4 active:opacity-80"
-            style={cardShadow}
+            className="-mt-7 mx-5 h-14 flex-row items-center rounded-full bg-muted pl-4 pr-2 active:opacity-80"
           >
-            <HomeIcon icon={Search} size={21} color="#2D211D" />
+            <HomeIcon icon={Search} size={21} color="#756A66" />
             <Text numberOfLines={1} className="ml-3 flex-1 text-[14px] font-medium text-placeholder">
               Bạn đang thèm gì nào?
             </Text>
+            <View className="h-10 w-10 items-center justify-center rounded-full bg-white">
+              <HomeIcon icon={Mic} size={18} color="#F97316" />
+            </View>
           </Pressable>
+
+          {/* Hàng chip lọc: hiện khi cuộn xuống. Giai đoạn này chỉ là UI. */}
+          <Animated.View style={chipsStyle} className="mt-3">
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
+            >
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Bộ lọc"
+                className="h-9 w-9 items-center justify-center rounded-full border border-border bg-white active:opacity-70"
+              >
+                <HomeIcon icon={SlidersHorizontal} size={16} color="#2D211D" />
+              </Pressable>
+
+              {filterChips.map((chip) => (
+                <Pressable
+                  key={chip}
+                  accessibilityRole="button"
+                  accessibilityLabel={chip}
+                  className="h-9 flex-row items-center rounded-full border border-border bg-white px-3.5 active:opacity-70"
+                >
+                  <Text className="text-[12px] font-semibold text-foreground">{chip}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </Animated.View>
         </View>
 
         {/* Danh mục: cuộn ngang, ngay dưới header */}

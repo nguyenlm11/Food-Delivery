@@ -5,6 +5,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { getMyRestaurants } from "@/services/restaurant.service"
+import type { RestaurantListItem } from "@/types/domain/restaurant"
+import { unwrapApiData, type  ApiResponse  } from "@/types/core"
 import { buildOwnerResourcePath } from "@/utils/paths"
 import { approvalStatusConfig, restaurantStatusConfig } from "@/config/status"
 import { Plus, Store } from "lucide-react"
@@ -13,7 +15,7 @@ import socket from "@/services/core/socket"
 
 function RestaurantListPage() {
     const navigate = useNavigate()
-    const [data, setData] = useState<any>(null)
+    const [data, setData] = useState<ApiResponse<unknown> | null>(null)
     const [isLoading, setIsLoading] = useState(true)
     const [reloadKey, setReloadKey] = useState(0)
 
@@ -51,9 +53,9 @@ function RestaurantListPage() {
         }
     }, [])
 
-    const restaurants = data?.data ?? []
+    const restaurants = data ? unwrapApiData<RestaurantListItem[]>(data) : []
 
-    const rows = restaurants.map((restaurant: any) => {
+    const rows = restaurants.map((restaurant) => {
         const statusItem = restaurantStatusConfig[restaurant.status] ?? restaurantStatusConfig.INACTIVE
         const approvalItem = approvalStatusConfig[restaurant.approvalStatus] ?? approvalStatusConfig.PENDING
         return {

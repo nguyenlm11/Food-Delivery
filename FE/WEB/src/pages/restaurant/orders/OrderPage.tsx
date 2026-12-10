@@ -8,8 +8,9 @@ import RowActions from "@/components/table/RowActions"
 import Search from "@/components/table/Search"
 import { Badge } from "@/components/ui/badge"
 import useApiList from "@/hooks/useApiList"
+import { unwrapApiData } from "@/types/core"
 import { confirmOrder, getAllOrders } from "@/services/order.service"
-import type { OrderFilterValues } from "@/types/domain/order"
+import type { GetOrdersQuery, OrderFilterValues, OrderItem } from "@/types/domain/order"
 import { formatDateTime } from "@/utils/dateFormat"
 import { getErrorData, getLocalizedErrorMessage } from "@/services/core/error"
 import { orderStatusConfig, paymentStatusConfig } from "@/config/status"
@@ -22,9 +23,9 @@ function OrderPage() {
     const [result, setResult] = useState({ isOpen: false, isSuccess: true, message: "" })
 
     const { items: orders, pagination, isLoading, query, setQuery, searchInput, setSearchInput, handleSort, handleSearch, handlePageChange, handlePageSizeChange } =
-        useApiList({
+        useApiList<OrderItem, GetOrdersQuery>({
             fetcher: getAllOrders,
-            getItems: (response: any) => response.data.orders,
+            getItems: (response) => unwrapApiData<{ orders: OrderItem[] }>(response).orders,
             socketEvents: ["connect"],
             initialQuery: { limit: 10, page: 1, restaurantId },
             onError: (error) => {
@@ -37,7 +38,7 @@ function OrderPage() {
         })
 
     const handleApplyFilter = (values: OrderFilterValues) => {
-        setQuery((current: any) => ({
+        setQuery((current) => ({
             ...current,
             status: values.status === "all" ? undefined : values.status,
             paymentStatus: values.paymentStatus === "all" ? undefined : values.paymentStatus,
@@ -49,7 +50,7 @@ function OrderPage() {
         if (key === "search") {
             setSearchInput("")
         }
-        setQuery((current: any) => ({
+        setQuery((current) => ({
             ...current,
             [key]: undefined,
             page: 1
@@ -74,7 +75,7 @@ function OrderPage() {
         }
     }
 
-    const rows = orders.map((order: any) => {
+    const rows = orders.map((order) => {
         const status = orderStatusConfig[order.status]
         const payment = paymentStatusConfig[order.paymentStatus]
         return {
