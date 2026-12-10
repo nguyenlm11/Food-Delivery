@@ -372,10 +372,10 @@ const handleGetOrderById = async (orderId: string, userId?: string, role?: strin
         restaurantId: restaurant?._id ?? order.restaurantId,
         restaurantName: restaurant?.name,
         restaurantLogo: restaurant?.logoImage,
-                driverId: driver?._id,
-                driverName: driver?.userId?.fullname,
-                driverPhone: driver?.userId?.phone,
-                items: responseItems
+        driverId: driver?._id,
+        driverName: driver?.userId?.fullname,
+        driverPhone: driver?.userId?.phone,
+        items: responseItems
     }
 }
 
@@ -530,6 +530,10 @@ const handleGetMyOrders = async (customerId: string, query: GetOrdersQuery) => {
                 select: "userId",
                 populate: { path: "userId", select: "fullname phone" }
             })
+            // .populate({
+            //     path: "items.foodId",
+            //     select: "name image status"
+            // })
             .sort(sort)
             .skip(skip)
             .limit(limit)

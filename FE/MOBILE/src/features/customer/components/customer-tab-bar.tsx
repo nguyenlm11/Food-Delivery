@@ -1,6 +1,6 @@
-import { type ComponentProps, useEffect, useState } from "react"
+﻿import { type ComponentProps, useEffect, useState } from "react"
 import { Pressable, Text, View } from "react-native"
-import { Tabs } from "expo-router"
+import { Tabs, usePathname } from "expo-router"
 import { Heart, Home, Receipt, Ticket, UserRound, type LucideIcon } from "lucide-react-native"
 import { useCssElement } from "nativewind"
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated"
@@ -10,12 +10,13 @@ type TabBarProps = Parameters<
   NonNullable<ComponentProps<typeof Tabs>["tabBar"]>
 >[0]
 
-const tabs = [
-  { label: "Đơn hàng", icon: Receipt },
-  { label: "Ưu đãi", icon: Ticket },
-  { label: "Trang chủ", icon: Home },
-  { label: "Yêu thích", icon: Heart },
-  { label: "Cá nhân", icon: UserRound },
+// Map theo route name; tab Đơn hàng là nested Stack "orders" (gồm index + [orderId]).
+const TAB_CONFIG = [
+  { name: "orders", label: "Đơn hàng", icon: Receipt },
+  { name: "vouchers/index", label: "Ưu đãi", icon: Ticket },
+  { name: "home/index", label: "Trang chủ", icon: Home },
+  { name: "favorites/index", label: "Yêu thích", icon: Heart },
+  { name: "profile/index", label: "Cá nhân", icon: UserRound },
 ]
 
 export default function CustomerTabBar({
@@ -26,15 +27,28 @@ export default function CustomerTabBar({
 }: TabBarProps) {
   const bottomInset = Math.max(insets.bottom, 0)
   const hidden = useCustomerTabVisibility()
+  const pathname = usePathname()
 
   const [barWidth, setBarWidth] = useState(0)
-  const tabWidth = barWidth > 0 ? (barWidth - 8 * 2) / tabs.length : 0
+  const tabWidth = barWidth > 0 ? (barWidth - 8 * 2) / TAB_CONFIG.length : 0
 
-  const activeIndex = useSharedValue(state.index)
+  const visibleTabs = TAB_CONFIG.map((tab) => ({
+    ...tab,
+    route: state.routes.find((route) => route.name === tab.name),
+  })).filter((tab) => tab.route)
+
+  const activeRouteName = state.routes[state.index]?.name
+  const isDetailScreen = pathname.startsWith("/orders/")
+  const activeTabIndex = Math.max(
+    0,
+    visibleTabs.findIndex((tab) => tab.name === activeRouteName),
+  )
+
+  const activeIndex = useSharedValue(activeTabIndex)
 
   useEffect(() => {
-    activeIndex.value = withTiming(state.index, { duration: 260 })
-  }, [state.index, activeIndex])
+    activeIndex.value = withTiming(activeTabIndex, { duration: 260 })
+  }, [activeTabIndex, activeIndex])
 
   const indicatorStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: activeIndex.value * tabWidth }],
@@ -43,29 +57,30 @@ export default function CustomerTabBar({
   const barStyle = useAnimatedStyle(() => ({
     transform: [
       {
-        translateY: withTiming(hidden.get() ? 112 + bottomInset : 0, { duration: 250 }),
+        translateY: withTiming(
+          hidden.get() || isDetailScreen ? 112 + bottomInset : 0,
+          { duration: 250 },
+        ),
       },
     ],
   }))
 
-  const handleTabPress = (index: number) => {
-    const route = state.routes[index]
-
+  const handleTabPress = (routeKey: string, routeIndex: number) => {
     const event = emitter.emit({
       type: "tabPress",
-      target: route.key,
+      target: routeKey,
       canPreventDefault: true,
     })
 
-    if (index !== state.index && !event.defaultPrevented) {
-      navigateToTab(route.key)
+    if (routeIndex !== state.index && !event.defaultPrevented) {
+      navigateToTab(routeKey)
     }
   }
 
-  const handleLongPress = (index: number) => {
+  const handleLongPress = (routeKey: string) => {
     emitter.emit({
       type: "tabLongPress",
-      target: state.routes[index].key,
+      target: routeKey,
     })
   }
 
@@ -95,18 +110,21 @@ export default function CustomerTabBar({
           />
         ) : null}
 
-        {tabs.map((tab, index) => {
-          const active = state.index === index
+        {visibleTabs.map((tab) => {
+          const route = tab.route
+          if (!route) return null
+          const routeIndex = state.routes.indexOf(route)
+          const active = activeRouteName === tab.name
 
           return (
             <Pressable
-              key={state.routes[index].key}
+              key={route.key}
               accessibilityRole="tab"
               accessibilityLabel={tab.label}
               accessibilityState={{ selected: active }}
               className="h-[58px] flex-1 items-center justify-center gap-1 active:opacity-70"
-              onPress={() => handleTabPress(index)}
-              onLongPress={() => handleLongPress(index)}
+              onPress={() => handleTabPress(route.key, routeIndex)}
+              onLongPress={() => handleLongPress(route.key)}
             >
               <TabIcon icon={tab.icon} active={active} />
 
