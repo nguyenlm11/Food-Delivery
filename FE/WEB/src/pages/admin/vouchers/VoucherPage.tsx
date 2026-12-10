@@ -13,8 +13,8 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import useApiList from "@/hooks/useApiList"
 import { deleteVoucher, getAllVouchers, restoreVoucher, updateVoucherStatus } from "@/services/voucher.service"
-import type { VoucherFilterValues } from "@/types/domain/voucher"
-import type { ActionTarget, Action } from "@/types/core"
+import type { VoucherItem, GetVouchersQuery, VoucherFilterValues } from "@/types/domain/voucher"
+import { unwrapApiData, type ActionTarget, type Action  } from "@/types/core"
 import { getErrorData, getLocalizedErrorMessage } from "@/services/core/error"
 import { voucherStatusConfig } from "@/config/status"
 import { voucherActionConfig } from "@/config/action"
@@ -30,9 +30,9 @@ function VoucherPage() {
     const [result, setResult] = useState({ isOpen: false, isSuccess: false, message: "" })
 
     const { items: vouchers, pagination, isLoading, query, setQuery, searchInput, setSearchInput, handleSort, handleSearch, handlePageChange, handlePageSizeChange } =
-        useApiList({
+        useApiList<VoucherItem, GetVouchersQuery>({
             fetcher: getAllVouchers,
-            getItems: (response: any) => response.data.vouchers,
+            getItems: (response) => unwrapApiData<{ vouchers: VoucherItem[] }>(response).vouchers,
             socketEvents: ["voucher:created", "voucher:updated", "voucher:deleted", "connect"],
             onError: (error) => {
                 setResult({
@@ -44,7 +44,7 @@ function VoucherPage() {
         })
 
     const handleApplyFilter = (values: VoucherFilterValues) => {
-        setQuery((current: any) => ({
+        setQuery((current) => ({
             ...current,
             typeVoucher: values.typeVoucher === "all" ? undefined : values.typeVoucher,
             type: values.type === "all" ? undefined : values.type,
@@ -61,7 +61,7 @@ function VoucherPage() {
         if (key === "date") {
             setSpecialDateFilter(undefined)
         }
-        setQuery((current: any) => ({
+        setQuery((current) => ({
             ...current,
             [key]: undefined,
             page: 1
@@ -109,7 +109,7 @@ function VoucherPage() {
         }
     }
 
-    const rows = vouchers.map((voucher: any) => {
+    const rows = vouchers.map((voucher) => {
         const status = voucherStatusConfig[voucher.status]
         return {
             id: voucher._id,
@@ -182,7 +182,7 @@ function VoucherPage() {
                             value={specialDateFilter}
                             onChange={(date) => {
                                 setSpecialDateFilter(date)
-                                setQuery((current: any) => ({
+                                setQuery((current) => ({
                                     ...current,
                                     date: date ? format(date, "yyyy-MM-dd") : undefined,
                                     page: 1

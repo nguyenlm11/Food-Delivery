@@ -34,6 +34,7 @@ skills-lock.json
 .claude
 agent
 docs
+.scratch
 
 # AI agent config (local only)
 CLAUDE.md

@@ -1,5 +1,28 @@
 import type { SortOrder } from "@/types/common"
 
+export interface VoucherItem {
+    _id: string
+    name: string
+    description?: string
+    code: string
+    typeVoucher: VoucherTypeVoucher
+    type: VoucherType
+    typeDiscount: VoucherTypeDiscount
+    discountValue: number
+    maxDiscount?: number | null
+    minPrice?: number
+    startDate: string
+    endDate: string
+    startTime?: string
+    endTime?: string
+    maxQuantity?: number | null
+    usedQuantity?: number
+    status: VoucherStatus
+    restaurantId?: string | null
+    createdAt?: string
+    updatedAt?: string
+}
+
 export type VoucherTypeVoucher = "SYSTEM" | "RESTAURANT"
 
 export type VoucherType = "FOOD" | "SHIP"

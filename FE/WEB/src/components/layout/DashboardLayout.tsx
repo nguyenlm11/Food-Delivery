@@ -5,6 +5,8 @@ import { useAuth } from "@/contexts/AuthContext"
 import { buildOwnerMenus, buildRestaurantMenus, adminMenus, type SidebarItem } from "@/config/sidebar"
 import { extractRestaurantId } from "@/utils/paths"
 import { getMyRestaurants } from "@/services/restaurant.service"
+import type { RestaurantListItem } from "@/types/domain/restaurant"
+import { unwrapApiData } from "@/types/core"
 import SidebarNav, { getSidebarGroupKey } from "./SidebarNav"
 import UserMenu from "./UserMenu"
 import ResultDialog from "@/components/common/ResultDialog"
@@ -19,7 +21,7 @@ const DashboardLayout = () => {
     const location = useLocation()
     const role = user?.roleId?.name
     const restaurantId = extractRestaurantId(location.pathname)
-    const [ownRestaurant, setOwnRestaurant] = useState<any>(null)
+    const [ownRestaurant, setOwnRestaurant] = useState<RestaurantListItem | null>(null)
     const [isLoadingOwnRestaurant, setIsLoadingOwnRestaurant] = useState(role === "RESTAURANT")
     const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({})
     const [result, setResult] = useState({ isOpen: false, isSuccess: false, message: "" })
@@ -34,7 +36,7 @@ const DashboardLayout = () => {
 
         getMyRestaurants()
             .then((response) => {
-                if (isActive) { setOwnRestaurant(response?.data?.[0] ?? null) }
+                if (isActive) { setOwnRestaurant(unwrapApiData<RestaurantListItem[]>(response)[0] ?? null) }
             })
             .catch(() => {
                 if (isActive) { setOwnRestaurant(null) }

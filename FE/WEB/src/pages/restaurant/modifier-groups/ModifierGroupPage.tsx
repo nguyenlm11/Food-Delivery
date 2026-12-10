@@ -13,8 +13,8 @@ import { Button } from "@/components/ui/button"
 import useApiList from "@/hooks/useApiList"
 import { useAuth } from "@/contexts/AuthContext"
 import { deleteModifierGroup, getModifierGroups, restoreModifierGroup, updateModifierGroupStatus } from "@/services/modifier.service"
-import type { ActionTarget, Action } from "@/types/core"
-import type { ModifierFilterValues } from "@/types/domain/modifier"
+import { unwrapApiData, type ActionTarget, type Action  } from "@/types/core"
+import type { GetModifierGroupsQuery, ModifierFilterValues, ModifierGroup } from "@/types/domain/modifier"
 import { modifierActionConfig } from "@/config/action"
 import { modifierStatusConfig } from "@/config/status"
 import { getErrorData, getLocalizedErrorMessage } from "@/services/core/error"
@@ -33,9 +33,9 @@ function ModifierGroupPage() {
     const [result, setResult] = useState({ isOpen: false, isSuccess: true, message: "" })
 
     const { items: modifiers, pagination, isLoading, query, setQuery, searchInput, setSearchInput, handleSort, handleSearch, handlePageChange, handlePageSizeChange } =
-        useApiList({
+        useApiList<ModifierGroup, GetModifierGroupsQuery>({
             fetcher: getModifierGroups,
-            getItems: (response: any) => response.data.groups,
+            getItems: (response) => unwrapApiData<{ groups: ModifierGroup[] }>(response).groups,
             socketEvents: ["modifier:created", "modifier:updated", "modifier:deleted", "connect"],
             initialQuery: { limit: 10, page: 1, restaurantId },
             onError: (error) => {
@@ -48,7 +48,7 @@ function ModifierGroupPage() {
         })
 
     const handleApplyFilter = (values: ModifierFilterValues) => {
-        setQuery((current: any) => ({
+        setQuery((current) => ({
             ...current,
             status: values.status === "all" ? undefined : values.status,
             page: 1
@@ -59,7 +59,7 @@ function ModifierGroupPage() {
         if (key === "search") {
             setSearchInput("")
         }
-        setQuery((current: any) => ({
+        setQuery((current) => ({
             ...current,
             [key]: undefined,
             page: 1
@@ -107,7 +107,7 @@ function ModifierGroupPage() {
         }
     }
 
-    const rows = modifiers.map((modifier: any) => {
+    const rows = modifiers.map((modifier) => {
         return {
             id: modifier._id,
             cells: [
@@ -119,7 +119,7 @@ function ModifierGroupPage() {
                 </div>,
                 <span className="text-center font-extrabold">{modifier.options?.length ?? 0}</span>,
                 <div className="flex flex-wrap gap-1.5">
-                    {modifier.options?.map((option: any) => (
+                    {modifier.options?.map((option) => (
                         <span key={option._id} className="flex items-center gap-1.5 rounded-md border bg-muted px-2 py-1 text-xs">
                             {option.name}
                             <span className="tabular-nums text-muted-foreground">

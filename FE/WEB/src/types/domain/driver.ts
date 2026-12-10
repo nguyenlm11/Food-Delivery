@@ -1,5 +1,27 @@
 import type { AccountStatus, SortOrder } from "@/types/common"
 
+export interface DriverUser {
+    _id: string
+    fullname: string
+    email: string
+    phone?: string
+    birthday?: string | null
+    avatar?: string | null
+    status: AccountStatus
+}
+
+export interface DriverItem {
+    _id: string
+    userId: DriverUser
+    citizenId?: string
+    vehicleModel?: string
+    licensePlate?: string
+    presenceStatus: DriverPresenceStatus
+    workStatus: DriverWorkStatus
+    createdAt?: string
+    updatedAt?: string
+}
+
 export type DriverPresenceStatus = "ONLINE" | "OFFLINE"
 
 export type DriverWorkStatus = "IDLE" | "BUSY" | "OFF_DUTY"

@@ -12,8 +12,8 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import useApiList from "@/hooks/useApiList"
 import { deleteCategory, getAllCategories, restoreCategory, updateCategoryStatus } from "@/services/category.service"
-import type { CategoryFilterValues } from "@/types/domain/category"
-import type { ActionTarget, Action } from "@/types/core"
+import type { Category, GetCategoriesQuery, CategoryFilterValues } from "@/types/domain/category"
+import { unwrapApiData, type ActionTarget, type Action  } from "@/types/core"
 import { getErrorData, getLocalizedErrorMessage } from "@/services/core/error"
 import { categoryStatusConfig } from "@/config/status"
 import { categoryActionConfig } from "@/config/action"
@@ -28,9 +28,9 @@ function CategoryPage() {
     const [result, setResult] = useState({ isOpen: false, isSuccess: false, message: "" })
 
     const { items: categories, pagination, isLoading, query, setQuery, searchInput, setSearchInput, handleSort, handleSearch, handlePageChange, handlePageSizeChange, } =
-        useApiList({
+        useApiList<Category, GetCategoriesQuery>({
             fetcher: getAllCategories,
-            getItems: (response: any) => response.data.categories,
+            getItems: (response) => unwrapApiData<{ categories: Category[] }>(response).categories,
             socketEvents: ["category:created", "category:deleted", "category:updated", "connect"],
             onError: (error) => {
                 setResult({
@@ -44,7 +44,7 @@ function CategoryPage() {
     const statusFilterValue = query.status === undefined ? "all" : query.status
 
     const handleApplyFilter = (values: CategoryFilterValues) => {
-        setQuery((current: any) => ({
+        setQuery((current) => ({
             ...current,
             status: values.status === "all" ? undefined : values.status,
             page: 1
@@ -56,7 +56,7 @@ function CategoryPage() {
             setSearchInput("")
         }
 
-        setQuery((current: any) => ({
+        setQuery((current) => ({
             ...current,
             [key]: undefined,
             page: 1
@@ -104,7 +104,7 @@ function CategoryPage() {
         }
     }
 
-    const rows = categories.map((category: any) => {
+    const rows = categories.map((category) => {
         const statusItem = categoryStatusConfig[category.status] ?? categoryStatusConfig.ACTIVE
         return {
             id: category._id,

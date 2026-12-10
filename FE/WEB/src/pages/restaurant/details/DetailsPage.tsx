@@ -9,8 +9,9 @@ import { Label } from "@/components/ui/label"
 import socket from "@/services/core/socket"
 import { useAuth } from "@/contexts/AuthContext"
 import { getRestaurantById, updateRestaurant, updateRestaurantImage, updateRestaurantStatus } from "@/services/restaurant.service"
+import { unwrapApiData } from "@/types/core"
 import { uploadImage } from "@/services/upload.service"
-import type { RestaurantStatus } from "@/types/domain/restaurant"
+import type { RestaurantStatus , RestaurantListItem } from "@/types/domain/restaurant"
 import { formatDateTime } from "@/utils/dateFormat"
 import { getErrorData, getLocalizedErrorMessage } from "@/services/core/error"
 import { approvalStatusConfig, restaurantStatusConfig, userStatusConfig } from "@/config/status"
@@ -30,7 +31,7 @@ function DetailsPage() {
     const { restaurantId } = useParams()
     const { user } = useAuth()
     const canEdit = user?.roleId?.name !== "RESTAURANT"
-    const [restaurant, setRestaurant] = useState<any>()
+    const [restaurant, setRestaurant] = useState<RestaurantListItem | null>(null)
     const [form, setForm] = useState(INITIAL_FORM)
     const [isLoading, setIsLoading] = useState(true)
     const [isEditing, setIsEditing] = useState(false)
@@ -40,7 +41,7 @@ function DetailsPage() {
     const [logoPreview, setLogoPreview] = useState("")
     const [coverPreview, setCoverPreview] = useState("")
 
-    const buildForm = (data: any) => ({
+    const buildForm = (data: RestaurantListItem) => ({
         name: data.name ?? "",
         description: data.description ?? "",
         phone: data.phone ?? "",
@@ -55,7 +56,7 @@ function DetailsPage() {
             if (!restaurantId) return
             try {
                 const response = await getRestaurantById(restaurantId)
-                const data = response.data
+                const data = unwrapApiData<RestaurantListItem>(response)
                 setRestaurant(data)
                 setForm(buildForm(data))
             }
@@ -181,7 +182,7 @@ function DetailsPage() {
 
     const statusItem = restaurantStatusConfig[restaurant?.status ?? "INACTIVE"]
     const approvalItem = approvalStatusConfig[restaurant?.approvalStatus ?? "PENDING"]
-    const accountStatusItem = restaurant?.userId ? (userStatusConfig[restaurant?.userId.status] ?? userStatusConfig.INACTIVE) : null
+    const accountStatusItem = restaurant?.userId?.status ? (userStatusConfig[restaurant.userId.status] ?? userStatusConfig.INACTIVE) : null
 
     if (!restaurant) {
         return (
@@ -408,7 +409,7 @@ function DetailsPage() {
 
                                 {restaurant?.categories.length > 0 ? (
                                     <ul className="mt-2 flex flex-wrap gap-1">
-                                        {restaurant?.categories.map((category: any) => (
+                                        {restaurant?.categories.map((category) => (
                                             <li key={category._id}>
                                                 <Badge tone="brand" className="h-auto px-2.5 py-1 text-sm">{category.name}</Badge>
                                             </li>

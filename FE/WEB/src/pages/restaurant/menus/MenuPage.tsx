@@ -11,14 +11,14 @@ import { Button } from "@/components/ui/button"
 import useApiList from "@/hooks/useApiList"
 import { useAuth } from "@/contexts/AuthContext"
 import { deleteMenu, getMenus, restoreMenu, updateMenuStatus } from "@/services/menu.service"
-import type { MenuFilterValues } from "@/types/domain/menu"
+import type { GetMenusQuery, MenuFilterValues, MenuListItem } from "@/types/domain/menu"
 import { getErrorData, getLocalizedErrorMessage } from "@/services/core/error"
 import { menuStatusConfig } from "@/config/status"
 import { EyeOff, Plus, RotateCcw, Trash, Utensils } from "lucide-react"
 import { useState } from "react"
 import { useParams } from "react-router-dom"
 import CreateMenuModal from "./CreateMenuModal"
-import type { ActionTarget, Action } from "@/types/core"
+import { unwrapApiData, type ActionTarget, type Action  } from "@/types/core"
 import ConfirmDialog from "@/components/common/ConfirmDialog"
 import { menuActionConfig } from "@/config/action"
 
@@ -33,9 +33,9 @@ function MenuPage() {
     const [result, setResult] = useState({ isOpen: false, isSuccess: true, message: "" })
 
     const { items: menus, pagination, isLoading, query, setQuery, searchInput, setSearchInput, handleSort, handleSearch, handlePageChange, handlePageSizeChange } =
-        useApiList({
+        useApiList<MenuListItem, GetMenusQuery>({
             fetcher: getMenus,
-            getItems: (response: any) => response.data.menus,
+            getItems: (response) => unwrapApiData<{ menus: MenuListItem[] }>(response).menus,
             socketEvents: ["menu:created", "menu:updated", "menu:deleted", "food:created", "food:updated", "food:deleted", "connect"],
             initialQuery: { limit: 10, page: 1, restaurantId },
             onError: (error) => {
@@ -48,7 +48,7 @@ function MenuPage() {
         })
 
     const handleApplyFilter = (values: MenuFilterValues) => {
-        setQuery((current: any) => ({
+        setQuery((current) => ({
             ...current,
             status: values.status === "all" ? undefined : values.status,
             page: 1
@@ -59,7 +59,7 @@ function MenuPage() {
         if (key === "search") {
             setSearchInput("")
         }
-        setQuery((current: any) => ({
+        setQuery((current) => ({
             ...current,
             [key]: undefined,
             page: 1
@@ -113,7 +113,7 @@ function MenuPage() {
         </Button>
     )
 
-    const rows = menus.map((menu: any) => {
+    const rows = menus.map((menu) => {
         const status = menuStatusConfig[menu.status]
         return {
             id: menu._id,
@@ -126,7 +126,7 @@ function MenuPage() {
                 <div className="flex flex-wrap gap-1.5">
                     {menu.foods.length === 0
                         ? <span className="text-xs text-muted-foreground">Chưa có món</span>
-                        : menu.foods.map((food: any) => (
+                        : menu.foods.map((food) => (
                             <span key={food._id} className="rounded-md border bg-muted px-2 py-1 text-xs">
                                 {food.name}
                             </span>

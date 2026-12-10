@@ -1,4 +1,5 @@
 import type { ContentStatus, SortOrder } from "@/types/common"
+import type { Food } from "@/types/domain/food"
 
 export interface Menu {
     _id: string
@@ -6,6 +7,11 @@ export interface Menu {
     name: string
     description: string
     status: ContentStatus
+}
+
+export interface MenuListItem extends Menu {
+    foodCount?: number
+    foods: Food[]
 }
 
 export interface GetMenusQuery {

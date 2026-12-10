@@ -12,8 +12,8 @@ import { Badge } from "@/components/ui/badge"
 import useApiList from "@/hooks/useApiList"
 import { deleteUser, restoreUser, updateUserStatus } from "@/services/auth.service"
 import { getAllCustomers } from "@/services/customer.service"
-import type { CustomerFilterValues } from "@/types/domain/customer"
-import type { ActionTarget, Action } from "@/types/core"
+import type { Customer, GetCustomersQuery, CustomerFilterValues } from "@/types/domain/customer"
+import { unwrapApiData, type ActionTarget, type Action  } from "@/types/core"
 import { getErrorData, getLocalizedErrorMessage } from "@/services/core/error"
 import { userStatusConfig } from "@/config/status"
 import { customerActionConfig } from "@/config/action"
@@ -27,9 +27,9 @@ function CustomerPage() {
     const [result, setResult] = useState({ isOpen: false, isSuccess: false, message: "" })
 
     const { items: customers, pagination, isLoading, query, setQuery, searchInput, setSearchInput, handleSort, handleSearch, handlePageChange, handlePageSizeChange } =
-        useApiList({
+        useApiList<Customer, GetCustomersQuery>({
             fetcher: getAllCustomers,
-            getItems: (response: any) => response.data.customers,
+            getItems: (response) => unwrapApiData<{ customers: Customer[] }>(response).customers,
             socketEvents: ["user:created", "user:updated", "user:deleted", "connect"],
             onError: (error) => {
                 setResult({
@@ -41,7 +41,7 @@ function CustomerPage() {
         })
 
     const handleApplyFilter = (values: CustomerFilterValues) => {
-        setQuery((current: any) => ({
+        setQuery((current) => ({
             ...current,
             status: values.status === "all" ? undefined : values.status,
             page: 1
@@ -53,7 +53,7 @@ function CustomerPage() {
             setSearchInput("")
         }
 
-        setQuery((current: any) => ({
+        setQuery((current) => ({
             ...current,
             [key]: undefined,
             page: 1
@@ -96,7 +96,7 @@ function CustomerPage() {
         }
     }
 
-    const rows = customers.map((customer: any) => {
+    const rows = customers.map((customer) => {
         const statusConfig = userStatusConfig[customer.status]
         return {
             id: customer._id,

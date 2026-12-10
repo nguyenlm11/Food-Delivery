@@ -19,3 +19,19 @@ export interface BackendErrorResponse {
     message: string
     data: unknown
 }
+
+export interface ApiResponse<T> {
+    message: string
+    data: T
+}
+
+export function unwrapApiData<T>(response: ApiResponse<unknown>): T {
+    return response.data as T
+}
+
+export interface Pagination {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+}

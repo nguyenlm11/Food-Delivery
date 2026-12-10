@@ -3,7 +3,7 @@ import type { ContentStatus, SortOrder } from "@/types/common"
 export interface Food {
     _id: string
     restaurantId?: string
-    menuId?: string
+    menuId?: string | { _id: string; name?: string; status?: ContentStatus }
     name: string
     description: string
     originalPrice: number
