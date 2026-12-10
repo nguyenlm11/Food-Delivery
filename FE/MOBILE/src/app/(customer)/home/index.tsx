@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Pressable, ScrollView, View } from "react-native"
 import { Image } from "expo-image"
-import { ChevronDown, ChevronRight, Clock3, Flame, MapPin, Mic, RotateCcw, Search, SlidersHorizontal, Star, Utensils, type LucideIcon, Bell, PinIcon } from "lucide-react-native"
+import { ChevronDown, ChevronRight, Clock3, MapPin, Search, SlidersHorizontal, Star, Utensils, type LucideIcon, Bell } from "lucide-react-native"
 import { useCssElement } from "nativewind"
 import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useScrollOffset, useSharedValue, withTiming } from "react-native-reanimated"
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
@@ -160,21 +160,21 @@ const HomeScreen = () => {
         contentContainerStyle={{ paddingBottom: 88 + Math.max(insets.bottom, 8) + 20 }}
       >
         {/* Header theo bố cục tham khảo, giữ palette Foodie */}
-        <View className="bg-white pb-4">
+        <View className="bg-white pb-3">
           {/* Khối cam bo góc dưới, thanh search nằm đúng ranh giới */}
-          <View className=" bg-primary px-5 pb-10 pt-10">
+          <View className="bg-primary px-5 py-10">
             <View className="flex-row items-center">
               <Pressable
                 accessibilityRole="button"
                 hitSlop={10}
-                className="h-10 w-10 items-center justify-center"
+                className="h-8 w-8 items-center justify-center pl-2"
               >
-                <HomeIcon icon={MapPin} size={23} color="#FFFFFF" />
+                <HomeIcon icon={MapPin} size={25} color="#FFFFFF" />
               </Pressable>
 
-              <View className="min-w-0 flex-1">
-                <Text className="text-[11px] font-medium text-white/80">Giao đến</Text>
-                <Pressable className="mt-0.5 flex-row items-center gap-1">
+              <View className="min-w-0 flex-1 pl-2">
+                <Text className="text-sm font-medium text-white/80">Giao đến</Text>
+                <Pressable className="flex-row items-center">
                   <Text numberOfLines={1} className="text-xl font-extrabold text-white">
                     S1.03 Vinhome Grand Park
                   </Text>
@@ -201,9 +201,6 @@ const HomeScreen = () => {
             <Text numberOfLines={1} className="ml-3 flex-1 text-[14px] font-medium text-placeholder">
               Bạn đang thèm gì nào?
             </Text>
-            <View className="h-10 w-10 items-center justify-center rounded-full bg-white">
-              <HomeIcon icon={Mic} size={18} color="#F97316" />
-            </View>
           </Pressable>
 
           {/* Hàng chip lọc: hiện khi cuộn xuống. Giai đoạn này chỉ là UI. */}
