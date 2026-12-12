@@ -26,6 +26,44 @@
   --color-accent: var(--surface-hover);
   --color-accent-foreground: var(--foreground);
   --color-ring: var(--primary);
+
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
+  --color-info: var(--info);
+  --color-info-surface: var(--info-surface);
+  --color-neutral: var(--neutral);
+  --color-neutral-surface: var(--neutral-surface);
+  --color-scrim: var(--scrim);
+
+  --shadow-card: 0 3px 8px rgba(57, 39, 25, 0.06);
+
+  --radius-sm: 0.5236rem; /* 7.33px */
+  --radius-md: 0.6986rem; /* 9.78px */
+  --radius-lg: 0.873rem; /* 12.22px */
+  --radius-xl: 1.2221rem; /* 17.11px */
+  --radius-2xl: 1.5714rem; /* 22px — bo góc card dùng nhiều nhất */
+  --radius-3xl: 1.9207rem; /* 26.89px */
+  --radius-4xl: 2.27rem; /* 31.78px */
+
+  --text-fine: 0.6429rem; /* 9px */
+  --text-micro: 0.7143rem; /* 10px */
+  --text-label: 0.7857rem; /* 11px */
+  --text-caption: 0.8571rem; /* 12px */
+  --text-body-sm: 0.9286rem; /* 13px */
+  --text-body: 1rem; /* 14px */
+  --text-subtitle: 1.0714rem; /* 15px */
+  --text-body-lg: 1.1429rem; /* 16px */
+  --text-title: 1.2143rem; /* 17px */
+  --text-lead: 1.2857rem; /* 18px */
+  --text-section: 1.3571rem; /* 19px */
+  --text-display-sm: 1.5714rem; /* 22px */
+  --text-display: 1.7857rem; /* 25px */
+  --text-display-md: 1.9286rem; /* 27px */
+  --text-display-xl: 2.1429rem; /* 30px */
+  --text-hero-sm: 2.5714rem; /* 36px */
+  --text-hero-lg: 3rem; /* 42px */
 }
 
 :root {
@@ -48,4 +86,17 @@
   --link: #E66D12;
   --subtle-foreground: #8B817C;
   --surface-hover: #FFF8F1;
+
+  --success: #15803D;
+  --success-surface: #DCFCE7;
+  --warning: #B45309;
+  --warning-surface: #FEF3C7;
+  --info: #1D4ED8;
+  --info-surface: #DBEAFE;
+  --neutral: #57534E;
+  --neutral-surface: #F5F5F4;
+
+  --scrim: #1C1917;
+
+  --radius: 0.873rem;
 }

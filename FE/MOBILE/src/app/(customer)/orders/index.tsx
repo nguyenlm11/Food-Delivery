@@ -35,6 +35,7 @@ export interface OrderFoodPreview {
 export interface OrderListItem {
   _id: string
   orderCode: string
+  restaurantId?: string
   restaurantName?: string
   restaurantLogo?: string
   driverName?: string
@@ -78,6 +79,7 @@ const MOCK_ORDERS: OrderListItem[] = [
     _id: "mock-1",
     orderCode: "FD26121001",
     restaurantName: "Bếp Nhà · Cơm ngon mỗi ngày",
+    restaurantId: "rest-1",
     restaurantLogo: "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=200&auto=format&fit=crop&q=80",
     driverName: "Nguyễn Văn A",
     paymentMethod: "WALLET",
@@ -95,6 +97,7 @@ const MOCK_ORDERS: OrderListItem[] = [
     _id: "mock-2",
     orderCode: "FD26120908",
     restaurantName: "The Burger Corner",
+    restaurantId: "rest-2",
     restaurantLogo: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=200&auto=format&fit=crop&q=80",
     paymentMethod: "CASH",
     status: "PENDING",
@@ -110,6 +113,7 @@ const MOCK_ORDERS: OrderListItem[] = [
     _id: "mock-3",
     orderCode: "FD26120812",
     restaurantName: "Phở Hà Nội",
+    restaurantId: "rest-3",
     restaurantLogo: "https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?w=200&auto=format&fit=crop&q=80",
     driverName: "Trần Minh Tuấn",
     paymentMethod: "WALLET",
@@ -126,6 +130,7 @@ const MOCK_ORDERS: OrderListItem[] = [
     _id: "mock-4",
     orderCode: "FD26120703",
     restaurantName: "Trà sữa Mộc",
+    restaurantId: "rest-closed",
     restaurantLogo: "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=200&auto=format&fit=crop&q=80",
     paymentMethod: "WALLET",
     status: "CANCELLED",
@@ -221,7 +226,7 @@ export default function OrdersScreen() {
                 >
                   <Text
                     numberOfLines={1}
-                    className={selected ? "text-[13px] font-bold text-white" : "text-[13px] font-medium text-muted-foreground"}
+                    className={selected ? "text-body-sm font-bold text-white" : "text-body-sm font-medium text-muted-foreground"}
                   >
                     {tab.label}
                   </Text>
@@ -236,10 +241,10 @@ export default function OrdersScreen() {
             <View className="h-16 w-16 items-center justify-center rounded-full bg-muted">
               <ReceiptText size={28} color="#756A66" />
             </View>
-            <Text className="mt-4 text-center text-[15px] font-semibold text-foreground">
+            <Text className="mt-4 text-center text-subtitle font-semibold text-foreground">
               {activeEmptyMessage}
             </Text>
-            <Text className="mt-1 text-center text-[13px] text-muted-foreground">
+            <Text className="mt-1 text-center text-body-sm text-muted-foreground">
               Các đơn hàng của bạn sẽ xuất hiện tại đây.
             </Text>
           </View>
@@ -279,10 +284,10 @@ function OrderCard({ order }: { order: OrderListItem }) {
       {/* Hàng 1: mã đơn + trạng thái */}
       <View className="flex-row items-start justify-between gap-2">
         <View className="min-w-0 flex-1">
-          <Text numberOfLines={1} className="text-[15px] font-bold text-foreground">
+          <Text numberOfLines={1} className="text-subtitle font-bold text-foreground">
             Đơn hàng #{order.orderCode}
           </Text>
-          <Text className="mt-0.5 text-[12px] text-muted-foreground">
+          <Text className="mt-0.5 text-caption text-muted-foreground">
             {timeLabel}, {dayLabel}
           </Text>
         </View>
@@ -292,11 +297,11 @@ function OrderCard({ order }: { order: OrderListItem }) {
       {/* Hàng 2: quán + tài xế */}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Xem chi tiết đơn ${order.orderCode}`}
+        accessibilityLabel={`Xem quán ${order.restaurantName ?? "Nhà hàng"}`}
         onPress={() =>
           router.push({
-            pathname: "/(customer)/orders/[orderId]",
-            params: { orderId: order._id },
+            pathname: "/restaurant/[restaurantId]",
+            params: { restaurantId: order.restaurantId ?? "" },
           })
         }
         className="mt-3 flex-row items-center gap-2.5 active:opacity-70"
@@ -315,10 +320,10 @@ function OrderCard({ order }: { order: OrderListItem }) {
           </View>
         )}
         <View className="min-w-0 flex-1">
-          <Text numberOfLines={1} className="text-[14px] font-bold text-foreground">
+          <Text numberOfLines={1} className="text-body font-bold text-foreground">
             {order.restaurantName ?? "Nhà hàng"}
           </Text>
-          <Text numberOfLines={1} className="text-[12px] text-muted-foreground">
+          <Text numberOfLines={1} className="text-caption text-muted-foreground">
             Giao bởi: {order.driverName ?? "—"}
           </Text>
         </View>
@@ -327,7 +332,7 @@ function OrderCard({ order }: { order: OrderListItem }) {
 
       {/* Hàng 3: tên món */}
       {foodNamesLabel ? (
-        <Text numberOfLines={2} className="mt-3 text-[13px] text-foreground">
+        <Text numberOfLines={2} className="mt-3 text-body-sm text-foreground">
           {foodNamesLabel}
           {remainingFoods > 0 ? ` +${remainingFoods} món khác` : ""}
         </Text>
@@ -347,7 +352,7 @@ function OrderCard({ order }: { order: OrderListItem }) {
           ))}
           {remainingFoods > 0 ? (
             <View className="h-12 w-12 items-center justify-center rounded-[10px] bg-muted">
-              <Text className="text-[11px] font-semibold text-muted-foreground">
+              <Text className="text-label font-semibold text-muted-foreground">
                 +{remainingFoods} món
               </Text>
             </View>
@@ -355,12 +360,12 @@ function OrderCard({ order }: { order: OrderListItem }) {
         </View>
 
         <View className="items-end">
-          <Text className="text-[16px] font-extrabold text-primary">
+          <Text className="text-body-lg font-extrabold text-primary">
             {order.totalAmount.toLocaleString("vi-VN")}đ
           </Text>
           <View className="mt-0.5 flex-row items-center gap-1">
             <PaymentIcon size={13} color="#756A66" />
-            <Text className="text-[11px] text-muted-foreground">
+            <Text className="text-label text-muted-foreground">
               Thanh toán: {PAYMENT_LABEL[order.paymentMethod]}
             </Text>
           </View>
@@ -379,7 +384,7 @@ function OrderCard({ order }: { order: OrderListItem }) {
         }
         className="mt-3.5 flex-row items-center justify-center gap-0.5 rounded-full border border-primary py-2.5 active:opacity-70"
       >
-        <Text className="text-[13px] font-bold text-primary">Xem chi tiết</Text>
+        <Text className="text-body-sm font-bold text-primary">Xem chi tiết</Text>
         <ChevronRight size={15} color="#F97316" />
       </Pressable>
     </View>
@@ -393,32 +398,32 @@ function StatusBadge({ status }: { status: OrderStatus }) {
   > = {
     PENDING: {
       icon: ClipboardClock,
-      badgeClass: "bg-amber-100",
-      textClass: "text-amber-700",
+      badgeClass: "bg-warning-surface",
+      textClass: "text-warning",
       iconColor: "#B45309",
     },
     CONFIRMED: {
       icon: ClipboardClock,
-      badgeClass: "bg-amber-100",
-      textClass: "text-amber-700",
+      badgeClass: "bg-warning-surface",
+      textClass: "text-warning",
       iconColor: "#B45309",
     },
     DELIVERING: {
       icon: Bike,
-      badgeClass: "bg-blue-100",
-      textClass: "text-blue-700",
+      badgeClass: "bg-info-surface",
+      textClass: "text-info",
       iconColor: "#1D4ED8",
     },
     DELIVERED: {
       icon: CheckCircle2,
-      badgeClass: "bg-green-100",
-      textClass: "text-green-700",
+      badgeClass: "bg-success-surface",
+      textClass: "text-success",
       iconColor: "#15803D",
     },
     CANCELLED: {
       icon: XCircle,
-      badgeClass: "bg-stone-200",
-      textClass: "text-stone-600",
+      badgeClass: "bg-neutral-surface",
+      textClass: "text-neutral",
       iconColor: "#57534E",
     },
   }
@@ -429,7 +434,7 @@ function StatusBadge({ status }: { status: OrderStatus }) {
   return (
     <View className={`flex-row items-center gap-1 rounded-full px-2.5 py-1 ${config.badgeClass}`}>
       <Icon size={13} color={config.iconColor} />
-      <Text className={`text-[12px] font-bold ${config.textClass}`}>
+      <Text className={`text-caption font-bold ${config.textClass}`}>
         {STATUS_LABEL[status]}
       </Text>
     </View>

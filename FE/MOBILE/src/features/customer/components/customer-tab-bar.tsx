@@ -1,4 +1,4 @@
-﻿import { type ComponentProps, useEffect, useState } from "react"
+import { type ComponentProps, useEffect, useState } from "react"
 import { Pressable, Text, View } from "react-native"
 import { Tabs, usePathname } from "expo-router"
 import { Heart, Home, Receipt, Ticket, UserRound, type LucideIcon } from "lucide-react-native"
@@ -87,13 +87,14 @@ export default function CustomerTabBar({
   return (
     <Animated.View
       pointerEvents="box-none"
-      style={[{ position: "absolute", left: 0, right: 0, bottom: 0 }, barStyle]}
+      className="absolute inset-x-0 bottom-0"
+      style={barStyle}
     >
       <View
         onLayout={(event) => setBarWidth(event.nativeEvent.layout.width)}
         className="mx-4 flex-row items-center rounded-full border border-border bg-surface p-2"
         style={{
-          marginBottom: bottomInset + 10,
+          marginBottom: 5,
           shadowColor: "#392719",
           shadowOffset: { width: 0, height: 6 },
           shadowOpacity: 0.08,
@@ -131,7 +132,7 @@ export default function CustomerTabBar({
               <Text
                 numberOfLines={1}
                 maxFontSizeMultiplier={1.15}
-                className={`text-[10px] ${active ? "font-bold text-white" : "font-medium text-muted-foreground"
+                className={`text-micro ${active ? "font-bold text-white" : "font-medium text-muted-foreground"
                   }`}
               >
                 {tab.label}

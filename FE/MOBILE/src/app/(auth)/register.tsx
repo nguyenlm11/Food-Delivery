@@ -84,9 +84,9 @@ export default function RegisterScreen() {
             <Utensils size={34} color="#FFFFFF" strokeWidth={2} />
           </View>
 
-          <Text className="text-[36px] font-extrabold tracking-tight text-white">Foodie</Text>
+          <Text className="text-hero-sm font-extrabold tracking-tight text-white">Foodie</Text>
           <Text className="mt-1 text-xs font-semibold tracking-[2.5px] text-white/85">GOOD FOOD, GOOD MOOD</Text>
-          <Text className="mt-4 text-center text-[15px] font-medium text-white">Tạo tài khoản của bạn</Text>
+          <Text className="mt-4 text-center text-subtitle font-medium text-white">Tạo tài khoản của bạn</Text>
         </View>
 
         <View className="min-h-0 flex-1 rounded-t-[34px] bg-surface">
@@ -105,7 +105,7 @@ export default function RegisterScreen() {
           >
             <View className="flex-1">
               <View>
-                <Text className="text-[25px] font-extrabold text-heading">Tạo tài khoản</Text>
+                <Text className="text-display font-extrabold text-heading">Tạo tài khoản</Text>
                 <Text className="mt-2 text-sm leading-6 text-muted-foreground">
                   Điền thông tin bên dưới để tạo tài khoản Foodie của bạn.
                 </Text>
