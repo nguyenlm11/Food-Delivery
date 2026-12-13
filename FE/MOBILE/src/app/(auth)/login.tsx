@@ -51,9 +51,9 @@ export default function LoginScreen() {
             <Utensils size={34} color="#FFFFFF" strokeWidth={2} />
           </View>
 
-          <Text className="text-[36px] font-extrabold tracking-tight text-white">Foodie</Text>
+          <Text className="text-hero-sm font-extrabold tracking-tight text-white">Foodie</Text>
           <Text className="mt-1 text-xs font-semibold tracking-[2.5px] text-white/85">GOOD FOOD, GOOD MOOD</Text>
-          <Text className="mt-4 text-center text-[15px] font-medium text-white">Chào mừng bạn trở lại!</Text>
+          <Text className="mt-4 text-center text-subtitle font-medium text-white">Chào mừng bạn trở lại!</Text>
         </View>
 
         <View className="min-h-0 flex-1 rounded-t-[34px] bg-surface">
@@ -73,7 +73,7 @@ export default function LoginScreen() {
           >
             <View className="flex-1">
               <View>
-                <Text className="text-[25px] font-extrabold text-heading">
+                <Text className="text-display font-extrabold text-heading">
                   Đăng nhập
                 </Text>
 
@@ -189,7 +189,7 @@ export default function LoginScreen() {
                   accessibilityLabel="Tiếp tục với Facebook"
                   className="h-12 w-12 items-center justify-center rounded-full border border-border bg-surface"
                 >
-                  <Text className="text-[27px] font-extrabold text-[#1877F2]">
+                  <Text className="text-display-md font-extrabold text-[#1877F2]">
                     f
                   </Text>
                 </Pressable>

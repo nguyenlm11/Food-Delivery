@@ -40,9 +40,9 @@ export default function ForgotPasswordScreen() {
             <Utensils size={34} color="#FFFFFF" strokeWidth={2} />
           </View>
 
-          <Text className="text-[36px] font-extrabold tracking-tight text-white">Foodie</Text>
+          <Text className="text-hero-sm font-extrabold tracking-tight text-white">Foodie</Text>
           <Text className="mt-1 text-xs font-semibold tracking-[2.5px] text-white/85">GOOD FOOD, GOOD MOOD</Text>
-          <Text className="mt-4 text-center text-[15px] font-medium text-white">Khôi phục tài khoản!</Text>
+          <Text className="mt-4 text-center text-subtitle font-medium text-white">Khôi phục tài khoản!</Text>
         </View>
 
         <View className="min-h-0 flex-1 rounded-t-[34px] bg-surface">
@@ -61,7 +61,7 @@ export default function ForgotPasswordScreen() {
           >
             <View className="flex-1">
               <View>
-                <Text className="text-[25px] font-extrabold text-heading">Quên mật khẩu?</Text>
+                <Text className="text-display font-extrabold text-heading">Quên mật khẩu?</Text>
                 <Text className="mt-2 text-sm leading-6 text-muted-foreground">
                   Đừng lo lắng! Hãy nhập email đã đăng ký. Chúng tôi sẽ giúp bạn khôi phục tài khoản.
                 </Text>

@@ -9,14 +9,17 @@ export default function CustomerLayout() {
     <CustomerTabVisibilityProvider>
       <Tabs
         backBehavior="initialRoute"
-        screenOptions={{ headerShown: false }}
+        screenOptions={{
+          headerShown: false,
+          sceneStyle: { backgroundColor: "transparent" },
+        }}
         tabBar={(props) => <CustomerTabBar {...props} />}
       >
-        <Tabs.Screen name="orders" options={{ title: "Đơn hàng" }} />
-        <Tabs.Screen name="vouchers/index" options={{ title: "Ưu đãi" }} />
         <Tabs.Screen name="home/index" options={{ title: "Trang chủ" }} />
+        <Tabs.Screen name="orders" options={{ title: "Lịch sử" }} />
         <Tabs.Screen name="favorites/index" options={{ title: "Yêu thích" }} />
         <Tabs.Screen name="profile/index" options={{ title: "Cá nhân" }} />
+        <Tabs.Screen name="cart/index" options={{ title: "Giỏ hàng" }} />
       </Tabs>
     </CustomerTabVisibilityProvider>
   )

@@ -1,12 +1,13 @@
 import { useState } from "react"
 import { Pressable, ScrollView, View } from "react-native"
 import { Image } from "expo-image"
-import { ChevronDown, ChevronRight, Clock3, MapPin, Search, SlidersHorizontal, Star, Utensils, type LucideIcon, Bell } from "lucide-react-native"
+import { ChevronDown, ChevronRight, Clock3, MapPin, Search, Star, Utensils, type LucideIcon, Bell } from "lucide-react-native"
 import { useCssElement } from "nativewind"
-import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useScrollOffset, useSharedValue, withTiming } from "react-native-reanimated"
+import Animated, { useAnimatedRef, useAnimatedStyle, useScrollOffset, useSharedValue, withTiming } from "react-native-reanimated"
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { Text } from "../../../shared/ui/text"
 import { useCustomerTabScroll } from "../../../features/customer/components/customer-tab-visibility"
+import { router } from "expo-router"
 
 // NOTE(BE): Danh mục thật lấy từ GET /categories: { name, slug, iconImage }.
 // Hiện chưa nối API nên dùng ảnh minh hoạ tạm; khi nối sẽ đổi sang ảnh iconImage.
@@ -25,6 +26,7 @@ const categories = [
 // Chưa có rating, thời gian giao dự kiến hay khoảng cách. Các số dưới đây là giá trị tạm để dựng UI.
 const featuredRestaurants = [
   {
+    _id: "rest-1",
     name: "Bếp Nhà · Cơm ngon mỗi ngày",
     cuisine: "Cơm Việt · Món nhà làm",
     rating: "4.8",
@@ -34,6 +36,7 @@ const featuredRestaurants = [
     offer: "Giảm 25.000đ",
   },
   {
+    _id: "rest-2",
     name: "The Burger Corner",
     cuisine: "Burger · Đồ ăn nhanh",
     rating: "4.7",
@@ -43,6 +46,7 @@ const featuredRestaurants = [
     offer: "Ưu đãi đến 30%",
   },
   {
+    _id: "rest-3",
     name: "Pizza & Friends",
     cuisine: "Pizza · Món Ý",
     rating: "4.9",
@@ -84,6 +88,7 @@ const recentOrders = [
 
 const nearbyRestaurants = [
   {
+    _id: featuredRestaurants[0]._id,
     name: "Bếp Nhà · Cơm ngon mỗi ngày",
     cuisine: "Cơm Việt · Món nhà làm",
     rating: "4.8",
@@ -93,6 +98,7 @@ const nearbyRestaurants = [
     offer: "Giảm 25.000đ",
   },
   {
+    _id: featuredRestaurants[1]._id,
     name: "The Burger Corner",
     cuisine: "Burger · Đồ ăn nhanh",
     rating: "4.7",
@@ -102,6 +108,7 @@ const nearbyRestaurants = [
     offer: "Ưu đãi đến 30%",
   },
   {
+    _id: featuredRestaurants[2]._id,
     name: "Pizza & Friends",
     cuisine: "Pizza · Món Ý",
     rating: "4.9",
@@ -114,41 +121,14 @@ const nearbyRestaurants = [
 
 // NOTE(BE): Chưa có API tìm kiếm. Màn Search riêng sẽ làm sau; hiện chỉ dựng UI thanh search.
 
-// NOTE(BE): Chip lọc chỉ là UI; chưa có API lọc nên bấm chưa thay đổi gì.
-const filterChips = ["Lọc theo", "Dưới 18.000đ", "Từ 4.4", "Ẩm thực", "Phí giao hàng"]
-
-const cardShadow = {
-  shadowColor: "#392719",
-  shadowOffset: { width: 0, height: 3 },
-  shadowOpacity: 0.06,
-  shadowRadius: 8,
-  elevation: 2,
-}
-
 const HomeScreen = () => {
   const insets = useSafeAreaInsets()
   const tabScrollHandler = useCustomerTabScroll()
 
-  // Hàng chip lọc hiện sau khi cuộn xuống ~80px, ẩn khi về đầu trang.
-  // Đọc offset song song với handler tab bar thay vì lồng hai handler.
   const scrollRef = useAnimatedRef<Animated.ScrollView>()
-  const scrollOffset = useScrollOffset(scrollRef)
-  const chipsShown = useSharedValue(0)
-
-  useAnimatedReaction(
-    () => scrollOffset.get() > 80,
-    (passedThreshold) => {
-      chipsShown.set(withTiming(passedThreshold ? 1 : 0, { duration: 180 }))
-    }
-  )
-
-  const chipsStyle = useAnimatedStyle(() => ({
-    opacity: chipsShown.get(),
-    transform: [{ translateY: (1 - chipsShown.get()) * -8 }],
-  }))
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-white">
+    <SafeAreaView edges={["top", "left", "right"]} className="flex-1">
       <Animated.ScrollView
         ref={scrollRef}
         onScroll={tabScrollHandler}
@@ -160,8 +140,7 @@ const HomeScreen = () => {
         contentContainerStyle={{ paddingBottom: 88 + Math.max(insets.bottom, 8) + 20 }}
       >
         {/* Header theo bố cục tham khảo, giữ palette Foodie */}
-        <View className="bg-white pb-3">
-          {/* Khối cam bo góc dưới, thanh search nằm đúng ranh giới */}
+        <View className="pb-3">
           <View className="bg-primary px-5 py-10">
             <View className="flex-row items-center">
               <Pressable
@@ -198,38 +177,10 @@ const HomeScreen = () => {
             className="-mt-7 mx-5 h-14 flex-row items-center rounded-full bg-muted pl-4 pr-2 active:opacity-80"
           >
             <HomeIcon icon={Search} size={21} color="#756A66" />
-            <Text numberOfLines={1} className="ml-3 flex-1 text-[14px] font-medium text-placeholder">
+            <Text numberOfLines={1} className="ml-3 flex-1 text-body font-medium text-placeholder">
               Bạn đang thèm gì nào?
             </Text>
           </Pressable>
-
-          {/* Hàng chip lọc: hiện khi cuộn xuống. Giai đoạn này chỉ là UI. */}
-          <Animated.View style={chipsStyle} className="mt-3">
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
-            >
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Bộ lọc"
-                className="h-9 w-9 items-center justify-center rounded-full border border-border bg-white active:opacity-70"
-              >
-                <HomeIcon icon={SlidersHorizontal} size={16} color="#2D211D" />
-              </Pressable>
-
-              {filterChips.map((chip) => (
-                <Pressable
-                  key={chip}
-                  accessibilityRole="button"
-                  accessibilityLabel={chip}
-                  className="h-9 flex-row items-center rounded-full border border-border bg-white px-3.5 active:opacity-70"
-                >
-                  <Text className="text-[12px] font-semibold text-foreground">{chip}</Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-          </Animated.View>
         </View>
 
         {/* Danh mục: cuộn ngang, ngay dưới header */}
@@ -255,7 +206,7 @@ const HomeScreen = () => {
                     style={{ width: "100%", height: "100%" }}
                   />
                 </View>
-                <Text numberOfLines={2} className="mt-2 text-center text-[11px] font-semibold text-foreground">
+                <Text numberOfLines={2} className="mt-2 text-center text-label font-semibold text-foreground">
                   {category.name}
                 </Text>
               </Pressable>
@@ -264,7 +215,7 @@ const HomeScreen = () => {
         </View>
 
         {/* Banner khuyến mãi: thu nhỏ, đặt dưới danh mục */}
-        <View className="mx-5 mt-5 h-[140px] overflow-hidden rounded-[22px] border border-primary-hover bg-primary-hover">
+        <View className="mx-5 mt-5 h-[140px] overflow-hidden rounded-[22px] border border-border">
           <Image
             source={{ uri: featuredRestaurants[1].image }}
             contentFit="cover"
@@ -274,17 +225,17 @@ const HomeScreen = () => {
 
           <View className="flex-1 justify-center px-5">
             <View className="self-start rounded-full bg-[#FFB15F] px-3 py-1">
-              <Text className="text-[9px] font-extrabold tracking-wider text-[#57240D]">
+              <Text className="text-fine font-extrabold tracking-wider text-[#57240D]">
                 DEAL NGON MỖI NGÀY
               </Text>
             </View>
 
-            <Text className="mt-2 text-[22px] font-black leading-[27px] text-white">
+            <Text className="mt-2 text-display-sm font-black leading-[27px] text-white">
               Ăn ngon thả ga, giảm đến 30%
             </Text>
 
-            <View className="mt-2.5 self-start rounded-full bg-surface px-3.5 py-1.5">
-              <Text className="text-[10px] font-extrabold text-primary">Khám phá ưu đãi</Text>
+            <View className="mt-2.5 self-start rounded-full bg-muted px-3.5 py-1.5">
+              <Text className="text-micro font-extrabold text-primary">Khám phá ưu đãi</Text>
             </View>
           </View>
         </View>
@@ -301,19 +252,18 @@ const HomeScreen = () => {
             {recentOrders.map((order) => (
               <View
                 key={order.name}
-                className="w-[190px] flex-row items-center gap-3 rounded-[18px] border border-border bg-surface p-2.5"
-                style={cardShadow}
+                className="w-[190px] flex-row items-center gap-3 rounded-[18px] border border-border bg-muted p-2.5 shadow-card android:elevation-sm"
               >
                 <FoodImage uri={order.image} label={order.name} height={56} width={56} radius={14} />
 
                 <View className="min-w-0 flex-1">
-                  <Text numberOfLines={1} className="text-[12px] font-extrabold text-foreground">
+                  <Text numberOfLines={1} className="text-caption font-extrabold text-foreground">
                     {order.name}
                   </Text>
-                  <Text numberOfLines={1} className="mt-0.5 text-[10px] text-muted-foreground">
+                  <Text numberOfLines={1} className="mt-0.5 text-micro text-muted-foreground">
                     {order.restaurant}
                   </Text>
-                  <Text className="mt-1 text-[12px] font-extrabold text-primary">{order.price}</Text>
+                  <Text className="mt-1 text-caption font-extrabold text-primary">{order.price}</Text>
                 </View>
               </View>
             ))}
@@ -330,37 +280,44 @@ const HomeScreen = () => {
             contentContainerStyle={{ paddingHorizontal: 20, gap: 14, paddingBottom: 5 }}
           >
             {featuredRestaurants.map((restaurant) => (
-              <View
+              <Pressable
                 key={restaurant.name}
-                className="w-[270px] overflow-hidden rounded-[22px] border border-border bg-surface"
-                style={cardShadow}
+                accessibilityRole="button"
+                accessibilityLabel={`Xem quán ${restaurant.name}`}
+                onPress={() =>
+                  router.push({
+                    pathname: "/restaurant/[restaurantId]",
+                    params: { restaurantId: restaurant._id },
+                  })
+                }
+                className="w-[270px] overflow-hidden rounded-[22px] border border-border bg-muted active:opacity-80 shadow-card android:elevation-sm"
               >
                 <View>
                   <FoodImage uri={restaurant.image} label={restaurant.name} height={158} radius={0} />
-                  <View className="absolute bottom-3 left-3 flex-row items-center rounded-full bg-surface px-2.5 py-1.5">
+                  <View className="absolute bottom-3 left-3 flex-row items-center rounded-full bg-muted px-2.5 py-1.5">
                     <HomeIcon icon={Star} size={13} color="#F4A623" />
-                    <Text className="ml-1 text-[11px] font-extrabold text-foreground">
+                    <Text className="ml-1 text-label font-extrabold text-foreground">
                       {restaurant.rating}
                     </Text>
                   </View>
                 </View>
 
                 <View className="p-3.5">
-                  <Text numberOfLines={1} className="text-[15px] font-extrabold text-foreground">
+                  <Text numberOfLines={1} className="text-subtitle font-extrabold text-foreground">
                     {restaurant.name}
                   </Text>
-                  <Text numberOfLines={1} className="mt-1 text-[11px] text-muted-foreground">
+                  <Text numberOfLines={1} className="mt-1 text-label text-muted-foreground">
                     {restaurant.cuisine}
                   </Text>
 
                   <View className="mt-2.5 flex-row items-center">
                     <HomeIcon icon={Clock3} size={13} color="#756A66" />
-                    <Text className="ml-1 text-[11px] text-muted-foreground">{restaurant.time}</Text>
+                    <Text className="ml-1 text-label text-muted-foreground">{restaurant.time}</Text>
                     <View className="mx-2 h-1 w-1 rounded-full bg-placeholder" />
-                    <Text className="text-[11px] text-muted-foreground">{restaurant.distance}</Text>
+                    <Text className="text-label text-muted-foreground">{restaurant.distance}</Text>
                   </View>
                 </View>
-              </View>
+              </Pressable>
             ))}
           </ScrollView>
         </View>
@@ -377,23 +334,22 @@ const HomeScreen = () => {
             {popularFoods.map((food) => (
               <View
                 key={food.name}
-                className="w-[166px] overflow-hidden rounded-[21px] border border-border bg-surface"
-                style={cardShadow}
+                className="w-[166px] overflow-hidden rounded-[21px] border border-border bg-muted shadow-card android:elevation-sm"
               >
                 <FoodImage uri={food.image} label={food.name} height={142} radius={0} />
 
                 <View className="p-3">
-                  <Text numberOfLines={2} className="min-h-[40px] text-[13px] font-bold leading-5 text-foreground">
+                  <Text numberOfLines={2} className="min-h-[40px] text-body-sm font-bold leading-5 text-foreground">
                     {food.name}
                   </Text>
-                  <Text numberOfLines={1} className="mt-1 text-[10px] text-muted-foreground">
+                  <Text numberOfLines={1} className="mt-1 text-micro text-muted-foreground">
                     {food.restaurant}
                   </Text>
 
                   <View className="mt-3 flex-row items-center justify-between border-t border-border pt-2.5">
-                    <Text className="text-[15px] font-extrabold text-primary">{food.price}</Text>
+                    <Text className="text-subtitle font-extrabold text-primary">{food.price}</Text>
                     <View className="h-7 w-7 items-center justify-center rounded-full bg-primary">
-                      <Text className="text-[19px] font-medium leading-6 text-white">+</Text>
+                      <Text className="text-section font-medium leading-6 text-white">+</Text>
                     </View>
                   </View>
                 </View>
@@ -408,39 +364,46 @@ const HomeScreen = () => {
 
           <View className="mx-5">
             {nearbyRestaurants.map((restaurant) => (
-              <View
+              <Pressable
                 key={restaurant.name}
-                className="mb-3 flex-row gap-3 rounded-[20px] border border-border bg-surface p-3"
-                style={cardShadow}
+                accessibilityRole="button"
+                accessibilityLabel={`Xem quán ${restaurant.name}`}
+                onPress={() =>
+                  router.push({
+                    pathname: "/restaurant/[restaurantId]",
+                    params: { restaurantId: restaurant._id },
+                  })
+                }
+                className="mb-3 flex-row gap-3 rounded-[20px] border border-border bg-muted p-3 active:opacity-80 shadow-card android:elevation-sm"
               >
                 <FoodImage uri={restaurant.image} label={restaurant.name} height={108} width={112} radius={15} />
 
                 <View className="min-w-0 flex-1 justify-center">
-                  <Text numberOfLines={2} className="text-[13px] font-extrabold leading-[19px] text-foreground">
+                  <Text numberOfLines={2} className="text-body-sm font-extrabold leading-[19px] text-foreground">
                     {restaurant.name}
                   </Text>
 
-                  <Text numberOfLines={1} className="mt-1 text-[11px] text-muted-foreground">
+                  <Text numberOfLines={1} className="mt-1 text-label text-muted-foreground">
                     {restaurant.cuisine}
                   </Text>
 
                   <View className="mt-2 flex-row items-center">
                     <HomeIcon icon={Star} size={13} color="#F4A623" />
-                    <Text className="ml-1 text-[11px] font-bold text-foreground">{restaurant.rating}</Text>
-                    <Text numberOfLines={1} className="ml-2 flex-1 text-[10px] text-muted-foreground">
+                    <Text className="ml-1 text-label font-bold text-foreground">{restaurant.rating}</Text>
+                    <Text numberOfLines={1} className="ml-2 flex-1 text-micro text-muted-foreground">
                       {restaurant.distance} · {restaurant.time}
                     </Text>
                   </View>
 
                   <View className="mt-2 self-start rounded-md border border-primary/30 bg-primary/10 px-2 py-1">
-                    <Text className="text-[10px] font-bold text-primary">{restaurant.offer}</Text>
+                    <Text className="text-micro font-bold text-primary">{restaurant.offer}</Text>
                   </View>
                 </View>
 
                 <View className="justify-center">
                   <HomeIcon icon={ChevronRight} size={18} color="#B8B0AD" />
                 </View>
-              </View>
+              </Pressable>
             ))}
           </View>
         </View>
@@ -462,14 +425,14 @@ const SectionHeading = ({
     <View className="mb-4 flex-row items-start justify-between px-5">
       <View className="min-w-0 flex-1">
         <View className="flex-row items-center gap-2">
-          <Text className="text-[19px] font-extrabold text-foreground">{title}</Text>
+          <Text className="text-section font-extrabold text-foreground">{title}</Text>
           {icon ? <HomeIcon icon={icon} size={19} color="#F97316" /> : null}
         </View>
-        <Text className="mt-1 text-[12px] text-muted-foreground">{subtitle}</Text>
+        <Text className="mt-1 text-caption text-muted-foreground">{subtitle}</Text>
       </View>
 
       <Pressable className="mt-1 flex-row items-center gap-0.5" accessibilityRole="button" accessibilityLabel={`Xem tất cả ${title}`}>
-        <Text className="text-[12px] font-semibold text-primary">Xem tất cả</Text>
+        <Text className="text-caption font-semibold text-primary">Xem tất cả</Text>
         <HomeIcon icon={ChevronRight} size={14} color="#F97316" />
       </Pressable>
     </View>
@@ -522,7 +485,7 @@ const FoodImage = ({
     >
       <View className="absolute inset-0 items-center justify-center gap-2">
         <HomeIcon icon={Utensils} size={25} color="#B8AA9C" />
-        <Text className="text-[10px] text-subtle-foreground">
+        <Text className="text-micro text-subtle-foreground">
           {failed ? "Ảnh chưa khả dụng" : "Ảnh minh họa"}
         </Text>
       </View>

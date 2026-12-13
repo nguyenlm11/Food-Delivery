@@ -515,7 +515,7 @@ export default function OnboardingScreen() {
           renderItem={({ item }) => (
             <View style={{ width }} className="items-center justify-center px-7">
               <Illustration type={item.key} />
-              <Text className="mt-1 text-center text-[30px] font-bold leading-9 text-[#342B2A]">{item.title}</Text>
+              <Text className="mt-1 text-center text-display-xl font-bold leading-9 text-[#342B2A]">{item.title}</Text>
               <Text className="mt-4 max-w-xs text-center text-base leading-6 text-[#756A66]">{item.description}</Text>
             </View>
           )}

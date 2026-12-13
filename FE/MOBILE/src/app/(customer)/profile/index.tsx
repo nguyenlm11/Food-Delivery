@@ -4,6 +4,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import Animated from "react-native-reanimated"
 import { ChevronRight, type LucideIcon } from "lucide-react-native"
 import { Text } from "../../../shared/ui/text"
+import ScreenHeader from "../../../shared/components/screen-header"
 import { useCustomerTabScroll } from "../../../features/customer/components/customer-tab-visibility"
 
 const openComingSoon = () => {
@@ -27,7 +28,6 @@ const sections = [
     items: [
       { label: "Ví Foodie", value: "0đ", onPress: openComingSoon },
       { label: "Voucher của tôi", badge: "Mới", onPress: () => router.navigate("/(customer)/vouchers") },
-      { label: "Điểm thưởng", value: "0 điểm", onPress: openComingSoon },
     ],
   },
   {
@@ -39,7 +39,6 @@ const sections = [
       { label: "Địa chỉ giao hàng", onPress: openComingSoon },
       { label: "Cài đặt", onPress: openComingSoon },
       { label: "Ngôn ngữ", value: "Tiếng Việt", onPress: openComingSoon },
-      { label: "Trung tâm trợ giúp", onPress: openComingSoon },
     ],
   },
 ]
@@ -49,34 +48,29 @@ export default function ProfileScreen() {
   const scrollHandler = useCustomerTabScroll()
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-white">
+    <SafeAreaView edges={["top", "left", "right"]} className="flex-1">
+      <ScreenHeader title="Tài khoản" showBack={false} />
+
       <Animated.ScrollView
         onScroll={scrollHandler}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 88 + Math.max(insets.bottom, 8) + 20 }}
       >
-        {/* Header căn giữa, không có nút back */}
-        <View className="px-5 pb-4 pt-3">
-          <Text className="text-center text-[18px] font-extrabold text-foreground">
-            Tài khoản
-          </Text>
-        </View>
-
         {/* Khối nhận diện nhỏ: avatar chữ + số điện thoại */}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Chỉnh sửa thông tin cá nhân"
           onPress={openComingSoon}
-          className="mx-5 mt-4 mb-2 flex-row items-center gap-3 border-b border-border pb-5 active:opacity-60"
+          className="mx-2 mt-3 flex-row items-center gap-3 rounded-[20px] border border-border bg-muted p-4 active:opacity-60"
         >
           <View className="h-14 w-14 items-center justify-center rounded-full bg-primary">
-            <Text className="text-[22px] font-extrabold text-white">K</Text>
+            <Text className="text-display-sm font-extrabold text-white">K</Text>
           </View>
 
           <View className="min-w-0 flex-1">
-            <Text className="text-[16px] font-bold text-foreground">Khách hàng</Text>
-            <Text className="mt-0.5 text-[13px] text-muted-foreground">
+            <Text className="text-body-lg font-bold text-foreground">Khách hàng</Text>
+            <Text className="mt-0.5 text-body-sm text-muted-foreground">
               Chưa cập nhật số điện thoại
             </Text>
           </View>
@@ -85,8 +79,8 @@ export default function ProfileScreen() {
         </Pressable>
 
         {sections.map((section) => (
-          <View key={section.title} className="mt-6 px-5">
-            <Text className="mb-1 text-[19px] font-extrabold text-foreground">
+          <View key={section.title} className="mt-4 mx-2 rounded-[20px] border border-border bg-muted px-4 py-2">
+            <Text className="mt-2 mb-1 text-section font-extrabold text-foreground">
               {section.title}
             </Text>
 
@@ -101,17 +95,17 @@ export default function ProfileScreen() {
           </View>
         ))}
 
-        <View className="mt-8 px-5">
+        <View className="mt-4 mx-2 rounded-[20px] border border-border bg-muted px-4 py-2">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Đăng xuất"
             onPress={confirmLogout}
-            className="border-t border-border py-4 active:opacity-50"
+            className="py-3 active:opacity-50"
           >
-            <Text className="text-[16px] font-semibold text-destructive">Đăng xuất</Text>
+            <Text className="text-body-lg font-semibold text-destructive">Đăng xuất</Text>
           </Pressable>
 
-          <Text className="mt-2 text-[12px] text-subtle-foreground">
+          <Text className="pb-2 text-caption text-subtle-foreground">
             Foodie · Phiên bản 1.0.0
           </Text>
         </View>
@@ -121,12 +115,7 @@ export default function ProfileScreen() {
 }
 
 // Một dòng phẳng: nhãn trái, giá trị / badge / chevron phải.
-function Row({
-  label,
-  value,
-  badge,
-  onPress,
-}: {
+function Row({ label, value, badge, onPress }: {
   label: string
   value?: string
   badge?: string
@@ -137,18 +126,18 @@ function Row({
       accessibilityRole="button"
       accessibilityLabel={value ? `${label}, ${value}` : label}
       onPress={onPress}
-      className="h-14 flex-row items-center gap-3 border-b border-[#F2EEEA] active:bg-muted"
+      className="h-14 flex-row items-center gap-3 border-t border-border active:bg-muted"
     >
-      <Text numberOfLines={1} className="min-w-0 flex-1 text-[16px] font-medium text-foreground">
+      <Text numberOfLines={1} className="min-w-0 flex-1 text-body-lg font-medium text-foreground">
         {label}
       </Text>
 
       {badge ? (
-        <Text className="text-[13px] font-bold text-destructive">{badge}</Text>
+        <Text className="text-body-sm font-bold text-destructive">{badge}</Text>
       ) : null}
 
       {value ? (
-        <Text numberOfLines={1} className="text-[15px] text-muted-foreground">
+        <Text numberOfLines={1} className="text-subtitle text-muted-foreground">
           {value}
         </Text>
       ) : null}
