@@ -2,8 +2,9 @@ import { router, useLocalSearchParams } from "expo-router"
 import { Pressable, ScrollView, View } from "react-native"
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { Image } from "expo-image"
-import { Bike, Check, ChefHat, ChevronLeft, ChevronRight, ClipboardClock, Headset, MapPin, MessageCircle, Phone, ReceiptText, TriangleAlert, XCircle } from "lucide-react-native"
+import { Bike, Check, ChefHat, ChevronRight, ClipboardClock, Headset, MapPin, MessageCircle, Phone, ReceiptText, TriangleAlert, XCircle } from "lucide-react-native"
 import { Text } from "../../../shared/ui/text"
+import ScreenHeader from "../../../shared/components/screen-header"
 import type { OrderStatus, PaymentMethod } from "./index"
 
 type PaymentStatus = "PENDING" | "PAID" | "FAILED" | "REFUNDED"
@@ -297,32 +298,13 @@ export default function OrderDetailScreen() {
   const order = MOCK_ORDER_DETAILS[orderId]
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-white">
+    <SafeAreaView edges={["top", "left", "right"]} className="flex-1">
+      <ScreenHeader title="Chi tiết đơn hàng" />
+
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 8) + 20 }}
       >
-        {/* Header cam giống Home/Orders */}
-        <View className="bg-white pb-3">
-          <View className="bg-primary px-5 py-10">
-            <View className="flex-row items-center">
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Quay lại"
-                hitSlop={10}
-                onPress={() => router.back()}
-                className="h-10 w-10 items-center justify-center rounded-full bg-white/20 active:opacity-70"
-              >
-                <ChevronLeft size={25} color="#FFFFFF" />
-              </Pressable>
-              <Text className="flex-1 text-center text-xl font-extrabold text-white">
-                Chi tiết đơn hàng
-              </Text>
-              <View className="h-10 w-10" />
-            </View>
-          </View>
-        </View>
-
         {!order ? (
           <View className="items-center px-5 pt-16">
             <View className="h-16 w-16 items-center justify-center rounded-full bg-muted">
@@ -336,8 +318,8 @@ export default function OrderDetailScreen() {
             </Text>
           </View>
         ) : (
-          <View className="px-5">
-            <View className="py-4">
+          <View className="gap-3 px-4 pt-3">
+            <View className="rounded-[20px] border border-border bg-muted p-4">
               <View className="flex-row items-start justify-between gap-2">
                 <View className="min-w-0 flex-1">
                   <Text numberOfLines={1} className="text-body-lg font-extrabold text-foreground">
@@ -363,7 +345,7 @@ export default function OrderDetailScreen() {
                         <View
                           className={
                             state === "todo"
-                              ? "h-9 w-9 items-center justify-center rounded-full bg-muted"
+                              ? "h-9 w-9 items-center justify-center rounded-full bg-surface"
                               : "h-9 w-9 items-center justify-center rounded-full bg-primary"
                           }
                         >
@@ -404,88 +386,83 @@ export default function OrderDetailScreen() {
               ) : null}
             </View>
 
-            <View className="border-t border-border" />
-
-            {/* Quán: mở màn chi tiết quán */}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Xem quán ${order.restaurantName ?? "Nhà hàng"}`}
-              onPress={() =>
-                router.push({
-                  pathname: "/restaurant/[restaurantId]",
-                  params: { restaurantId: order.restaurantId ?? "" },
-                })
-              }
-              className="flex-row items-center gap-2.5 py-4 active:opacity-70"
-            >
-              {order.restaurantLogo ? (
-                <View className="h-11 w-11 overflow-hidden rounded-[12px] bg-muted">
-                  <Image source={{ uri: order.restaurantLogo }} contentFit="cover" style={{ width: "100%", height: "100%" }} />
-                </View>
-              ) : (
-                <View className="h-11 w-11 items-center justify-center rounded-[12px] bg-muted">
-                  <ReceiptText size={19} color="#756A66" />
-                </View>
-              )}
-              <View className="min-w-0 flex-1">
-                <Text numberOfLines={1} className="text-subtitle font-bold text-foreground">
-                  {order.restaurantName ?? "Nhà hàng"}
-                </Text>
-                <Text numberOfLines={1} className="text-caption text-muted-foreground">
-                  {PAYMENT_LABEL[order.paymentMethod]} · {PAYMENT_STATUS_LABEL[order.paymentStatus]}
-                </Text>
-              </View>
-              <ChevronRight size={18} color="#756A66" />
-            </Pressable>
-
-            <View className="border-t border-border" />
-
-            {/* Tài xế */}
-            <View className="py-4">
-              <View className="flex-row items-center justify-between gap-2">
+            {/* Quán + tài xế + địa chỉ */}
+            <View className="rounded-[20px] border border-border bg-muted p-4">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Xem quán ${order.restaurantName ?? "Nhà hàng"}`}
+                onPress={() =>
+                  router.push({
+                    pathname: "/restaurant/[restaurantId]",
+                    params: { restaurantId: order.restaurantId ?? "" },
+                  })
+                }
+                className="flex-row items-center gap-2.5 pb-3 active:opacity-70"
+              >
+                {order.restaurantLogo ? (
+                  <View className="h-11 w-11 overflow-hidden rounded-[12px] bg-surface">
+                    <Image source={{ uri: order.restaurantLogo }} contentFit="cover" style={{ width: "100%", height: "100%" }} />
+                  </View>
+                ) : (
+                  <View className="h-11 w-11 items-center justify-center rounded-[12px] bg-surface">
+                    <ReceiptText size={19} color="#756A66" />
+                  </View>
+                )}
                 <View className="min-w-0 flex-1">
-                  <Text className="text-caption text-muted-foreground">Tài xế giao hàng</Text>
-                  <Text numberOfLines={1} className="mt-0.5 text-subtitle font-bold text-foreground">
-                    {order.driverName ?? "Chưa có tài xế"}
+                  <Text numberOfLines={1} className="text-subtitle font-bold text-foreground">
+                    {order.restaurantName ?? "Nhà hàng"}
                   </Text>
-                  {order.driverPhone ? (
-                    <Text className="mt-0.5 text-body-sm text-muted-foreground">{order.driverPhone}</Text>
-                  ) : null}
+                  <Text numberOfLines={1} className="text-caption text-muted-foreground">
+                    {PAYMENT_LABEL[order.paymentMethod]} · {PAYMENT_STATUS_LABEL[order.paymentStatus]}
+                  </Text>
                 </View>
-                <View className="flex-row gap-2">
-                  <View className="h-10 w-10 items-center justify-center rounded-full bg-muted opacity-50">
-                    <Phone size={20} />
+                <ChevronRight size={18} color="#756A66" />
+              </Pressable>
+
+              <View className="border-t border-border pt-3">
+                <View className="flex-row items-center justify-between gap-2">
+                  <View className="min-w-0 flex-1">
+                    <Text className="text-caption text-muted-foreground">Tài xế giao hàng</Text>
+                    <Text numberOfLines={1} className="mt-0.5 text-subtitle font-bold text-foreground">
+                      {order.driverName ?? "Chưa có tài xế"}
+                    </Text>
+                    {order.driverPhone ? (
+                      <Text className="mt-0.5 text-body-sm text-muted-foreground">{order.driverPhone}</Text>
+                    ) : null}
                   </View>
-                  <View className="h-10 w-10 items-center justify-center rounded-full bg-muted opacity-50">
-                    <MessageCircle size={20} />
+                  <View className="flex-row gap-2">
+                    <View className="h-10 w-10 items-center justify-center rounded-full bg-surface opacity-50">
+                      <Phone size={20} />
+                    </View>
+                    <View className="h-10 w-10 items-center justify-center rounded-full bg-surface opacity-50">
+                      <MessageCircle size={20} />
+                    </View>
                   </View>
                 </View>
+                {order.addressLine ? (
+                  <View className="mt-3 flex-row items-start gap-1.5 border-t border-border pt-3">
+                    <MapPin size={15} color="#756A66" />
+                    <Text className="flex-1 text-body-sm text-foreground">
+                      Giao đến: {order.addressLine}
+                      {order.recipientName ? ` · ${order.recipientName}` : ""}
+                    </Text>
+                  </View>
+                ) : null}
               </View>
-              {order.addressLine ? (
-                <View className="mt-3 flex-row items-start gap-1.5 border-t border-border pt-3">
-                  <MapPin size={15} color="#756A66" />
-                  <Text className="flex-1 text-body-sm text-foreground">
-                    Giao đến: {order.addressLine}
-                    {order.recipientName ? ` · ${order.recipientName}` : ""}
-                  </Text>
-                </View>
-              ) : null}
             </View>
 
-            <View className="border-t border-border" />
-
             {/* Danh sách món */}
-            <View className="py-4">
+            <View className="rounded-[20px] border border-border bg-muted p-4">
               <Text className="text-subtitle font-extrabold text-foreground">Danh sách món</Text>
               <View className="mt-3 gap-3">
                 {order.items.map((item) => (
                   <View key={`${item.foodName}-${item.unitPrice}`} className="flex-row items-center gap-3">
                     {item.foodImage ? (
-                      <View className="h-14 w-14 overflow-hidden rounded-[12px] bg-muted">
+                      <View className="h-14 w-14 overflow-hidden rounded-[12px] bg-surface">
                         <Image source={{ uri: item.foodImage }} contentFit="cover" style={{ width: "100%", height: "100%" }} />
                       </View>
                     ) : (
-                      <View className="h-14 w-14 items-center justify-center rounded-[12px] bg-muted">
+                      <View className="h-14 w-14 items-center justify-center rounded-[12px] bg-surface">
                         <ReceiptText size={20} color="#756A66" />
                       </View>
                     )}
@@ -508,10 +485,8 @@ export default function OrderDetailScreen() {
               </View>
             </View>
 
-            <View className="border-t border-border" />
-
             {/* Thanh toán */}
-            <View className="py-4">
+            <View className="rounded-[20px] border border-border bg-muted p-4">
               <PaymentRow label="Tạm tính" value={formatMoney(order.foodAmount)} />
               <PaymentRow label="Phí vận chuyển" value={formatMoney(order.shipFee)} />
               {order.discountAmount > 0 ? (
@@ -530,11 +505,9 @@ export default function OrderDetailScreen() {
               </View>
             </View>
 
-            <View className="border-t border-border" />
-
             {/* Nút visual disabled — nối thật ở giai đoạn API */}
-            <View className="pt-4 flex-row gap-3">
-              <View className="h-12 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-primary opacity-50">
+            <View className="flex-row gap-3">
+              <View className="h-12 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-primary bg-muted opacity-50">
                 <Headset size={17} color="#F97316" />
                 <Text className="text-body font-bold text-primary">Liên hệ</Text>
               </View>
@@ -576,20 +549,18 @@ function PaymentRow({
 }
 
 function StatusBadge({ status }: { status: OrderStatus }) {
-  const Config: Record<OrderStatus, { icon: typeof Bike; badgeClass: string; textClass: string; iconColor: string }> = {
-    PENDING: { icon: ClipboardClock, badgeClass: "bg-warning-surface", textClass: "text-warning", iconColor: "#B45309" },
-    CONFIRMED: { icon: ClipboardClock, badgeClass: "bg-warning-surface", textClass: "text-warning", iconColor: "#B45309" },
-    DELIVERING: { icon: Bike, badgeClass: "bg-info-surface", textClass: "text-info", iconColor: "#1D4ED8" },
-    DELIVERED: { icon: Check, badgeClass: "bg-success-surface", textClass: "text-success", iconColor: "#15803D" },
-    CANCELLED: { icon: XCircle, badgeClass: "bg-neutral-surface", textClass: "text-neutral", iconColor: "#57534E" },
+  const Config: Record<OrderStatus, { badgeClass: string; textClass: string; iconColor: string }> = {
+    PENDING: { badgeClass: "bg-warning-surface", textClass: "text-warning", iconColor: "#B45309" },
+    CONFIRMED: { badgeClass: "bg-warning-surface", textClass: "text-warning", iconColor: "#B45309" },
+    DELIVERING: { badgeClass: "bg-info-surface", textClass: "text-info", iconColor: "#1D4ED8" },
+    DELIVERED: { badgeClass: "bg-success-surface", textClass: "text-success", iconColor: "#15803D" },
+    CANCELLED: { badgeClass: "bg-neutral-surface", textClass: "text-neutral", iconColor: "#57534E" },
   }
 
   const config = Config[status]
-  const Icon = config.icon
 
   return (
     <View className={`flex-row items-center gap-1 rounded-full px-2.5 py-1 ${config.badgeClass}`}>
-      <Icon size={13} color={config.iconColor} />
       <Text className={`text-caption font-bold ${config.textClass}`}>{STATUS_LABEL[status]}</Text>
     </View>
   )

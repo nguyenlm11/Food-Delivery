@@ -5,24 +5,15 @@ import { Image } from "expo-image"
 import { Bike, Banknote, CheckCircle2, ChevronRight, ClipboardClock, ReceiptText, Search, SlidersHorizontal, Wallet, XCircle } from "lucide-react-native"
 import Animated from "react-native-reanimated"
 import { router } from "expo-router"
-
 import { Text } from "../../../shared/ui/text"
 import { Input } from "../../../shared/ui/input"
 import { useCustomerTabScroll } from "../../../features/customer/components/customer-tab-visibility"
+import ScreenHeader from "../../../shared/components/screen-header"
 
 // NOTE(BE): GET /orders/me trả orders[] đã flatten restaurantName,
 // restaurantLogo, driverName, driverPhone, paymentMethod/paymentStatus,
 // status gồm PENDING | CONFIRMED | DELIVERING | DELIVERED | CANCELLED.
-// LƯU Ý: list API hiện KHÔNG kèm items[] (tên/ảnh món chỉ có ở GET /orders/:orderId).
-// UI-first: previewFoods trong mock dưới đây nằm ngoài payload list hiện tại,
-// chỉ dựng để duyệt visual; khi nối API cần BE bổ sung items preview cho list
-// hoặc app tải chi tiết từng đơn — quyết định này chốt ở giai đoạn API.
-export type OrderStatus =
-  | "PENDING"
-  | "CONFIRMED"
-  | "DELIVERING"
-  | "DELIVERED"
-  | "CANCELLED"
+export type OrderStatus = | "PENDING" | "CONFIRMED" | "DELIVERING" | "DELIVERED" | "CANCELLED"
 
 export type PaymentMethod = "WALLET" | "CASH"
 
@@ -169,73 +160,68 @@ export default function OrdersScreen() {
     "Bạn chưa có đơn hàng nào"
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-white">
+    <SafeAreaView edges={["top", "left", "right"]} className="flex-1">
+      <ScreenHeader title="Lịch sử đơn hàng" showBack={false} />
+      <View className="pb-3">
+        <View className="mt-3 mx-5 flex-row items-stretch gap-2">
+          <View className="h-14 flex-1 flex-row items-center rounded-full bg-muted pl-4 pr-2">
+            <Search size={20} color="#756A66" />
+            <Input
+              value={searchInput}
+              onChangeText={setSearchInput}
+              placeholder="Tìm theo mã đơn, tên món, người nhận..."
+              placeholderTextColor="#A8A29E"
+              returnKeyType="search"
+              accessibilityLabel="Tìm theo mã đơn, tên món, người nhận"
+              className="h-full flex-1 border-0 bg-transparent px-2.5 shadow-none"
+            />
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Bộ lọc nâng cao"
+            className="h-14 w-14 items-center justify-center rounded-full bg-muted active:opacity-70"
+          >
+            <SlidersHorizontal size={19} color="#2D211D" />
+          </Pressable>
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: 20, gap: 8, paddingTop: 12 }}
+          accessibilityRole="tablist">
+          {TABS.map((tab) => {
+            const selected = tab.key === activeTab
+            return (
+              <Pressable
+                key={tab.key}
+                accessibilityRole="tab"
+                accessibilityLabel={tab.label}
+                accessibilityState={{ selected }}
+                onPress={() => setActiveTab(tab.key)}
+                className={selected ? "rounded-full bg-primary px-3.5 py-2 active:opacity-80" : "rounded-full bg-muted border border-border px-3.5 py-2 active:opacity-80"}
+              >
+                <Text
+                  numberOfLines={1}
+                  className={selected ? "text-body-sm font-bold text-white" : "text-body-sm font-medium text-muted-foreground"}
+                >
+                  {tab.label}
+                </Text>
+              </Pressable>
+            )
+          })}
+        </ScrollView>
+      </View>
+
       <Animated.ScrollView
+        className="flex-1"
         onScroll={tabScrollHandler}
         scrollEventThrottle={16}
-        stickyHeaderIndices={[0]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={{ paddingBottom: 88 + Math.max(insets.bottom, 8) + 20 }}
       >
-        <View className="bg-white pb-3">
-          <View className="bg-primary px-5 py-10">
-            <Text className="text-center text-xl font-extrabold text-white">
-              Lịch sử đơn hàng
-            </Text>
-          </View>
-
-          <View className="-mt-7 mx-5 flex-row items-stretch gap-2">
-            <View className="h-14 flex-1 flex-row items-center rounded-full bg-muted pl-4 pr-2">
-              <Search size={20} color="#756A66" />
-              <Input
-                value={searchInput}
-                onChangeText={setSearchInput}
-                placeholder="Tìm theo mã đơn, tên món, người nhận..."
-                placeholderTextColor="#A8A29E"
-                returnKeyType="search"
-                accessibilityLabel="Tìm theo mã đơn, tên món, người nhận"
-                className="h-full flex-1 border-0 bg-transparent px-2.5 shadow-none"
-              />
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Bộ lọc nâng cao"
-              className="h-14 w-14 items-center justify-center rounded-full bg-muted active:opacity-70"
-            >
-              <SlidersHorizontal size={19} color="#2D211D" />
-            </Pressable>
-          </View>
-
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: 20, gap: 8, paddingTop: 12 }}
-            accessibilityRole="tablist">
-            {TABS.map((tab) => {
-              const selected = tab.key === activeTab
-              return (
-                <Pressable
-                  key={tab.key}
-                  accessibilityRole="tab"
-                  accessibilityLabel={tab.label}
-                  accessibilityState={{ selected }}
-                  onPress={() => setActiveTab(tab.key)}
-                  className={selected ? "rounded-full bg-primary px-3.5 py-2 active:opacity-80" : "rounded-full bg-white border border-border px-3.5 py-2 active:opacity-80"}
-                >
-                  <Text
-                    numberOfLines={1}
-                    className={selected ? "text-body-sm font-bold text-white" : "text-body-sm font-medium text-muted-foreground"}
-                  >
-                    {tab.label}
-                  </Text>
-                </Pressable>
-              )
-            })}
-          </ScrollView>
-        </View>
-
         {orders.length === 0 ? (
           <View className="items-center px-1 pt-16">
             <View className="h-16 w-16 items-center justify-center rounded-full bg-muted">
@@ -249,7 +235,7 @@ export default function OrdersScreen() {
             </Text>
           </View>
         ) : (
-          <View className="gap-3 px-1 pt-4">
+          <View className="gap-3 px-4 pt-4">
             {orders.map((order) => (
               <OrderCard key={order._id} order={order} />
             ))}
@@ -280,7 +266,7 @@ function OrderCard({ order }: { order: OrderListItem }) {
     .join(", ")
 
   return (
-    <View className="rounded-[20px] border border-border bg-surface p-4">
+    <View className="rounded-[20px] border border-border bg-muted p-4">
       {/* Hàng 1: mã đơn + trạng thái */}
       <View className="flex-row items-start justify-between gap-2">
         <View className="min-w-0 flex-1">
@@ -294,7 +280,6 @@ function OrderCard({ order }: { order: OrderListItem }) {
         <StatusBadge status={order.status} />
       </View>
 
-      {/* Hàng 2: quán + tài xế */}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Xem quán ${order.restaurantName ?? "Nhà hàng"}`}
@@ -330,7 +315,6 @@ function OrderCard({ order }: { order: OrderListItem }) {
         <ChevronRight size={18} color="#756A66" />
       </Pressable>
 
-      {/* Hàng 3: tên món */}
       {foodNamesLabel ? (
         <Text numberOfLines={2} className="mt-3 text-body-sm text-foreground">
           {foodNamesLabel}
@@ -338,7 +322,6 @@ function OrderCard({ order }: { order: OrderListItem }) {
         </Text>
       ) : null}
 
-      {/* Hàng 4: ảnh món + tổng tiền/thanh toán */}
       <View className="mt-2.5 flex-row items-end justify-between gap-3">
         <View className="flex-row gap-1.5">
           {visibleFoods.map((food) => (
@@ -372,7 +355,6 @@ function OrderCard({ order }: { order: OrderListItem }) {
         </View>
       </View>
 
-      {/* Nút xem chi tiết: điều hướng sang Order Detail theo _id (UI-first tra mock ở detail). */}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Xem chi tiết đơn ${order.orderCode}`}
@@ -382,10 +364,9 @@ function OrderCard({ order }: { order: OrderListItem }) {
             params: { orderId: order._id },
           })
         }
-        className="mt-3.5 flex-row items-center justify-center gap-0.5 rounded-full border border-primary py-2.5 active:opacity-70"
+        className="mt-3.5 flex-row items-center justify-center gap-0.5 rounded-full border border-primary bg-primary py-2.5 active:opacity-70"
       >
-        <Text className="text-body-sm font-bold text-primary">Xem chi tiết</Text>
-        <ChevronRight size={15} color="#F97316" />
+        <Text className="text-body-sm font-bold text-surface">Xem chi tiết</Text>
       </Pressable>
     </View>
   )
@@ -394,34 +375,29 @@ function OrderCard({ order }: { order: OrderListItem }) {
 function StatusBadge({ status }: { status: OrderStatus }) {
   const Config: Record<
     OrderStatus,
-    { icon: typeof Bike; badgeClass: string; textClass: string; iconColor: string }
+    { badgeClass: string; textClass: string; iconColor: string }
   > = {
     PENDING: {
-      icon: ClipboardClock,
       badgeClass: "bg-warning-surface",
       textClass: "text-warning",
       iconColor: "#B45309",
     },
     CONFIRMED: {
-      icon: ClipboardClock,
       badgeClass: "bg-warning-surface",
       textClass: "text-warning",
       iconColor: "#B45309",
     },
     DELIVERING: {
-      icon: Bike,
       badgeClass: "bg-info-surface",
       textClass: "text-info",
       iconColor: "#1D4ED8",
     },
     DELIVERED: {
-      icon: CheckCircle2,
       badgeClass: "bg-success-surface",
       textClass: "text-success",
       iconColor: "#15803D",
     },
     CANCELLED: {
-      icon: XCircle,
       badgeClass: "bg-neutral-surface",
       textClass: "text-neutral",
       iconColor: "#57534E",
@@ -429,11 +405,9 @@ function StatusBadge({ status }: { status: OrderStatus }) {
   }
 
   const config = Config[status]
-  const Icon = config.icon
 
   return (
     <View className={`flex-row items-center gap-1 rounded-full px-2.5 py-1 ${config.badgeClass}`}>
-      <Icon size={13} color={config.iconColor} />
       <Text className={`text-caption font-bold ${config.textClass}`}>
         {STATUS_LABEL[status]}
       </Text>

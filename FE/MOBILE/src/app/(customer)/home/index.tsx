@@ -1,9 +1,9 @@
 import { useState } from "react"
 import { Pressable, ScrollView, View } from "react-native"
 import { Image } from "expo-image"
-import { ChevronDown, ChevronRight, Clock3, MapPin, Search, SlidersHorizontal, Star, Utensils, type LucideIcon, Bell } from "lucide-react-native"
+import { ChevronDown, ChevronRight, Clock3, MapPin, Search, Star, Utensils, type LucideIcon, Bell } from "lucide-react-native"
 import { useCssElement } from "nativewind"
-import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useScrollOffset, useSharedValue, withTiming } from "react-native-reanimated"
+import Animated, { useAnimatedRef, useAnimatedStyle, useScrollOffset, useSharedValue, withTiming } from "react-native-reanimated"
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { Text } from "../../../shared/ui/text"
 import { useCustomerTabScroll } from "../../../features/customer/components/customer-tab-visibility"
@@ -121,33 +121,14 @@ const nearbyRestaurants = [
 
 // NOTE(BE): Chưa có API tìm kiếm. Màn Search riêng sẽ làm sau; hiện chỉ dựng UI thanh search.
 
-// NOTE(BE): Chip lọc chỉ là UI; chưa có API lọc nên bấm chưa thay đổi gì.
-const filterChips = ["Lọc theo", "Dưới 18.000đ", "Từ 4.4", "Ẩm thực", "Phí giao hàng"]
-
 const HomeScreen = () => {
   const insets = useSafeAreaInsets()
   const tabScrollHandler = useCustomerTabScroll()
 
-  // Hàng chip lọc hiện sau khi cuộn xuống ~80px, ẩn khi về đầu trang.
-  // Đọc offset song song với handler tab bar thay vì lồng hai handler.
   const scrollRef = useAnimatedRef<Animated.ScrollView>()
-  const scrollOffset = useScrollOffset(scrollRef)
-  const chipsShown = useSharedValue(0)
-
-  useAnimatedReaction(
-    () => scrollOffset.get() > 80,
-    (passedThreshold) => {
-      chipsShown.set(withTiming(passedThreshold ? 1 : 0, { duration: 180 }))
-    }
-  )
-
-  const chipsStyle = useAnimatedStyle(() => ({
-    opacity: chipsShown.get(),
-    transform: [{ translateY: (1 - chipsShown.get()) * -8 }],
-  }))
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-white">
+    <SafeAreaView edges={["top", "left", "right"]} className="flex-1">
       <Animated.ScrollView
         ref={scrollRef}
         onScroll={tabScrollHandler}
@@ -159,8 +140,7 @@ const HomeScreen = () => {
         contentContainerStyle={{ paddingBottom: 88 + Math.max(insets.bottom, 8) + 20 }}
       >
         {/* Header theo bố cục tham khảo, giữ palette Foodie */}
-        <View className="bg-white pb-3">
-          {/* Khối cam bo góc dưới, thanh search nằm đúng ranh giới */}
+        <View className="pb-3">
           <View className="bg-primary px-5 py-10">
             <View className="flex-row items-center">
               <Pressable
@@ -201,34 +181,6 @@ const HomeScreen = () => {
               Bạn đang thèm gì nào?
             </Text>
           </Pressable>
-
-          {/* Hàng chip lọc: hiện khi cuộn xuống. Giai đoạn này chỉ là UI. */}
-          <Animated.View style={chipsStyle} className="mt-3">
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
-            >
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Bộ lọc"
-                className="h-9 w-9 items-center justify-center rounded-full border border-border bg-white active:opacity-70"
-              >
-                <HomeIcon icon={SlidersHorizontal} size={16} color="#2D211D" />
-              </Pressable>
-
-              {filterChips.map((chip) => (
-                <Pressable
-                  key={chip}
-                  accessibilityRole="button"
-                  accessibilityLabel={chip}
-                  className="h-9 flex-row items-center rounded-full border border-border bg-white px-3.5 active:opacity-70"
-                >
-                  <Text className="text-caption font-semibold text-foreground">{chip}</Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-          </Animated.View>
         </View>
 
         {/* Danh mục: cuộn ngang, ngay dưới header */}
@@ -263,7 +215,7 @@ const HomeScreen = () => {
         </View>
 
         {/* Banner khuyến mãi: thu nhỏ, đặt dưới danh mục */}
-        <View className="mx-5 mt-5 h-[140px] overflow-hidden rounded-[22px] border border-primary-hover bg-primary-hover">
+        <View className="mx-5 mt-5 h-[140px] overflow-hidden rounded-[22px] border border-border">
           <Image
             source={{ uri: featuredRestaurants[1].image }}
             contentFit="cover"
@@ -282,7 +234,7 @@ const HomeScreen = () => {
               Ăn ngon thả ga, giảm đến 30%
             </Text>
 
-            <View className="mt-2.5 self-start rounded-full bg-surface px-3.5 py-1.5">
+            <View className="mt-2.5 self-start rounded-full bg-muted px-3.5 py-1.5">
               <Text className="text-micro font-extrabold text-primary">Khám phá ưu đãi</Text>
             </View>
           </View>
@@ -300,7 +252,7 @@ const HomeScreen = () => {
             {recentOrders.map((order) => (
               <View
                 key={order.name}
-                className="w-[190px] flex-row items-center gap-3 rounded-[18px] border border-border bg-surface p-2.5 shadow-card android:elevation-sm"
+                className="w-[190px] flex-row items-center gap-3 rounded-[18px] border border-border bg-muted p-2.5 shadow-card android:elevation-sm"
               >
                 <FoodImage uri={order.image} label={order.name} height={56} width={56} radius={14} />
 
@@ -338,11 +290,11 @@ const HomeScreen = () => {
                     params: { restaurantId: restaurant._id },
                   })
                 }
-                className="w-[270px] overflow-hidden rounded-[22px] border border-border bg-surface active:opacity-80 shadow-card android:elevation-sm"
+                className="w-[270px] overflow-hidden rounded-[22px] border border-border bg-muted active:opacity-80 shadow-card android:elevation-sm"
               >
                 <View>
                   <FoodImage uri={restaurant.image} label={restaurant.name} height={158} radius={0} />
-                  <View className="absolute bottom-3 left-3 flex-row items-center rounded-full bg-surface px-2.5 py-1.5">
+                  <View className="absolute bottom-3 left-3 flex-row items-center rounded-full bg-muted px-2.5 py-1.5">
                     <HomeIcon icon={Star} size={13} color="#F4A623" />
                     <Text className="ml-1 text-label font-extrabold text-foreground">
                       {restaurant.rating}
@@ -382,7 +334,7 @@ const HomeScreen = () => {
             {popularFoods.map((food) => (
               <View
                 key={food.name}
-                className="w-[166px] overflow-hidden rounded-[21px] border border-border bg-surface shadow-card android:elevation-sm"
+                className="w-[166px] overflow-hidden rounded-[21px] border border-border bg-muted shadow-card android:elevation-sm"
               >
                 <FoodImage uri={food.image} label={food.name} height={142} radius={0} />
 
@@ -422,7 +374,7 @@ const HomeScreen = () => {
                     params: { restaurantId: restaurant._id },
                   })
                 }
-                className="mb-3 flex-row gap-3 rounded-[20px] border border-border bg-surface p-3 active:opacity-80 shadow-card android:elevation-sm"
+                className="mb-3 flex-row gap-3 rounded-[20px] border border-border bg-muted p-3 active:opacity-80 shadow-card android:elevation-sm"
               >
                 <FoodImage uri={restaurant.image} label={restaurant.name} height={108} width={112} radius={15} />
 

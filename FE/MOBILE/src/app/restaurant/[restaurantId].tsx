@@ -524,7 +524,7 @@ export default function RestaurantDetailScreen() {
 
   if (!restaurant) {
     return (
-      <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-white">
+      <SafeAreaView edges={["top", "left", "right"]} className="flex-1">
         <View className="items-center px-5 pt-16">
           <View className="h-16 w-16 items-center justify-center rounded-full bg-muted">
             <Store size={28} color="#756A66" />
@@ -561,7 +561,7 @@ export default function RestaurantDetailScreen() {
   }
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-white">
+    <SafeAreaView edges={["top", "left", "right"]} className="flex-1">
       {/* Hero: ảnh bìa + nút nổi */}
       <View className="relative">
         <View className="h-[170px] w-full overflow-hidden bg-muted">
