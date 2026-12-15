@@ -5,6 +5,7 @@ import { Image } from "expo-image"
 import { Bike, Check, ChefHat, ChevronRight, ClipboardClock, Headset, MapPin, MessageCircle, Phone, ReceiptText, TriangleAlert, XCircle } from "lucide-react-native"
 import { Text } from "../../../shared/ui/text"
 import ScreenHeader from "../../../shared/components/screen-header"
+import AppBackground from "../../../shared/components/app-background"
 import type { OrderStatus, PaymentMethod } from "./index"
 
 type PaymentStatus = "PENDING" | "PAID" | "FAILED" | "REFUNDED"
@@ -298,7 +299,8 @@ export default function OrderDetailScreen() {
   const order = MOCK_ORDER_DETAILS[orderId]
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]} className="flex-1">
+    <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-background">
+      <AppBackground />
       <ScreenHeader title="Chi tiết đơn hàng" />
 
       <ScrollView

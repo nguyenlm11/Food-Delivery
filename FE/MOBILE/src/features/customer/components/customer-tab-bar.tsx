@@ -36,6 +36,7 @@ export default function CustomerTabBar({
   })).filter((tab) => tab.route)
 
   const activeRouteName = state.routes[state.index]?.name
+  // Giỏ hàng và chi tiết đơn nằm ở root Stack (không phải tab) nên ẩn tab bar khi mở chúng.
   const isDetailScreen = pathname.startsWith("/orders/") || pathname.startsWith("/cart")
   const activeTabIndex = visibleTabs.findIndex((tab) => tab.name === activeRouteName)
 
@@ -144,7 +145,7 @@ export default function CustomerTabBar({
             shadowRadius: 16,
             elevation: 10,
           }}
-          onPress={() => router.push("/cart" as Href)}
+          onPress={() => router.navigate("/cart" as Href)}
         >
           <ShoppingCart size={26} color="#FFFFFF" strokeWidth={2} />
         </Pressable>

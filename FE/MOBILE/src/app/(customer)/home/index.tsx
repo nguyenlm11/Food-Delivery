@@ -7,6 +7,7 @@ import Animated, { useAnimatedRef, useAnimatedStyle, useScrollOffset, useSharedV
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { Text } from "../../../shared/ui/text"
 import { useCustomerTabScroll } from "../../../features/customer/components/customer-tab-visibility"
+import AppBackground from "../../../shared/components/app-background"
 import { router } from "expo-router"
 
 // NOTE(BE): Danh mục thật lấy từ GET /categories: { name, slug, iconImage }.
@@ -128,7 +129,8 @@ const HomeScreen = () => {
   const scrollRef = useAnimatedRef<Animated.ScrollView>()
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]} className="flex-1">
+    <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-background">
+      <AppBackground />
       <Animated.ScrollView
         ref={scrollRef}
         onScroll={tabScrollHandler}
