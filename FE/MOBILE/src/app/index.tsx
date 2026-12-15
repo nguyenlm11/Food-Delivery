@@ -6,6 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context"
 import { StatusBar } from "expo-status-bar"
 import { useRouter } from "expo-router"
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from "react-native-svg"
+import AppBackground from "../shared/components/app-background"
 
 type Slide = {
   key: string
@@ -487,7 +488,8 @@ export default function OnboardingScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1" edges={["top", "bottom"]}>
+    <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
+      <AppBackground />
       <StatusBar style="dark" />
       <View className="flex-1">
         <View className="items-end px-6 pt-2">

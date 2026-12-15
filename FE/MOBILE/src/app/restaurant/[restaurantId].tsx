@@ -5,6 +5,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { Image } from "expo-image"
 import { ChevronLeft, MapPin, Navigation, Phone, Plus, Search, Share2, ShoppingCart, Star, Store, Utensils } from "lucide-react-native"
 import { Text } from "../../shared/ui/text"
+import AppBackground from "../../shared/components/app-background"
 import FoodOptionSheet, { type ModifierGroup } from "../../features/customer/components/food-option-sheet"
 
 // NOTE(BE): GET /restaurants/:restaurantId trả về restaurant kèm categories[].
@@ -561,7 +562,8 @@ export default function RestaurantDetailScreen() {
   }
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]} className="flex-1">
+    <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-background">
+      <AppBackground />
       {/* Hero: ảnh bìa + nút nổi */}
       <View className="relative">
         <View className="h-[170px] w-full overflow-hidden bg-muted">

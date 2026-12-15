@@ -9,6 +9,7 @@ import { Text } from "../../../shared/ui/text"
 import { Input } from "../../../shared/ui/input"
 import { useCustomerTabScroll } from "../../../features/customer/components/customer-tab-visibility"
 import ScreenHeader from "../../../shared/components/screen-header"
+import AppBackground from "../../../shared/components/app-background"
 
 // NOTE(BE): GET /orders/me trả orders[] đã flatten restaurantName,
 // restaurantLogo, driverName, driverPhone, paymentMethod/paymentStatus,
@@ -160,7 +161,8 @@ export default function OrdersScreen() {
     "Bạn chưa có đơn hàng nào"
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]} className="flex-1">
+    <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-background">
+      <AppBackground />
       <ScreenHeader title="Lịch sử đơn hàng" showBack={false} />
       <View className="pb-3">
         <View className="mt-3 mx-5 flex-row items-stretch gap-2">
@@ -259,7 +261,7 @@ function OrderCard({ order }: { order: OrderListItem }) {
   })
 
   const PaymentIcon = order.paymentMethod === "WALLET" ? Wallet : Banknote
-  const visibleFoods = order.previewFoods.slice(0, 3)
+  const visibleFoods = order.previewFoods.slice(0, 2)
   const remainingFoods = order.previewFoodCount - visibleFoods.length
   const foodNamesLabel = order.previewFoods
     .map((food) => (food.quantity > 1 ? `${food.quantity} × ${food.foodName}` : food.foodName))

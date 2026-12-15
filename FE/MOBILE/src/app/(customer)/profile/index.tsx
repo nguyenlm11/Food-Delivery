@@ -5,6 +5,7 @@ import Animated from "react-native-reanimated"
 import { ChevronRight, type LucideIcon } from "lucide-react-native"
 import { Text } from "../../../shared/ui/text"
 import ScreenHeader from "../../../shared/components/screen-header"
+import AppBackground from "../../../shared/components/app-background"
 import { useCustomerTabScroll } from "../../../features/customer/components/customer-tab-visibility"
 
 const openComingSoon = () => {
@@ -27,7 +28,7 @@ const sections = [
     title: "Ưu đãi và tiết kiệm",
     items: [
       { label: "Ví Foodie", value: "0đ", onPress: openComingSoon },
-      { label: "Voucher của tôi", badge: "Mới", onPress: () => router.navigate("/(customer)/vouchers") },
+      { label: "Voucher của tôi", badge: "Mới", onPress: openComingSoon },
     ],
   },
   {
@@ -48,7 +49,8 @@ export default function ProfileScreen() {
   const scrollHandler = useCustomerTabScroll()
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]} className="flex-1">
+    <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-background">
+      <AppBackground />
       <ScreenHeader title="Tài khoản" showBack={false} />
 
       <Animated.ScrollView
