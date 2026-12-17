@@ -2,6 +2,7 @@ import { Modal, Pressable, ScrollView, View } from "react-native"
 import { Minus, Plus, X } from "lucide-react-native"
 import { Text } from "@/shared/ui/text"
 import type { ModifierGroup } from "@/features/restaurant/data/modifiers"
+import { formatMoney } from "@/shared/utils/format"
 
 // Shape bám theo ModifierGroup / ModifierOption / FoodModifierGroup của BE,
 // khai báo tại features/restaurant/data/modifiers.ts.
@@ -86,11 +87,11 @@ export default function FoodOptionSheet({
               </Text>
               <View className="mt-1.5 flex-row items-baseline gap-2.5">
                 <Text className="text-display-md font-extrabold text-primary">
-                  {unitPrice.toLocaleString("vi-VN")}đ
+                  {formatMoney(unitPrice)}
                 </Text>
                 {food.originalPrice > food.platformPrice ? (
                   <Text className="text-body-sm text-subtle-foreground line-through">
-                    {food.originalPrice.toLocaleString("vi-VN")}đ
+                    {formatMoney(food.originalPrice)}
                   </Text>
                 ) : null}
               </View>
@@ -132,7 +133,7 @@ export default function FoodOptionSheet({
                               >
                                 {option.name}
                                 {option.priceAdjustment > 0
-                                  ? ` +${option.priceAdjustment.toLocaleString("vi-VN")}đ`
+                                  ? ` +${formatMoney(option.priceAdjustment)}`
                                   : ""}
                               </Text>
                             </Pressable>

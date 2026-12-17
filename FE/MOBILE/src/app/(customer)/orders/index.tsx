@@ -11,6 +11,7 @@ import { useCustomerTabScroll } from "../../../features/customer/components/cust
 import ScreenHeader from "../../../shared/components/screen-header"
 import AppBackground from "../../../shared/components/app-background"
 import { getOrders, type OrderListItem, type OrderStatus, type PaymentMethod } from "../../../features/customer/data/orders"
+import { formatDate, formatMoney, formatTime } from "../../../shared/utils/format"
 
 // NOTE(BE): GET /orders/me trả orders[] đã flatten restaurantName,
 // restaurantLogo, driverName, driverPhone, paymentMethod/paymentStatus,
@@ -156,16 +157,8 @@ export default function OrdersScreen() {
 }
 
 function OrderCard({ order }: { order: OrderListItem }) {
-  const date = new Date(order.createdAt)
-  const timeLabel = date.toLocaleTimeString("vi-VN", {
-    hour: "2-digit",
-    minute: "2-digit",
-  })
-  const dayLabel = date.toLocaleDateString("vi-VN", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  })
+  const timeLabel = formatTime(order.createdAt)
+  const dayLabel = formatDate(order.createdAt)
 
   const PaymentIcon = order.paymentMethod === "WALLET" ? Wallet : Banknote
   const visibleFoods = order.previewFoods.slice(0, 2)
@@ -253,7 +246,7 @@ function OrderCard({ order }: { order: OrderListItem }) {
 
         <View className="items-end">
           <Text className="text-body-lg font-extrabold text-primary">
-            {order.totalAmount.toLocaleString("vi-VN")}đ
+            {formatMoney(order.totalAmount)}
           </Text>
           <View className="mt-0.5 flex-row items-center gap-1">
             <PaymentIcon size={13} color="#756A66" />

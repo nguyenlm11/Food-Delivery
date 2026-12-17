@@ -8,6 +8,7 @@ import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeabl
 import { Text } from "../../shared/ui/text"
 import ScreenHeader from "../../shared/components/screen-header"
 import AppBackground from "../../shared/components/app-background"
+import { formatMoney } from "../../shared/utils/format"
 import { getRestaurantById } from "../../features/restaurant/data/restaurants"
 
 // NOTE(BE): mỗi quán là một Cart riêng (userId + restaurantId). Màn này gom nhiều Cart
@@ -193,7 +194,7 @@ export default function CartScreen() {
                     {group.itemCount} món trong giỏ
                   </Text>
                   <Text className="text-subtitle font-extrabold text-primary">
-                    {group.totalAmount.toLocaleString("vi-VN")}đ
+                    {formatMoney(group.totalAmount)}
                   </Text>
                 </View>
               </Pressable>
