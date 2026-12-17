@@ -8,6 +8,7 @@ import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeabl
 import { Text } from "../../shared/ui/text"
 import ScreenHeader from "../../shared/components/screen-header"
 import AppBackground from "../../shared/components/app-background"
+import { getRestaurantById } from "../../features/restaurant/data/restaurants"
 
 // NOTE(BE): mỗi quán là một Cart riêng (userId + restaurantId). Màn này gom nhiều Cart
 // của cùng customer. Shape theo Cart: restaurantId, restaurantName, logoImage, itemCount, totalAmount.
@@ -31,14 +32,14 @@ interface CartGroup {
 const MOCK_CART: CartGroup[] = [
   {
     restaurantId: "rest-1",
-    restaurantName: "Gà Rán & Mì Ý - Jollibee EC Nguyễn Văn Tăng",
-    logoImage: "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=200&auto=format&fit=crop&q=80",
-    rating: 4.7,
-    totalReviews: 57,
-    distance: "0.9 km",
-    address: "123 Nguyễn Văn Tăng, Quận 9, TP.HCM",
-    openTime: "08:00",
-    closeTime: "22:00",
+    restaurantName: getRestaurantById("rest-1")?.name ?? "",
+    logoImage: getRestaurantById("rest-1")?.logoImage ?? "",
+    rating: getRestaurantById("rest-1")?.rating ?? 0,
+    totalReviews: getRestaurantById("rest-1")?.totalReviews ?? 0,
+    distance: getRestaurantById("rest-1")?.distance ?? "",
+    address: getRestaurantById("rest-1")?.address ?? "",
+    openTime: getRestaurantById("rest-1")?.openTime ?? "",
+    closeTime: getRestaurantById("rest-1")?.closeTime ?? "",
     isOpen: true,
     itemCount: 2,
     totalAmount: 305000,
@@ -46,14 +47,14 @@ const MOCK_CART: CartGroup[] = [
   },
   {
     restaurantId: "rest-2",
-    restaurantName: "KFC - Nguyễn Văn Tăng",
-    logoImage: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=200&auto=format&fit=crop&q=80",
-    rating: 4.8,
-    totalReviews: 500,
-    distance: "1.1 km",
-    address: "45 Nguyễn Văn Tăng, Quận 9, TP.HCM",
-    openTime: "10:00",
-    closeTime: "23:00",
+    restaurantName: getRestaurantById("rest-2")?.name ?? "",
+    logoImage: getRestaurantById("rest-2")?.logoImage ?? "",
+    rating: getRestaurantById("rest-2")?.rating ?? 0,
+    totalReviews: getRestaurantById("rest-2")?.totalReviews ?? 0,
+    distance: getRestaurantById("rest-2")?.distance ?? "",
+    address: getRestaurantById("rest-2")?.address ?? "",
+    openTime: getRestaurantById("rest-2")?.openTime ?? "",
+    closeTime: getRestaurantById("rest-2")?.closeTime ?? "",
     isOpen: false,
     itemCount: 1,
     totalAmount: 119000,

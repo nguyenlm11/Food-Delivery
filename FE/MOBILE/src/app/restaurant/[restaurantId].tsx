@@ -6,44 +6,19 @@ import { Image } from "expo-image"
 import { ChevronLeft, MapPin, Navigation, Phone, Plus, Search, Share2, ShoppingCart, Star, Store, Utensils } from "lucide-react-native"
 import { Text } from "../../shared/ui/text"
 import AppBackground from "../../shared/components/app-background"
-import FoodOptionSheet, { type ModifierGroup } from "../../features/customer/components/food-option-sheet"
+import FoodOptionSheet from "../../features/customer/components/food-option-sheet"
+import { RESTAURANT_STATUS_LABEL, getRestaurantById } from "../../features/restaurant/data/restaurants"
+import { getMenusByRestaurantId, type FoodItem } from "../../features/restaurant/data/menus"
+import { getModifierGroupsByFoodId, type ModifierGroup } from "../../features/restaurant/data/modifiers"
+import { getReviewsByRestaurantId } from "../../features/restaurant/data/reviews"
 
 // NOTE(BE): GET /restaurants/:restaurantId trả về restaurant kèm categories[].
-// Shape dưới đây bám theo Restaurant model: name, description, logoImage, coverImage,
-// phone, address, openTime, closeTime, status, approvalStatus.
+// Shape bám Restaurant model của BE, khai báo tại features/restaurant/data/restaurants.ts.
 // BE CHƯA CÓ: rating, totalReviews, isOpen, shipFee, minOrder -> dùng giá trị tạm để dựng UI.
-interface RestaurantSummary {
-  _id: string
-  name: string
-  description: string
-  logoImage: string
-  coverImage: string
-  phone: string
-  address: string
-  openTime: string
-  closeTime: string
-  status: "ACTIVE" | "INACTIVE" | "CLOSED" | "DELETED"
-  rating: number
-  totalReviews: number
-}
 
 // NOTE(BE): GET /foods?restaurantId= trả Food: name, description, image, platformPrice,
 // originalPrice, status, menuId. Menu nhóm món theo GET /menus?restaurantId=.
-interface FoodItem {
-  _id: string
-  name: string
-  description: string
-  image: string
-  platformPrice: number
-  originalPrice: number
-  menuId: string
-}
-
-interface MenuItem {
-  _id: string
-  name: string
-  foods: FoodItem[]
-}
+// FoodItem và MenuItem khai báo tại features/restaurant/data/menus.ts.
 
 // Một dòng giỏ = một biến thể (món + tập option). Giữ optionIds vì "Cơm tấm + sườn"
 // và "Cơm tấm + trứng" khác giá nên không gộp theo foodId được.
@@ -67,144 +42,6 @@ const lineUnitPrice = (food: FoodItem, optionIds: string[], groups: ModifierGrou
 
 const lineKey = (foodId: string, optionIds: string[]) => `${foodId}|${[...optionIds].sort().join(",")}`
 
-// NOTE(BE): BE CHƯA CÓ API review/rating. Mock dưới đây chỉ để dựng UI,
-// shape dự kiến: GET /restaurants/:restaurantId/reviews -> { rating, totalReviews, distribution, reviews[] }.
-interface ReviewItem {
-  _id: string
-  customerName: string
-  rating: number
-  comment: string
-  createdAt: string
-}
-
-const MOCK_RESTAURANTS: Record<string, RestaurantSummary> = {
-  "rest-1": {
-    _id: "rest-1",
-    name: "Bếp Nhà · Cơm ngon mỗi ngày",
-    description: "Cơm Việt · Món nhà làm",
-    logoImage:
-      "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=200&auto=format&fit=crop&q=80",
-    coverImage:
-      "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&auto=format&fit=crop&q=80",
-    phone: "0901 234 567",
-    address: "S1.03 Vinhome Grand Park, Quận 9, TP.HCM",
-    openTime: "08:00",
-    closeTime: "22:00",
-    status: "ACTIVE",
-    rating: 4.8,
-    totalReviews: 1240,
-  },
-  "rest-2": {
-    _id: "rest-2",
-    name: "The Burger Corner",
-    description: "Burger · Đồ ăn nhanh",
-    logoImage:
-      "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=200&auto=format&fit=crop&q=80",
-    coverImage:
-      "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&auto=format&fit=crop&q=80",
-    phone: "0902 345 678",
-    address: "12 Nguyễn Huệ, Quận 1, TP.HCM",
-    openTime: "10:00",
-    closeTime: "23:00",
-    status: "ACTIVE",
-    rating: 4.7,
-    totalReviews: 860,
-  },
-  "rest-3": {
-    _id: "rest-3",
-    name: "Pizza & Friends",
-    description: "Pizza · Món Ý",
-    logoImage:
-      "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=200&auto=format&fit=crop&q=80",
-    coverImage:
-      "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&auto=format&fit=crop&q=80",
-    phone: "0903 456 789",
-    address: "45 Lê Lợi, Quận 1, TP.HCM",
-    openTime: "09:00",
-    closeTime: "22:30",
-    status: "ACTIVE",
-    rating: 4.9,
-    totalReviews: 2015,
-  },
-  "rest-closed": {
-    _id: "rest-closed",
-    name: "Trà sữa Mộc",
-    description: "Trà sữa · Đồ uống",
-    logoImage:
-      "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=200&auto=format&fit=crop&q=80",
-    coverImage:
-      "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=800&auto=format&fit=crop&q=80",
-    phone: "0904 567 890",
-    address: "88 Phan Xích Long, Phú Nhuận, TP.HCM",
-    openTime: "08:00",
-    closeTime: "22:00",
-    status: "CLOSED",
-    rating: 4.5,
-    totalReviews: 320,
-  },
-}
-
-const STATUS_LABEL: Record<RestaurantSummary["status"], string> = {
-  ACTIVE: "Đang hoạt động",
-  INACTIVE: "Tạm nghỉ",
-  CLOSED: "Tạm nghỉ",
-  DELETED: "Ngừng hoạt động",
-}
-
-// NOTE(BE): Mock tạm, chưa có API review.
-const MOCK_REVIEWS: Record<string, ReviewItem[]> = {
-  "rest-1": [
-    {
-      _id: "rv-1",
-      customerName: "Nguyễn Thị Lan",
-      rating: 5,
-      comment: "Cơm nóng, sườn mềm, giao đúng giờ. Sẽ đặt lại.",
-      createdAt: "2 ngày trước",
-    },
-    {
-      _id: "rv-2",
-      customerName: "Trần Minh Quân",
-      rating: 4,
-      comment: "Món ngon nhưng phần cơm hơi ít so với giá.",
-      createdAt: "5 ngày trước",
-    },
-    {
-      _id: "rv-3",
-      customerName: "Lê Thu Hà",
-      rating: 5,
-      comment: "Đóng gói cẩn thận, trà sữa ngon, ít đường đúng yêu cầu.",
-      createdAt: "1 tuần trước",
-    },
-  ],
-  "rest-2": [
-    {
-      _id: "rv-4",
-      customerName: "Phạm Anh Tuấn",
-      rating: 5,
-      comment: "Burger bò mọng nước, phô mai tan chảy. Khoai tây chiên giòn.",
-      createdAt: "3 ngày trước",
-    },
-    {
-      _id: "rv-5",
-      customerName: "Đỗ Khánh Linh",
-      rating: 4,
-      comment: "Ngon, nhưng hơi mặn so với khẩu vị của mình.",
-      createdAt: "2 tuần trước",
-    },
-  ],
-  "rest-3": [
-    {
-      _id: "rv-6",
-      customerName: "Vũ Hoàng Nam",
-      rating: 5,
-      comment: "Pizza hải sản tươi, viền giòn. Đế mỏng đúng kiểu mình thích.",
-      createdAt: "1 ngày trước",
-    },
-  ],
-  // Quán tạm nghỉ chưa có đánh giá, để kiểm tra empty state.
-  "rest-closed": [],
-}
-
 const TABS = [
   { key: "menu", label: "Thực đơn" },
   { key: "review", label: "Đánh giá" },
@@ -212,240 +49,20 @@ const TABS = [
 
 type TabKey = (typeof TABS)[number]["key"]
 
-// NOTE(BE): Mock tạm theo shape BE (ModifierGroup + ModifierOption).
-// Thực tế mỗi món có bộ group riêng qua FoodModifierGroup. Ở đây gán theo foodId
-// để dựng UI; khi nối API thì gọi GET /modifier-groups?foodId= hoặc endpoint tương đương.
-const MOCK_MODIFIERS: Record<string, ModifierGroup[]> = {
-  "food-1": [
-    {
-      _id: "grp-size",
-      name: "Chọn cỡ",
-      minSelect: 1,
-      maxSelect: 1,
-      options: [
-        { _id: "opt-size-s", groupId: "grp-size", name: "Vừa", priceAdjustment: 0, sortOrder: 1 },
-        { _id: "opt-size-l", groupId: "grp-size", name: "Lớn", priceAdjustment: 10000, sortOrder: 2 },
-      ],
-    },
-    {
-      _id: "grp-topping",
-      name: "Thêm topping",
-      minSelect: 0,
-      maxSelect: 3,
-      options: [
-        { _id: "opt-top-suon", groupId: "grp-topping", name: "Thêm sườn", priceAdjustment: 20000, sortOrder: 1 },
-        { _id: "opt-top-trung", groupId: "grp-topping", name: "Thêm trứng", priceAdjustment: 8000, sortOrder: 2 },
-        { _id: "opt-top-bi", groupId: "grp-topping", name: "Thêm bì", priceAdjustment: 10000, sortOrder: 3 },
-      ],
-    },
-  ],
-  "food-4": [
-    {
-      _id: "grp-sugar",
-      name: "Mức đường",
-      minSelect: 1,
-      maxSelect: 1,
-      options: [
-        { _id: "opt-sugar-0", groupId: "grp-sugar", name: "Không đường", priceAdjustment: 0, sortOrder: 1 },
-        { _id: "opt-sugar-50", groupId: "grp-sugar", name: "50% đường", priceAdjustment: 0, sortOrder: 2 },
-        { _id: "opt-sugar-100", groupId: "grp-sugar", name: "100% đường", priceAdjustment: 0, sortOrder: 3 },
-      ],
-    },
-    {
-      _id: "grp-topping-drink",
-      name: "Thêm topping",
-      minSelect: 0,
-      maxSelect: 2,
-      options: [
-        { _id: "opt-top-tranchau", groupId: "grp-topping-drink", name: "Trân châu", priceAdjustment: 5000, sortOrder: 1 },
-        { _id: "opt-top-pudding", groupId: "grp-topping-drink", name: "Pudding", priceAdjustment: 7000, sortOrder: 2 },
-      ],
-    },
-  ],
-}
+const modifiersForFood = (foodId: string) => getModifierGroupsByFoodId(foodId)
 
-const modifiersForFood = (foodId: string) => MOCK_MODIFIERS[foodId] ?? []
-
-// NOTE(BE): Mock tạm theo shape BE. Sẽ xóa khi nối API.
-const MOCK_MENUS: Record<string, MenuItem[]> = {
-  "rest-1": [
-    {
-      _id: "menu-1",
-      name: "Cơm",
-      foods: [
-        {
-          _id: "food-1",
-          name: "Cơm tấm sườn bì chả",
-          description: "Sườn nướng, bì, chả trứng",
-          image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=300&auto=format&fit=crop&q=80",
-          platformPrice: 55000,
-          originalPrice: 65000,
-          menuId: "menu-1",
-        },
-        {
-          _id: "food-2",
-          name: "Cơm gà xối mỡ",
-          description: "Gà giòn, cơm mỡ hành",
-          image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=300&auto=format&fit=crop&q=80",
-          platformPrice: 49000,
-          originalPrice: 55000,
-          menuId: "menu-1",
-        },
-        {
-          _id: "food-2b",
-          name: "Cơm sườn nướng mật ong",
-          description: "Sườn nướng mật ong, đồ chua",
-          image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=300&auto=format&fit=crop&q=80",
-          platformPrice: 59000,
-          originalPrice: 69000,
-          menuId: "menu-1",
-        },
-        {
-          _id: "food-2c",
-          name: "Cơm cá kho tộ",
-          description: "Cá basa kho tiêu",
-          image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=300&auto=format&fit=crop&q=80",
-          platformPrice: 52000,
-          originalPrice: 58000,
-          menuId: "menu-1",
-        },
-        {
-          _id: "food-2d",
-          name: "Cơm cháy chà bông",
-          description: "Cơm cháy giòn, chà bông",
-          image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=300&auto=format&fit=crop&q=80",
-          platformPrice: 45000,
-          originalPrice: 49000,
-          menuId: "menu-1",
-        },
-      ],
-    },
-    {
-      _id: "menu-2",
-      name: "Đồ uống",
-      foods: [
-        {
-          _id: "food-3",
-          name: "Trà đá",
-          description: "Ly lớn, ít đá",
-          image: "https://images.unsplash.com/photo-1558857563-b371033873b8?w=300&auto=format&fit=crop&q=80",
-          platformPrice: 5000,
-          originalPrice: 5000,
-          menuId: "menu-2",
-        },
-        {
-          _id: "food-4",
-          name: "Trà sữa trân châu",
-          description: "Trân châu đen, ít đường",
-          image: "https://images.unsplash.com/photo-1558857563-b371033873b8?w=300&auto=format&fit=crop&q=80",
-          platformPrice: 20000,
-          originalPrice: 25000,
-          menuId: "menu-2",
-        },
-      ],
-    },
-  ],
-  "rest-2": [
-    {
-      _id: "menu-3",
-      name: "Burger",
-      foods: [
-        {
-          _id: "food-5",
-          name: "Burger bò phô mai",
-          description: "Bò nướng, phô mai cheddar",
-          image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300&auto=format&fit=crop&q=80",
-          platformPrice: 59000,
-          originalPrice: 69000,
-          menuId: "menu-3",
-        },
-      ],
-    },
-    {
-      _id: "menu-4",
-      name: "Ăn kèm",
-      foods: [
-        {
-          _id: "food-6",
-          name: "Khoai tây chiên",
-          description: "Giòn, vàng",
-          image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=300&auto=format&fit=crop&q=80",
-          platformPrice: 29000,
-          originalPrice: 35000,
-          menuId: "menu-4",
-        },
-      ],
-    },
-  ],
-  "rest-3": [
-    {
-      _id: "menu-5",
-      name: "Pizza",
-      foods: [
-        {
-          _id: "food-7",
-          name: "Pizza hải sản",
-          description: "Tôm, mực, phô mai",
-          image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=300&auto=format&fit=crop&q=80",
-          platformPrice: 189000,
-          originalPrice: 219000,
-          menuId: "menu-5",
-        },
-        {
-          _id: "food-8",
-          name: "Pizza phô mai",
-          description: "Phô mai mozzarella",
-          image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=300&auto=format&fit=crop&q=80",
-          platformPrice: 169000,
-          originalPrice: 189000,
-          menuId: "menu-5",
-        },
-      ],
-    },
-    {
-      _id: "menu-6",
-      name: "Đồ uống",
-      foods: [
-        {
-          _id: "food-9",
-          name: "Trà đào",
-          description: "Đào ngâm, ít đá",
-          image: "https://images.unsplash.com/photo-1558857563-b371033873b8?w=300&auto=format&fit=crop&q=80",
-          platformPrice: 35000,
-          originalPrice: 35000,
-          menuId: "menu-6",
-        },
-      ],
-    },
-  ],
-  "rest-closed": [
-    {
-      _id: "menu-7",
-      name: "Trà sữa",
-      foods: [
-        {
-          _id: "food-10",
-          name: "Trà sữa trân châu đường đen",
-          description: "Trân châu đường đen",
-          image: "https://images.unsplash.com/photo-1558857563-b371033873b8?w=300&auto=format&fit=crop&q=80",
-          platformPrice: 35000,
-          originalPrice: 40000,
-          menuId: "menu-7",
-        },
-      ],
-    },
-  ],
-}
+// Giữ tên cũ để phần JSX bên dưới không phải sửa.
+const STATUS_LABEL = RESTAURANT_STATUS_LABEL
 
 export default function RestaurantDetailScreen() {
   const insets = useSafeAreaInsets()
   const params = useLocalSearchParams<{ restaurantId?: string }>()
   const restaurantId = typeof params.restaurantId === "string" ? params.restaurantId : ""
-  const restaurant = MOCK_RESTAURANTS[restaurantId]
+  const restaurant = getRestaurantById(restaurantId)
   const isActive = restaurant?.status === "ACTIVE"
 
-  const menus = MOCK_MENUS[restaurantId] ?? []
-  const reviews = MOCK_REVIEWS[restaurantId] ?? []
+  const menus = getMenusByRestaurantId(restaurantId)
+  const reviews = getReviewsByRestaurantId(restaurantId)
 
   const [activeTab, setActiveTab] = useState<TabKey>("menu")
   const [selectedMenuId, setSelectedMenuId] = useState("all")
@@ -763,8 +380,8 @@ export default function RestaurantDetailScreen() {
                   <View className="h-12 w-12 items-center justify-center rounded-full bg-muted">
                     <Utensils size={22} color="#C9C2BD" />
                   </View>
-                  <Text className="mt-3 text-[13.5px] font-extrabold text-foreground">Quán chưa có món nào</Text>
-                  <Text className="mt-1 text-[11.5px] text-muted-foreground">Vui lòng quay lại sau nhé.</Text>
+                  <Text className="mt-3 text-body-sm font-extrabold text-foreground">Quán chưa có món nào</Text>
+                  <Text className="mt-1 text-label text-muted-foreground">Vui lòng quay lại sau nhé.</Text>
                 </View>
               ) : (
                 visibleMenus.map((menu) => (
@@ -866,7 +483,7 @@ export default function RestaurantDetailScreen() {
                     ))}
                   </View>
 
-                  <Text className="mt-1.5 text-[10.5px] font-semibold uppercase tracking-[0.4px] text-subtle-foreground">
+                  <Text className="mt-1.5 text-micro font-semibold uppercase tracking-[0.4px] text-subtle-foreground">
                     {restaurant.totalReviews.toLocaleString("vi-VN")} đánh giá
                   </Text>
                 </View>
@@ -920,10 +537,10 @@ export default function RestaurantDetailScreen() {
                         </View>
                       </View>
 
-                      <Text className="text-[10.5px] text-placeholder">{review.createdAt}</Text>
+                      <Text className="text-micro text-placeholder">{review.createdAt}</Text>
                     </View>
 
-                    <Text className="mt-2 text-[12.5px] leading-[19px] text-muted-foreground">
+                    <Text className="mt-2 text-caption leading-[19px] text-muted-foreground">
                       {review.comment}
                     </Text>
                   </View>
@@ -1015,4 +632,3 @@ export default function RestaurantDetailScreen() {
     </SafeAreaView>
   )
 }
-

@@ -25,16 +25,20 @@ function RowActions({ actions }: RowActionsProps) {
                             variant="ghost"
                             size="sm"
                             aria-label="Thao tác"
-                            className="text-text-secondary hover:text-foreground"
+                            className="text-foreground transition-all duration-200 active:translate-y-px active:shadow-[inset_0_3px_6px_rgba(45,33,29,0.25)] active:duration-75 data-popup-open:bg-background-surface-hover data-popup-open:text-foreground"
                         />
                     }
                 >
-                    <MoreVertical />
+                    <MoreVertical strokeWidth={2.5} />
                 </DropdownMenuTrigger>
 
-                <DropdownMenuContent align="center" side="left" className="w-44 rounded-lg border bg-popover shadow-lg">
+                <DropdownMenuContent align="center" side="left" className="w-44 space-y-1 rounded-lg border bg-popover p-1.5 shadow-lg">
                     {visibleActions.map(action => (
-                        <DropdownMenuItem key={action.label} className="min-h-10 gap-2.5 px-2.5 py-2" onClick={action.onClick}>
+                        <DropdownMenuItem
+                            key={action.label}
+                            className="min-h-10 gap-2.5 px-2.5 py-2 font-semibold text-foreground transition-all duration-200 focus:bg-background-surface-hover focus:text-foreground focus:**:text-foreground! active:translate-y-px active:shadow-[inset_0_3px_6px_rgba(45,33,29,0.25)] active:duration-75"
+                            onClick={action.onClick}
+                        >
                             {action.icon}
                             {action.label}
                         </DropdownMenuItem>
