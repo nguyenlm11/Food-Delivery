@@ -8,6 +8,8 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { Text } from "../../../shared/ui/text"
 import { useCustomerTabScroll } from "../../../features/customer/components/customer-tab-visibility"
 import AppBackground from "../../../shared/components/app-background"
+import { getRestaurants } from "../../../features/restaurant/data/restaurants"
+import { getPopularFoods } from "../../../features/restaurant/data/menus"
 import { router } from "expo-router"
 
 // NOTE(BE): Danh mục thật lấy từ GET /categories: { name, slug, iconImage }.
@@ -24,107 +26,39 @@ const categories = [
 ]
 
 // NOTE(BE): GET /restaurants trả name, description, logoImage, coverImage, address, openTime...
-// Chưa có rating, thời gian giao dự kiến hay khoảng cách. Các số dưới đây là giá trị tạm để dựng UI.
-const featuredRestaurants = [
-  {
-    _id: "rest-1",
-    name: "Bếp Nhà · Cơm ngon mỗi ngày",
-    cuisine: "Cơm Việt · Món nhà làm",
-    rating: "4.8",
-    distance: "1.2 km",
-    time: "20–30 phút",
-    image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&auto=format&fit=crop&q=80",
-    offer: "Giảm 25.000đ",
-  },
-  {
-    _id: "rest-2",
-    name: "The Burger Corner",
-    cuisine: "Burger · Đồ ăn nhanh",
-    rating: "4.7",
-    distance: "1.8 km",
-    time: "25–35 phút",
-    image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&auto=format&fit=crop&q=80",
-    offer: "Ưu đãi đến 30%",
-  },
-  {
-    _id: "rest-3",
-    name: "Pizza & Friends",
-    cuisine: "Pizza · Món Ý",
-    rating: "4.9",
-    distance: "2.1 km",
-    time: "25–40 phút",
-    image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&auto=format&fit=crop&q=80",
-    offer: "Giảm 20.000đ",
-  },
-]
+// Chưa có rating, thời gian giao dự kiến hay khoảng cách. Các field đó đang là giá trị tạm
+// trong features/restaurant/data/restaurants.ts.
 
 // NOTE(BE): GET /foods?restaurantId= trả name, description, platformPrice, image.
-const popularFoods = [
-  {
-    name: "Burger bò phô mai",
-    restaurant: "The Burger Corner",
-    price: "59.000đ",
-    image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&auto=format&fit=crop&q=80",
-  },
-  {
-    name: "Salad rau củ tươi",
-    restaurant: "Bếp Nhà",
-    price: "45.000đ",
-    image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&auto=format&fit=crop&q=80",
-  },
-  {
-    name: "Pizza phô mai",
-    restaurant: "Pizza & Friends",
-    price: "89.000đ",
-    image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&auto=format&fit=crop&q=80",
-  },
-]
-
-// NOTE(BE): "Đặt lại món cũ" sẽ lấy từ GET /orders/me (đơn đã giao). Hiện là dữ liệu tạm.
-const recentOrders = [
-  { name: "Cơm gà xối mỡ", restaurant: "Bếp Nhà", price: "49.000đ", image: featuredRestaurants[0].image },
-  { name: "Burger bò phô mai", restaurant: "The Burger Corner", price: "59.000đ", image: featuredRestaurants[1].image },
-  { name: "Pizza hải sản", restaurant: "Pizza & Friends", price: "99.000đ", image: featuredRestaurants[2].image },
-]
-
-const nearbyRestaurants = [
-  {
-    _id: featuredRestaurants[0]._id,
-    name: "Bếp Nhà · Cơm ngon mỗi ngày",
-    cuisine: "Cơm Việt · Món nhà làm",
-    rating: "4.8",
-    distance: "1.2 km",
-    time: "20–30 phút",
-    image: featuredRestaurants[0].image,
-    offer: "Giảm 25.000đ",
-  },
-  {
-    _id: featuredRestaurants[1]._id,
-    name: "The Burger Corner",
-    cuisine: "Burger · Đồ ăn nhanh",
-    rating: "4.7",
-    distance: "1.8 km",
-    time: "25–35 phút",
-    image: featuredRestaurants[1].image,
-    offer: "Ưu đãi đến 30%",
-  },
-  {
-    _id: featuredRestaurants[2]._id,
-    name: "Pizza & Friends",
-    cuisine: "Pizza · Món Ý",
-    rating: "4.9",
-    distance: "2.1 km",
-    time: "25–40 phút",
-    image: featuredRestaurants[2].image,
-    offer: "Giảm 20.000đ",
-  },
-]
+// Món phổ biến lấy từ features/restaurant/data/menus.ts.
 
 // NOTE(BE): Chưa có API tìm kiếm. Màn Search riêng sẽ làm sau; hiện chỉ dựng UI thanh search.
 
 const HomeScreen = () => {
   const insets = useSafeAreaInsets()
   const tabScrollHandler = useCustomerTabScroll()
+
+  // Dữ liệu quán lấy từ nguồn chung, map sang shape mà JSX bên dưới đang dùng.
+  const restaurants = getRestaurants()
+  const featuredRestaurants = restaurants.map((restaurant) => ({
+    _id: restaurant._id,
+    name: restaurant.name,
+    cuisine: restaurant.cuisine,
+    rating: restaurant.rating.toFixed(1),
+    distance: restaurant.distance,
+    time: restaurant.deliveryTime,
+    image: restaurant.coverImage,
+    offer: restaurant.offer,
+  }))
+  const nearbyRestaurants = featuredRestaurants
+  const popularFoods = getPopularFoods()
+  // NOTE(BE): "Đặt lại món cũ" sẽ lấy từ GET /orders/me (đơn đã giao). Hiện là dữ liệu tạm.
+  const recentOrders = featuredRestaurants.slice(0, 3).map((restaurant) => ({
+    name: restaurant.name,
+    restaurant: restaurant.cuisine,
+    price: "",
+    image: restaurant.image,
+  }))
 
   const scrollRef = useAnimatedRef<Animated.ScrollView>()
 
@@ -154,9 +88,9 @@ const HomeScreen = () => {
               </Pressable>
 
               <View className="min-w-0 flex-1 pl-2">
-                <Text className="text-sm font-medium text-white/80">Giao đến</Text>
+                <Text className="text-body font-medium text-white/80">Giao đến</Text>
                 <Pressable className="flex-row items-center">
-                  <Text numberOfLines={1} className="text-xl font-extrabold text-white">
+                  <Text numberOfLines={1} className="text-display-sm font-extrabold text-white">
                     S1.03 Vinhome Grand Park
                   </Text>
                   <HomeIcon icon={ChevronDown} size={16} color="#FFFFFF" />
@@ -226,8 +160,8 @@ const HomeScreen = () => {
           <View className="absolute inset-0 bg-black/55" />
 
           <View className="flex-1 justify-center px-5">
-            <View className="self-start rounded-full bg-[#FFB15F] px-3 py-1">
-              <Text className="text-fine font-extrabold tracking-wider text-[#57240D]">
+            <View className="self-start rounded-full bg-hero-accent px-3 py-1">
+              <Text className="text-fine font-extrabold tracking-wider text-heading">
                 DEAL NGON MỖI NGÀY
               </Text>
             </View>

@@ -34,7 +34,7 @@ export default function OtpScreen() {
           </View>
 
           <Text className="text-hero-sm font-extrabold tracking-tight text-white">Foodie</Text>
-          <Text className="mt-1 text-xs font-semibold tracking-[2.5px] text-white/85">GOOD FOOD, GOOD MOOD</Text>
+          <Text className="mt-1 text-caption font-semibold tracking-[2.5px] text-white/85">GOOD FOOD, GOOD MOOD</Text>
           <Text className="mt-4 text-center text-subtitle font-medium text-white">Xác thực tài khoản của bạn</Text>
         </View>
 
@@ -50,13 +50,13 @@ export default function OtpScreen() {
             <View className="flex-1">
               <View>
                 <Text className="text-display font-extrabold text-heading">Xác thực email</Text>
-                <Text className="mt-1 text-sm leading-5 text-muted-foreground">
+                <Text className="mt-1 text-body leading-5 text-muted-foreground">
                   Nhập mã gồm 6 chữ số được gửi đến {email}.
                 </Text>
               </View>
 
               <View className="mt-7">
-                <Label htmlFor="registration-otp" className="mb-2.5 text-sm font-semibold text-foreground">
+                <Label htmlFor="registration-otp" className="mb-2.5 text-body font-semibold text-foreground">
                   Mã xác thực
                 </Label>
 
@@ -73,7 +73,7 @@ export default function OtpScreen() {
                         key={index}
                         className={`h-full min-w-0 flex-1 items-center justify-center rounded-2xl border ${error ? "border-destructive" : isFocused && index === Math.min(otp.length, 5) ? "border-primary" : "border-border"}`}
                       >
-                        <Text className="text-2xl font-semibold text-foreground">
+                        <Text className="text-display font-semibold text-foreground">
                           {otp[index] || ""}
                         </Text>
                       </View>
@@ -98,23 +98,23 @@ export default function OtpScreen() {
                   />
                 </View>
 
-                <Text className="ml-4 mt-1.5 min-h-4 text-xs text-destructive">{error}</Text>
+                <Text className="ml-4 mt-1.5 min-h-4 text-caption text-destructive">{error}</Text>
               </View>
 
               <View className="mt-1 flex-row flex-wrap items-center justify-center">
-                <Text className="text-sm text-muted-foreground">Chưa nhận được mã?</Text>
+                <Text className="text-body text-muted-foreground">Chưa nhận được mã?</Text>
                 <Pressable
                   accessibilityRole="button"
                   className="ml-1 min-h-11 justify-center"
                   onPress={() => Keyboard.dismiss()}
                 >
-                  <Text className="text-sm font-semibold text-primary">Gửi lại mã</Text>
+                  <Text className="text-body font-semibold text-primary">Gửi lại mã</Text>
                 </Pressable>
               </View>
 
               <View className="mt-auto gap-3 pt-6">
                 <Button className="h-[56px] rounded-full" onPress={handleVerify}>
-                  <Text className="text-base font-bold text-white">Xác thực</Text>
+                  <Text className="text-body font-bold text-white">Xác thực</Text>
                 </Button>
 
                 <Button
@@ -122,7 +122,7 @@ export default function OtpScreen() {
                   className="h-[56px] rounded-full"
                   onPress={() => router.replace("/(auth)/login")}
                 >
-                  <Text className="text-base font-semibold">Về đăng nhập</Text>
+                  <Text className="text-body font-semibold">Về đăng nhập</Text>
                 </Button>
               </View>
             </View>

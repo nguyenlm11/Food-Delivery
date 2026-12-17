@@ -6,7 +6,7 @@ export default function FavoritesScreen() {
   return (
     <SafeAreaView edges={["top", "left", "right"]} className="flex-1 items-center justify-center bg-background">
       <AppBackground />
-      <Text className="text-base text-foreground">Yêu thích</Text>
+      <Text className="text-body text-foreground">Yêu thích</Text>
     </SafeAreaView>
   )
 }

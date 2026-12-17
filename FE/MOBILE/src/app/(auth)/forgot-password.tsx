@@ -41,7 +41,7 @@ export default function ForgotPasswordScreen() {
           </View>
 
           <Text className="text-hero-sm font-extrabold tracking-tight text-white">Foodie</Text>
-          <Text className="mt-1 text-xs font-semibold tracking-[2.5px] text-white/85">GOOD FOOD, GOOD MOOD</Text>
+          <Text className="mt-1 text-caption font-semibold tracking-[2.5px] text-white/85">GOOD FOOD, GOOD MOOD</Text>
           <Text className="mt-4 text-center text-subtitle font-medium text-white">Khôi phục tài khoản!</Text>
         </View>
 
@@ -62,35 +62,35 @@ export default function ForgotPasswordScreen() {
             <View className="flex-1">
               <View>
                 <Text className="text-display font-extrabold text-heading">Quên mật khẩu?</Text>
-                <Text className="mt-2 text-sm leading-6 text-muted-foreground">
+                <Text className="mt-2 text-body leading-6 text-muted-foreground">
                   Đừng lo lắng! Hãy nhập email đã đăng ký. Chúng tôi sẽ giúp bạn khôi phục tài khoản.
                 </Text>
               </View>
 
               <View className="mt-8">
-                <Text className="mb-2.5 text-sm font-semibold text-foreground">Địa chỉ Email</Text>
+                <Text className="mb-2.5 text-body font-semibold text-foreground">Địa chỉ Email</Text>
 
                 <Pressable onPress={() => emailRef.current?.focus()} className={`h-[56px] flex-row items-center rounded-full border px-4 ${emailError ? "border-destructive" : "border-border"}`}>
                   <Mail size={19} color="#9CA3AF" />
-                  <TextInput ref={emailRef} className="ml-3 flex-1 text-sm text-foreground" placeholder="Nhập địa chỉ email" placeholderTextColor="#A1A1AA" value={email} onChangeText={(value) => { setEmail(value); setMessage("") }} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} returnKeyType="done" onSubmitEditing={handleSubmit} />
+                  <TextInput ref={emailRef} className="ml-3 flex-1 text-body text-foreground" placeholder="Nhập địa chỉ email" placeholderTextColor="#A1A1AA" value={email} onChangeText={(value) => { setEmail(value); setMessage("") }} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} returnKeyType="done" onSubmitEditing={handleSubmit} />
                 </Pressable>
 
-                <Text className="ml-4 mt-1.5 min-h-4 text-xs text-destructive">{emailError}</Text>
+                <Text className="ml-4 mt-1.5 min-h-4 text-caption text-destructive">{emailError}</Text>
               </View>
 
               {message ? (
                 <View className="mt-3 rounded-2xl bg-muted px-4 py-3">
-                  <Text className="text-sm leading-5 text-muted-foreground">{message}</Text>
+                  <Text className="text-body leading-5 text-muted-foreground">{message}</Text>
                 </View>
               ) : null}
 
               <View className="mt-auto gap-3 pt-8">
                 <Pressable accessibilityRole="button" className="h-[56px] items-center justify-center rounded-full bg-primary active:opacity-80" onPress={handleSubmit}>
-                  <Text className="text-base font-bold text-white">Gửi mã xác thực</Text>
+                  <Text className="text-body font-bold text-white">Gửi mã xác thực</Text>
                 </Pressable>
 
                 <Pressable accessibilityRole="button" className="h-[56px] flex-row items-center justify-center rounded-full border border-border bg-surface active:bg-surface-hover" onPress={() => router.replace("/(auth)/login")}>
-                  <Text className="ml-2 text-base font-semibold text-foreground">Về đăng nhập</Text>
+                  <Text className="ml-2 text-body font-semibold text-foreground">Về đăng nhập</Text>
                 </Pressable>
               </View>
             </View>

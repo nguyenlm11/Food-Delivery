@@ -499,7 +499,7 @@ export default function OnboardingScreen() {
             className="px-2 py-2"
             onPress={() => router.replace("/(auth)/login")}
           >
-            <Text className="text-sm font-medium text-[#655B58]">Bỏ qua</Text>
+            <Text className="text-body font-medium text-muted-foreground">Bỏ qua</Text>
           </Pressable>
         </View>
 
@@ -517,8 +517,8 @@ export default function OnboardingScreen() {
           renderItem={({ item }) => (
             <View style={{ width }} className="items-center justify-center px-7">
               <Illustration type={item.key} />
-              <Text className="mt-1 text-center text-display-xl font-bold leading-9 text-[#342B2A]">{item.title}</Text>
-              <Text className="mt-4 max-w-xs text-center text-base leading-6 text-[#756A66]">{item.description}</Text>
+              <Text className="mt-1 text-center text-display-xl font-bold leading-9 text-heading">{item.title}</Text>
+              <Text className="mt-4 max-w-xs text-center text-body leading-6 text-muted-foreground">{item.description}</Text>
             </View>
           )}
         />
@@ -529,7 +529,7 @@ export default function OnboardingScreen() {
               <View
                 key={slide.key}
                 accessibilityLabel={`Trang ${index + 1} trên ${slides.length}`}
-                className={index === activeIndex ? "h-3 w-3 rounded-full bg-[#F47C19]" : "h-2.5 w-2.5 rounded-full bg-[#E8DED4]"}
+                className={index === activeIndex ? "h-3 w-3 rounded-full bg-primary" : "h-2.5 w-2.5 rounded-full bg-border"}
               />
             ))}
           </View>
@@ -545,7 +545,7 @@ export default function OnboardingScreen() {
               }
             }}
           >
-            <Text className="text-base font-semibold text-white">{activeIndex === slides.length - 1 ? "Bắt đầu" : "Tiếp tục"}</Text>
+            <Text className="text-body font-semibold text-white">{activeIndex === slides.length - 1 ? "Bắt đầu" : "Tiếp tục"}</Text>
           </Button>
         </View>
       </View>

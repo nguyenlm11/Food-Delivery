@@ -1,24 +1,10 @@
 import { Modal, Pressable, ScrollView, View } from "react-native"
 import { Minus, Plus, X } from "lucide-react-native"
 import { Text } from "@/shared/ui/text"
+import type { ModifierGroup } from "@/features/restaurant/data/modifiers"
 
-// NOTE(BE): shape bám theo ModifierGroup / ModifierOption / FoodModifierGroup.
-// GET /modifier-groups/:modifierGroupId/options trả ModifierOption[].
-interface ModifierOption {
-  _id: string
-  groupId: string
-  name: string
-  priceAdjustment: number
-  sortOrder: number
-}
-
-export interface ModifierGroup {
-  _id: string
-  name: string
-  minSelect: number
-  maxSelect: number
-  options: ModifierOption[]
-}
+// Shape bám theo ModifierGroup / ModifierOption / FoodModifierGroup của BE,
+// khai báo tại features/restaurant/data/modifiers.ts.
 
 // Sheet chỉ cần 4 field này; FoodItem bên màn chi tiết là superset nên truyền thẳng được.
 interface SheetFood {

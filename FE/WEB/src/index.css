@@ -11,6 +11,7 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-accent: var(--sidebar-accent);
     --color-sidebar-active: var(--sidebar-active);
+    --color-sidebar-active-foreground: var(--sidebar-active-foreground);
     --color-sidebar-hover: var(--sidebar-hover);
     --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
     --color-sidebar-primary: var(--sidebar-primary);
@@ -99,55 +100,55 @@
 
 :root {
     /* Brand - mid jade green, neither muted nor neon */
-    --brand-primary: #1E6A5B;
-    --brand-primary-hover: #17554A;
-    --brand-primary-soft: #DCEAE5;
-    --brand-primary-strong: #0F3A32;
+    --brand-primary: #F97316;
+    --brand-primary-hover: #EA6A0C;
+    --brand-primary-soft: #FFE8D6;
+    --brand-primary-strong: #9A3E06;
 
     /* Food accent - warm bronze, the second voice of the product */
-    --food-primary: #8A5A12;
-    --food-soft: #F7EAD4;
-    --food-strong: #6B4506;
+    --food-primary: #1E6A5B;
+    --food-soft: #DCEAE5;
+    --food-strong: #0F3A32;
 
     /* Secondary accent - deep teal */
-    --accent-secondary: #33544C;
+    --accent-secondary: #5C524C;
 
     /* Backgrounds - light mist, so tables and cards read as surfaces */
-    --background-base: #E8ECEF;
-    --background-surface: #F9FAFB;
-    --background-surface-tinted: #EFF2F4;
-    --background-surface-hover: #E2E7EA;
+    --background-base: #FAF7F4;
+    --background-surface: #FFFFFF;
+    --background-surface-tinted: #FBF6F1;
+    --background-surface-hover: #F4F1EE;
 
     /* Text */
-    --text-primary: #1A1F24;
-    --text-secondary: #4A525B;
-    --text-strong: #0D1116;
+    --text-primary: #18181B;
+    --text-secondary: #52525B;
+    --text-strong: #09090B;
 
     /* Border */
-    --border-default: #D3D9DE;
-    --border-strong: #B4BCC4;
-    --border-control: #6E7880;
+    --border-default: #EBE3DC;
+    --border-strong: #D5C9BF;
+    --border-control: #7A808C;
 
     /* Status */
-    --status-success: #0F5636;
-    --status-warning: #6B4000;
-    --status-error: #93161D;
-    --status-info: #1C5349;
+    --status-success: #15803D;
+    --status-warning: #82600A;
+    --status-error: #C81E3A;
+    --status-info: #1D4ED8;
 
     /* Badge - solid fills, always legible on any surface */
-    --badge-neutral-bg: #5E6874;
+    --badge-neutral-bg: #52525B;
     --badge-neutral-fg: #FFFFFF;
-    --badge-brand-bg: #1E6A5B;
+    --badge-brand-bg: #F97316;
     --badge-brand-fg: #FFFFFF;
-    --badge-success-bg: #0F5636;
+    --badge-success-bg: #15803D;
     --badge-success-fg: #FFFFFF;
-    --badge-warning-bg: #6B4000;
+    --badge-warning-bg: #82600A;
     --badge-warning-fg: #FFFFFF;
-    --badge-error-bg: #A81C22;
+    --badge-error-bg: #C81E3A;
     --badge-error-fg: #FFFFFF;
-    --badge-info-bg: #1D4E89;
+    --badge-info-bg: #1D4ED8;
     --badge-info-fg: #FFFFFF;
-    --badge-food-bg: #8A5A12;
+    --badge-food-bg: #1E6A5B;
     --badge-food-fg: #FFFFFF;
 
     --background: var(--background-base);
@@ -160,32 +161,33 @@
     --primary-foreground: #FFFFFF;
     --primary-hover: var(--brand-primary-hover);
     --primary-strong: var(--brand-primary-strong);
-    --secondary: #E2E7EA;
+    --secondary: #F6F1EC;
     --secondary-foreground: var(--text-primary);
-    --muted: #EFF2F4;
+    --muted: #F6F1EC;
     --muted-foreground: var(--text-secondary);
     --accent: var(--background-surface-hover);
     --accent-foreground: var(--text-primary);
     --destructive: var(--status-error);
     --border: var(--border-default);
     --input: var(--border-default);
-    --ring: var(--brand-primary);
+    --ring: #C2540A;
     --chart-1: var(--brand-primary);
-    --chart-2: var(--food-primary);
-    --chart-3: var(--accent-secondary);
-    --chart-4: var(--status-info);
-    --chart-5: var(--text-secondary);
+    --chart-2: #1E6A5B;
+    --chart-3: #2F5F8A;
+    --chart-4: #8B4A8F;
+    --chart-5: #968A83;
     --radius: 0.657rem;
-    --sidebar: #1C2331;
-    --sidebar-foreground: #C6CFDC;
-    --sidebar-primary: #8FCDBB;
-    --sidebar-primary-foreground: #0E2420;
-    --sidebar-accent: #2C3648;
-    --sidebar-accent-foreground: #FFFFFF;
-    --sidebar-hover: #262F40;
-    --sidebar-border: #333E51;
-    --sidebar-active: #1E6A5B;
-    --sidebar-ring: var(--brand-primary);
+    --sidebar: #FFFFFF;
+    --sidebar-foreground: #18120F;
+    --sidebar-primary: #C2540A;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #FFE1C7;
+    --sidebar-accent-foreground: #7C2D05;
+    --sidebar-hover: #F4F1EE;
+    --sidebar-border: #EBE3DC;
+    --sidebar-active: #F97316;
+    --sidebar-active-foreground: #FFFFFF;
+    --sidebar-ring: #FDBA74;
 }
 
 .hide-scrollbar {
