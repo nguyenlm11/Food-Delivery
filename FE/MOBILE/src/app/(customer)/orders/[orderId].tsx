@@ -8,6 +8,7 @@ import ScreenHeader from "../../../shared/components/screen-header"
 import AppBackground from "../../../shared/components/app-background"
 import { getOrderDetailById, type PaymentStatus } from "../../../features/customer/data/order-details"
 import type { OrderStatus, PaymentMethod } from "../../../features/customer/data/orders"
+import { formatDateTime, formatMoney, formatTime } from "../../../shared/utils/format"
 
 const STATUS_LABEL: Record<OrderStatus, string> = {
   PENDING: "Chờ xác nhận",
@@ -49,19 +50,6 @@ function getStepState(status: OrderStatus, stepIndex: number): "done" | "current
   if (stepIndex === 0) return "done"
   if (stepIndex === 1) return "current"
   return "todo"
-}
-
-function formatMoney(amount: number) {
-  return `${amount.toLocaleString("vi-VN")}đ`
-}
-
-function formatDateTime(iso: string) {
-  const date = new Date(iso)
-  return `${date.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}, ${date.toLocaleDateString("vi-VN", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  })}`
 }
 
 export default function OrderDetailScreen() {
@@ -139,10 +127,7 @@ export default function OrderDetailScreen() {
                       </Text>
                       {isLast && order.deliveredAt ? (
                         <Text className="text-label text-muted-foreground">
-                          {new Date(order.deliveredAt).toLocaleTimeString("vi-VN", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
+                          {formatTime(order.deliveredAt)}
                         </Text>
                       ) : null}
                     </View>

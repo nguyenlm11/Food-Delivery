@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Alert, Pressable, ScrollView, View } from "react-native"
+import { Pressable, ScrollView, View } from "react-native"
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { Image } from "expo-image"
 import { router, useLocalSearchParams } from "expo-router"
@@ -7,6 +7,7 @@ import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeabl
 import { ChevronLeft, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react-native"
 import { Text } from "../../shared/ui/text"
 import AppBackground from "../../shared/components/app-background"
+import { formatMoney } from "../../shared/utils/format"
 
 // NOTE(BE): mỗi quán là một Cart riêng (userId + restaurantId). Màn này là chi tiết của
 // MỘT Cart. Shape bám model BE: CartItem (foodId, quantity, price, optionsKey) và
@@ -63,8 +64,6 @@ const MOCK_CART_ITEMS: CartItem[] = [
     ],
   },
 ]
-
-const formatMoney = (amount: number) => `${amount.toLocaleString("vi-VN")}đ`
 
 // Đơn giá thực của một dòng = giá món + tổng chênh lệch của các option đã chọn.
 const lineUnitPrice = (item: CartItem) =>
@@ -281,7 +280,14 @@ export default function CartDetailScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`Đặt hàng, ${formatMoney(total)}`}
-              onPress={() => Alert.alert("Sắp ra mắt", "Chức năng đặt hàng đang được phát triển.")}
+              onPress={() =>
+                restaurantId
+                  ? router.push({
+                      pathname: "/checkout/[restaurantId]",
+                      params: { restaurantId },
+                    })
+                  : router.back()
+              }
               className="h-12 flex-[1.2] items-center justify-center rounded-full bg-primary active:opacity-70"
             >
               <Text className="text-body font-bold text-white">

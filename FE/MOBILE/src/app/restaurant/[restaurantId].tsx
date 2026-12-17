@@ -11,6 +11,7 @@ import { RESTAURANT_STATUS_LABEL, getRestaurantById } from "../../features/resta
 import { getMenusByRestaurantId, type FoodItem } from "../../features/restaurant/data/menus"
 import { getModifierGroupsByFoodId, type ModifierGroup } from "../../features/restaurant/data/modifiers"
 import { getReviewsByRestaurantId } from "../../features/restaurant/data/reviews"
+import { formatMoney } from "../../shared/utils/format"
 
 // NOTE(BE): GET /restaurants/:restaurantId trả về restaurant kèm categories[].
 // Shape bám Restaurant model của BE, khai báo tại features/restaurant/data/restaurants.ts.
@@ -409,11 +410,11 @@ export default function RestaurantDetailScreen() {
 
                             <View className="mt-1 flex-row items-center gap-1.5">
                               <Text className="text-body-sm font-extrabold text-primary">
-                                {food.platformPrice.toLocaleString("vi-VN")}đ
+                                {formatMoney(food.platformPrice)}
                               </Text>
                               {food.originalPrice > food.platformPrice ? (
                                 <Text className="text-label text-subtle-foreground line-through">
-                                  {food.originalPrice.toLocaleString("vi-VN")}đ
+                                  {formatMoney(food.originalPrice)}
                                 </Text>
                               ) : null}
                             </View>
@@ -565,7 +566,7 @@ export default function RestaurantDetailScreen() {
 
           <View className="min-w-0 flex-1">
             <Text className="text-body-lg font-extrabold text-primary">
-              {cartTotal.toLocaleString("vi-VN")}đ
+              {formatMoney(cartTotal)}
             </Text>
             <Text className="text-label text-muted-foreground">{cartCount} món đã chọn</Text>
           </View>

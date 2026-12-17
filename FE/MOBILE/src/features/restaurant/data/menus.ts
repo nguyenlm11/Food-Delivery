@@ -1,6 +1,4 @@
-// Menu và món của từng quán. Shape bám Food/Menu model của BE:
-// GET /menus?restaurantId= và GET /foods?restaurantId=.
-// Khi nối API, chỉ thay ruột getMenusByRestaurantId.
+import { formatMoney } from "../../../shared/utils/format"
 
 import { getRestaurants } from "./restaurants"
 
@@ -211,7 +209,7 @@ export function getPopularFoods(): PopularFood[] {
         result.push({
           name: food.name,
           restaurant: restaurant.name,
-          price: `${food.platformPrice.toLocaleString("vi-VN")}đ`,
+          price: formatMoney(food.platformPrice),
           image: food.image,
         })
       }
