@@ -20,6 +20,7 @@ export interface RestaurantSummary {
   totalReviews: number
   cuisine: string
   distance: string
+  deliveryFee: number
   deliveryTime: string
   offer: string
 }
@@ -42,6 +43,7 @@ const MOCK_RESTAURANTS: RestaurantSummary[] = [
     rating: 4.8,
     totalReviews: 1240,
     distance: "1.2 km",
+    deliveryFee: 15000,
     deliveryTime: "20–30 phút",
     offer: "Giảm 25.000đ",
   },
@@ -62,6 +64,7 @@ const MOCK_RESTAURANTS: RestaurantSummary[] = [
     rating: 4.7,
     totalReviews: 860,
     distance: "1.8 km",
+    deliveryFee: 20000,
     deliveryTime: "25–35 phút",
     offer: "Ưu đãi đến 30%",
   },
@@ -82,6 +85,7 @@ const MOCK_RESTAURANTS: RestaurantSummary[] = [
     rating: 4.9,
     totalReviews: 2015,
     distance: "2.1 km",
+    deliveryFee: 25000,
     deliveryTime: "25–40 phút",
     offer: "Giảm 20.000đ",
   },
@@ -102,6 +106,7 @@ const MOCK_RESTAURANTS: RestaurantSummary[] = [
     rating: 4.5,
     totalReviews: 320,
     distance: "0.8 km",
+    deliveryFee: 12000,
     deliveryTime: "15–25 phút",
     offer: "",
   },
