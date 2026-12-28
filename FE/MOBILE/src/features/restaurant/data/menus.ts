@@ -95,6 +95,21 @@ const MOCK_MENUS: Record<string, MenuItem[]> = {
         },
       ],
     },
+    {
+      _id: "menu-pho",
+      name: "Bún, phở",
+      foods: [
+        {
+          _id: "food-pho-bo",
+          name: "Phở bò tái",
+          description: "Phở bò với hành lá và rau thơm",
+          image: "https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?w=300&auto=format&fit=crop&q=80",
+          platformPrice: 65000,
+          originalPrice: 65000,
+          menuId: "menu-pho",
+        },
+      ],
+    },
   ],
   "rest-2": [
     {

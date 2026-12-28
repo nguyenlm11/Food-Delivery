@@ -10,20 +10,8 @@ import { useCustomerTabScroll } from "../../../features/customer/components/cust
 import AppBackground from "../../../shared/components/app-background"
 import { getRestaurants } from "../../../features/restaurant/data/restaurants"
 import { getPopularFoods } from "../../../features/restaurant/data/menus"
-import { router } from "expo-router"
-
-// NOTE(BE): Danh mục thật lấy từ GET /categories: { name, slug, iconImage }.
-// Hiện chưa nối API nên dùng ảnh minh hoạ tạm; khi nối sẽ đổi sang ảnh iconImage.
-const categories = [
-  { name: "Cơm", image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=300&auto=format&fit=crop&q=80" },
-  { name: "Bún, phở", image: "https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?w=300&auto=format&fit=crop&q=80" },
-  { name: "Đồ uống", image: "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=300&auto=format&fit=crop&q=80" },
-  { name: "Ăn vặt", image: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=300&auto=format&fit=crop&q=80" },
-  { name: "Món thịt", image: "https://images.unsplash.com/photo-1600891964092-4316c288032e?w=300&auto=format&fit=crop&q=80" },
-  { name: "Ăn lành", image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300&auto=format&fit=crop&q=80" },
-  { name: "Tráng miệng", image: "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=300&auto=format&fit=crop&q=80" },
-  { name: "Món khác", image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=300&auto=format&fit=crop&q=80" },
-]
+import { router, type Href } from "expo-router"
+import { restaurantCategories } from "@/features/restaurant/data/categories"
 
 // NOTE(BE): GET /restaurants trả name, description, logoImage, coverImage, address, openTime...
 // Chưa có rating, thời gian giao dự kiến hay khoảng cách. Các field đó đang là giá trị tạm
@@ -31,8 +19,6 @@ const categories = [
 
 // NOTE(BE): GET /foods?restaurantId= trả name, description, platformPrice, image.
 // Món phổ biến lấy từ features/restaurant/data/menus.ts.
-
-// NOTE(BE): Chưa có API tìm kiếm. Màn Search riêng sẽ làm sau; hiện chỉ dựng UI thanh search.
 
 const HomeScreen = () => {
   const insets = useSafeAreaInsets()
@@ -106,10 +92,11 @@ const HomeScreen = () => {
             </View>
           </View>
 
-          {/* Search: nằm giữa ranh giới cam/trắng. Chỉ là UI, sau này bấm vào sẽ chuyển sang màn Search */}
+          {/* Thanh tìm kiếm nằm giữa phần địa chỉ và danh mục. */}
           <Pressable
             accessibilityRole="search"
             accessibilityLabel="Tìm món ăn, nhà hàng"
+            onPress={() => router.push("/search" as Href)}
             className="-mt-7 mx-5 h-14 flex-row items-center rounded-full bg-muted pl-4 pr-2 active:opacity-80"
           >
             <HomeIcon icon={Search} size={21} color="#756A66" />
@@ -126,11 +113,12 @@ const HomeScreen = () => {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ paddingHorizontal: 20, gap: 14 }}
           >
-            {categories.map((category) => (
+            {restaurantCategories.map((category) => (
               <Pressable
-                key={category.name}
+                key={category.id}
                 accessibilityRole="button"
                 accessibilityLabel={category.name}
+                onPress={() => router.push({ pathname: "/search", params: { categoryId: category.id } } as Href)}
                 className="w-[68px] items-center active:opacity-60"
               >
                 <View className="h-[64px] w-[64px] overflow-hidden rounded-full border border-border bg-muted">
